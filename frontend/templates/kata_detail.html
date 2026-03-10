@@ -35,7 +35,10 @@
     <div class="panels">
         <!-- Left: Tutorial -->
         <div class="panel tutorial-panel">
-            <h2>Tutorial</h2>
+            <div class="panel-header">
+                <h2>Tutorial</h2>
+                <button class="panel-toggle" onclick="togglePanel('tutorial-panel')" title="Minimize">&#x2212;</button>
+            </div>
             <div class="tutorial-content">
                 {% if tutorial_html %}
                 {{ tutorial_html | safe }}
@@ -49,6 +52,7 @@
         <div class="panel editor-panel">
             <div class="editor-header">
                 <h2>Playground</h2>
+                <button class="panel-toggle" onclick="togglePanel('editor-panel')" title="Minimize">&#x2212;</button>
                 <div class="editor-actions">
                     <button
                         class="btn btn-run"

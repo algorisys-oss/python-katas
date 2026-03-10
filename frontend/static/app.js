@@ -79,6 +79,36 @@ function loadSkeleton(kataId) {
     });
 }
 
+// Panel minimize/maximize toggle
+function togglePanel(panelClass) {
+    const panel = document.querySelector('.' + panelClass);
+    if (!panel) return;
+
+    const otherClass = panelClass === 'tutorial-panel' ? 'editor-panel' : 'tutorial-panel';
+    const other = document.querySelector('.' + otherClass);
+    const btn = panel.querySelector('.panel-toggle');
+
+    panel.classList.toggle('minimized');
+
+    if (panel.classList.contains('minimized')) {
+        btn.innerHTML = '&#x002B;'; // +
+        btn.title = 'Maximize';
+        if (other) other.classList.add('expanded');
+    } else {
+        btn.innerHTML = '&#x2212;'; // −
+        btn.title = 'Minimize';
+        if (other) other.classList.remove('expanded');
+    }
+
+    // Refresh CodeMirror if editor panel is being expanded
+    if (panelClass === 'editor-panel' || otherClass === 'editor-panel') {
+        setTimeout(function() {
+            var cm = getEditor();
+            if (cm) cm.refresh();
+        }, 350);
+    }
+}
+
 // Keyboard shortcuts (global)
 document.addEventListener('keydown', function(e) {
     // Ctrl/Cmd + Enter to run (when not in CodeMirror, which handles its own)

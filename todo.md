@@ -24,11 +24,11 @@
 - [x] 03 — Decorators Deep Dive (function decorators, `@wraps`, decorator factories, stacking, class decorators)
 - [x] 04 — Context Managers (`__enter__`/`__exit__`, `@contextmanager`, async context managers)
 - [x] 05 — Comprehensions & Functional Style (list/dict/set comprehensions, `map`, `filter`, `reduce`, when to use what)
-- [ ] 06 — Type Hints & Protocols (`typing` module, generics, `Protocol`, `TypeVar`, `ParamSpec`, runtime vs static)
-- [ ] 07 — Dataclasses & Attrs (`@dataclass`, `field()`, `__post_init__`, frozen, slots, ordering)
-- [ ] 08 — Enums & Pattern Matching (`enum.Enum`, `StrEnum`, `match/case`, structural pattern matching)
-- [ ] 09 — Error Handling Done Right (custom exceptions, exception groups, `ExceptionGroup`, `except*`)
-- [ ] 10 — Closures, Scoping & First-Class Functions (LEGB rule, `nonlocal`, partial, higher-order functions)
+- [x] 06 — Type Hints & Protocols (`typing` module, generics, `Protocol`, `TypeVar`, `ParamSpec`, runtime vs static)
+- [x] 07 — Dataclasses & Attrs (`@dataclass`, `field()`, `__post_init__`, frozen, slots, ordering)
+- [x] 08 — Enums & Pattern Matching (`enum.Enum`, `StrEnum`, `match/case`, structural pattern matching)
+- [x] 09 — Error Handling Done Right (custom exceptions, exception groups, `ExceptionGroup`, `except*`)
+- [x] 10 — Closures, Scoping & First-Class Functions (LEGB rule, `nonlocal`, partial, higher-order functions)
 
 **Milestone:** Fluent in idiomatic Python -- data model, generators, decorators, type system.
 

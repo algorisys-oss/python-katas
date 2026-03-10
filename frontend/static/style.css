@@ -168,6 +168,64 @@ footer {
 
 .panel h2 { font-size: 1rem; margin-bottom: 1rem; color: var(--text-muted); }
 
+/* Panel header with toggle */
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panel-header h2 { margin-bottom: 0; }
+
+/* Panel toggle button */
+.panel-toggle {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-muted);
+    font-size: 1rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+.panel-toggle:hover {
+    color: var(--text);
+    border-color: var(--text-muted);
+}
+
+/* Panel collapse/expand transitions */
+.panel {
+    transition: min-height 0.3s ease, padding 0.3s ease, grid-column 0.3s ease;
+}
+
+.panel.minimized {
+    min-height: 0;
+    padding: 0.75rem 1.5rem;
+}
+
+.panel.minimized .tutorial-content,
+.panel.minimized .editor-wrapper,
+.panel.minimized .output-section,
+.panel.minimized .editor-actions {
+    display: none;
+}
+
+.panel.minimized .panel-header { margin-bottom: 0; }
+.panel.minimized .editor-header { margin-bottom: 0; }
+.panel.minimized .editor-header h2 { margin-bottom: 0; }
+
+/* Expanded panel takes full width when sibling is minimized */
+.panel.expanded {
+    grid-column: 1 / -1;
+}
+
 /* === Tutorial Panel === */
 .tutorial-content {
     font-size: 0.95rem;
