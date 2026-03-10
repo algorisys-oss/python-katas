@@ -49,26 +49,26 @@
 
 ### Module 3: Concurrency & Parallelism
 
-- [ ] 21 — Threading Basics (`threading.Thread`, `Lock`, `RLock`, `Event`, `Condition`, daemon threads)
-- [ ] 22 — The GIL Explained (what it is, why it exists, what it blocks, CPU-bound vs I/O-bound, per-thread state)
-- [ ] 23 — Thread Synchronization (producer-consumer with `Queue`, `Semaphore`, `Barrier`, deadlock avoidance)
-- [ ] 24 — Multiprocessing (`Process`, `Pool`, `Queue`, `Pipe`, shared memory, `Value`/`Array`)
-- [ ] 25 — `concurrent.futures` (`ThreadPoolExecutor`, `ProcessPoolExecutor`, `as_completed`, `map`)
-- [ ] 26 — Async/Await Fundamentals (`asyncio`, event loop, coroutines, `async def`, `await`, `gather`)
-- [ ] 27 — Async I/O Patterns (`aiohttp`, `asyncio.Queue`, semaphore-limited concurrency, cancellation)
-- [ ] 28 — Async Iterators & Generators (`async for`, `async with`, `__aiter__`/`__anext__`, async comprehensions)
-- [ ] 29 — Subinterpreters (PEP 734, `interpreters` module, true parallelism without multiprocessing overhead)
-- [ ] 30 — Free-Threaded Python (PEP 703, no-GIL builds, `python3.13t`, thread safety implications)
+- [x] 21 — Threading Basics (`threading.Thread`, `Lock`, `RLock`, `Event`, `Condition`, daemon threads)
+- [x] 22 — The GIL Explained (what it is, why it exists, what it blocks, CPU-bound vs I/O-bound, per-thread state)
+- [x] 23 — Thread Synchronization (producer-consumer with `Queue`, `Semaphore`, `Barrier`, deadlock avoidance)
+- [x] 24 — Multiprocessing (`Process`, `Pool`, `Queue`, `Pipe`, shared memory, `Value`/`Array`)
+- [x] 25 — `concurrent.futures` (`ThreadPoolExecutor`, `ProcessPoolExecutor`, `as_completed`, `map`)
+- [x] 26 — Async/Await Fundamentals (`asyncio`, event loop, coroutines, `async def`, `await`, `gather`)
+- [x] 27 — Async I/O Patterns (`aiohttp`, `asyncio.Queue`, semaphore-limited concurrency, cancellation)
+- [x] 28 — Async Iterators & Generators (`async for`, `async with`, `__aiter__`/`__anext__`, async comprehensions)
+- [x] 29 — Subinterpreters (PEP 734, `interpreters` module, true parallelism without multiprocessing overhead)
+- [x] 30 — Free-Threaded Python (PEP 703, no-GIL builds, `python3.13t`, thread safety implications)
 
 **Milestone:** Deep understanding of Python concurrency -- GIL, threading, multiprocessing, async, and the future (no-GIL).
 
 ### Module 4: Advanced Language Features
 
-- [ ] 31 — `__slots__` & Memory Optimization (memory layout, `__slots__` vs `__dict__`, weakref compatibility)
-- [ ] 32 — Import System & Modules (`importlib`, relative imports, `__all__`, lazy imports, import hooks)
-- [ ] 33 — Logging & Debugging (`logging` module, handlers, formatters, filters, `breakpoint()`, `pdb`)
-- [ ] 34 — Testing with pytest (fixtures, parametrize, markers, mocking, `conftest.py`, test organization)
-- [ ] 35 — Packaging & Distribution (`pyproject.toml`, `setuptools`, `hatch`, entry points, publishing)
+- [x] 31 — `__slots__` & Memory Optimization (memory layout, `__slots__` vs `__dict__`, weakref compatibility)
+- [x] 32 — Import System & Modules (`importlib`, relative imports, `__all__`, lazy imports, import hooks)
+- [x] 33 — Logging & Debugging (`logging` module, handlers, formatters, filters, `breakpoint()`, `pdb`)
+- [x] 34 — Testing with pytest (fixtures, parametrize, markers, mocking, `conftest.py`, test organization)
+- [x] 35 — Packaging & Distribution (`pyproject.toml`, `setuptools`, `hatch`, entry points, publishing)
 
 **Milestone:** Professional Python developer toolchain -- testing, packaging, debugging.
 
