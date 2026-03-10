@@ -1,0 +1,75 @@
+/* Python Katas -- HTMX + CodeMirror glue */
+
+function getEditor() {
+    const el = document.querySelector('.CodeMirror');
+    return el ? el.CodeMirror : null;
+}
+
+function runCode(kataId) {
+    const cm = getEditor();
+    if (!cm) return;
+
+    const code = cm.getValue();
+    const output = document.getElementById('code-output');
+    output.innerHTML = '<pre class="output-placeholder">Running...</pre>';
+
+    fetch(`/kata/${kataId}/run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'code=' + encodeURIComponent(code),
+    })
+    .then(r => r.text())
+    .then(html => { output.innerHTML = html; })
+    .catch(err => {
+        output.innerHTML = `<pre class="stderr">Error: ${err.message}</pre>`;
+    });
+}
+
+function saveCode(kataId) {
+    const cm = getEditor();
+    if (!cm) return;
+
+    const code = cm.getValue();
+
+    fetch(`/kata/${kataId}/save`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'code=' + encodeURIComponent(code),
+    })
+    .then(r => r.text())
+    .then(() => {
+        // Brief flash to confirm save
+        const btn = document.querySelector('.btn-save');
+        btn.textContent = 'Saved!';
+        setTimeout(() => { btn.textContent = 'Save'; }, 1500);
+    });
+}
+
+function resetCode(kataId) {
+    fetch(`/kata/${kataId}/reset`, { method: 'POST' })
+    .then(r => r.text())
+    .then(code => {
+        const cm = getEditor();
+        if (cm) cm.setValue(code);
+        const output = document.getElementById('code-output');
+        output.innerHTML = '<pre class="output-placeholder">Code reset to original. Click "Run" to execute...</pre>';
+        // Remove modified badge if present
+        const badge = document.querySelector('.modified-badge');
+        if (badge) badge.remove();
+    });
+}
+
+// Keyboard shortcuts (global)
+document.addEventListener('keydown', function(e) {
+    // Ctrl/Cmd + Enter to run (when not in CodeMirror, which handles its own)
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        const runBtn = document.querySelector('.btn-run');
+        if (runBtn) runBtn.click();
+    }
+    // Ctrl/Cmd + S to save
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        const saveBtn = document.querySelector('.btn-save');
+        if (saveBtn) saveBtn.click();
+    }
+});

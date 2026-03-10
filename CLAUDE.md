@@ -19,11 +19,25 @@ A step-by-step tutorial series: master core Python, then build a FastAPI-like we
 ## Project Structure
 
 ```
-tutorial/          -- Step-by-step kata markdown files (live tutorials)
-src/ignite/        -- Framework core (built from kata 36 onward)
-src/app.py         -- Demo application using the framework
-tests/             -- Test files
-playground/        -- Standalone runnable scripts for each kata
+backend/
+  app.py             -- FastAPI webapp (serves tutorials, runs code, API endpoints)
+  db.py              -- SQLite3 setup, schema, queries
+  runner.py           -- Safe code execution (subprocess with timeout/sandboxing)
+  seed.py             -- Load kata originals from playground/ into DB
+  requirements.txt    -- Backend Python deps (fastapi, uvicorn, jinja2, markdown, etc.)
+frontend/
+  static/
+    style.css         -- Minimal custom CSS
+    app.js            -- HTMX helpers, CodeMirror config
+  templates/
+    base.html         -- Layout (loads HTMX + CodeMirror from CDN, no npm)
+    kata_list.html    -- Kata browser (grouped by module)
+    kata_detail.html  -- Tutorial + embedded code editor + output panel
+tutorial/             -- Step-by-step kata markdown files
+playground/           -- Standalone runnable scripts for each kata (also seeded into DB)
+src/ignite/           -- Framework core (built from kata 36 onward)
+tests/                -- Test files
+katas.db              -- SQLite3 database (gitignored)
 ```
 
 ## Tutorial Format
@@ -37,28 +51,31 @@ Each tutorial in `tutorial/` follows this structure:
 6. **Exercises** -- hands-on challenges to reinforce learning
 7. **What's Next** -- preview of next kata
 
-### Live Playground Convention
+### Live Playground Webapp
 
-Every kata includes a `playground/NN_topic_name.py` script that can be run standalone:
+The tutorials are served by a **FastAPI + HTMX** webapp that provides:
+- Markdown tutorial rendering with syntax-highlighted code blocks
+- Embedded **CodeMirror** editor pre-loaded with each kata's playground code
+- **Run** button → executes code in a sandboxed subprocess → streams stdout/stderr back via HTMX
+- **Reset** button → reverts editor to original code from DB
+- **REST API testing panel** (for framework katas 36+) → make HTTP requests to the running Ignite server
+- State persisted in **SQLite3** (user modifications, run history)
+
+**No npm, no build step.** HTMX and CodeMirror are loaded from CDN. Templates are Jinja2.
+
+**Running the webapp:**
 ```bash
-python playground/01_data_model.py
+cd backend && pip install -r requirements.txt && python app.py
+# → http://localhost:8000
 ```
-Each playground script is self-contained with assertions and printed output so learners can verify understanding immediately.
 
-Within tutorials, runnable code blocks are marked with expected output:
-```python
-# playground/01_data_model.py
-class Card:
-    def __init__(self, rank, suit):
-        self.rank = rank
-        self.suit = suit
-    def __repr__(self):
-        return f"Card({self.rank!r}, {self.suit!r})"
+### Standalone Playgrounds
 
-card = Card("A", "spades")
-print(card)
-# Output: Card('A', 'spades')
+Every kata also includes a `playground/NN_topic_name.py` script runnable without the webapp:
+```bash
+python3 playground/01_python_data_model.py
 ```
+Each playground script is self-contained with assertions and printed output.
 
 ## Architecture Mapping (Framework Katas)
 
@@ -115,6 +132,36 @@ print(card)
 - `re` -- path parameter extraction
 - `http.cookies` -- cookie parsing
 
+## Webapp Architecture
+
+### Backend (FastAPI)
+
+- **Port:** 8000
+- **Templates:** Jinja2 (`frontend/templates/`)
+- **Static files:** mounted from `frontend/static/`
+- **Database:** SQLite3 at project root (`katas.db`, gitignored)
+- **Code runner:** subprocess with timeout (5s default), captures stdout + stderr
+- **Seeding:** `python backend/seed.py` loads all `playground/*.py` files into DB as original code
+
+### Frontend (HTMX + CodeMirror)
+
+- **HTMX:** handles all interactivity (run code, reset, navigate) — no custom JS framework
+- **CodeMirror 5:** syntax highlighting + editing (loaded from CDN)
+- **No npm, no build step** — everything is CDN or inline
+- **Templates:** Jinja2 HTML fragments for HTMX partial swaps
+
+### API Endpoints
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/` | Kata list (grouped by module) |
+| GET | `/kata/{id}` | Kata detail (tutorial + editor) |
+| POST | `/kata/{id}/run` | Execute code, return output (HTMX partial) |
+| POST | `/kata/{id}/reset` | Reset code to original (HTMX partial) |
+| POST | `/kata/{id}/save` | Save user-modified code |
+| GET | `/api/katas` | JSON API: list all katas |
+| GET | `/api/kata/{id}` | JSON API: kata detail |
+
 ## Development Rules
 
 - **Playground first:** Every kata MUST have a runnable playground script in `playground/`
@@ -123,6 +170,8 @@ print(card)
 - **Progressive complexity:** Each kata builds on previous ones; no forward references
 - **Real output:** Always show expected output in code blocks so learners can verify
 - **No magic:** Explain every abstraction before using it; show the "why" not just the "how"
+- **HTMX over JS:** Use HTMX attributes for interactivity; only write JS for CodeMirror glue
+- **No npm:** All frontend deps from CDN
 
 ## Important Notes
 
