@@ -106,195 +106,168 @@ if __name__ == "__main__":
 
     # --- Section 1: __repr__ vs __str__ ---
     print("--- __repr__ vs __str__ ---")
+    try:
+        card = Card("A", "spades")
 
-    card = Card("A", "spades")
+        print(f"repr(card) = {repr(card)}")
+        assert repr(card) == "Card('A', 'spades')"
 
-    print(f"repr(card) = {repr(card)}")
-    # Output: repr(card) = Card('A', 'spades')
-    assert repr(card) == "Card('A', 'spades')"
+        print(f"str(card)  = {str(card)}")
+        assert str(card) == "A♠"
 
-    print(f"str(card)  = {str(card)}")
-    # Output: str(card)  = A♠
-    assert str(card) == "A♠"
-
-    print(f"print uses __str__: {card}")
-    # Output: print uses __str__: A♠
-
-    # In f-strings, !r forces __repr__, !s forces __str__
-    print(f"f-string default:  {card}")
-    # Output: f-string default:  A♠
-    print(f"f-string !r:       {card!r}")
-    # Output: f-string !r:       Card('A', 'spades')
+        print(f"print uses __str__: {card}")
+        print(f"f-string default:  {card}")
+        print(f"f-string !r:       {card!r}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 2: __eq__ (equality) ---
     print("--- __eq__ (equality) ---")
+    try:
+        card1 = Card("A", "spades")
+        card2 = Card("A", "spades")
+        card3 = Card("K", "hearts")
 
-    card1 = Card("A", "spades")
-    card2 = Card("A", "spades")
-    card3 = Card("K", "hearts")
+        print(f"card1 == card2: {card1 == card2}")
+        assert card1 == card2
 
-    print(f"card1 == card2: {card1 == card2}")
-    # Output: card1 == card2: True
-    assert card1 == card2
+        print(f"card1 == card3: {card1 == card3}")
+        assert card1 != card3
 
-    print(f"card1 == card3: {card1 == card3}")
-    # Output: card1 == card3: False
-    assert card1 != card3
-
-    print(f"card1 is card2: {card1 is card2}")
-    # Output: card1 is card2: False
-    # Note: == checks equality (__eq__), 'is' checks identity (same object in memory)
-
-    # Comparing with a non-Card returns NotImplemented, which Python handles gracefully
-    print(f'card1 == "not a card": {card1 == "not a card"}')
-    # Output: card1 == "not a card": False
+        print(f"card1 is card2: {card1 is card2}")
+        print(f'card1 == "not a card": {card1 == "not a card"}')
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 3: __hash__ (sets and dict keys) ---
     print("--- __hash__ (sets and dict keys) ---")
+    try:
+        card_a = Card("A", "spades")
+        card_b = Card("A", "spades")  # same rank and suit
+        card_c = Card("K", "hearts")
 
-    card_a = Card("A", "spades")
-    card_b = Card("A", "spades")  # same rank and suit
-    card_c = Card("K", "hearts")
+        print(f"hash(card_a) = {hash(card_a)}")
+        print(f"hash(card_b) = {hash(card_b)}")
+        assert hash(card_a) == hash(card_b), "Equal objects MUST have equal hashes"
 
-    print(f"hash(card_a) = {hash(card_a)}")
-    # Output: hash(card_a) = <some integer>
-    print(f"hash(card_b) = {hash(card_b)}")
-    # Output: hash(card_b) = <same integer as card_a>
-    assert hash(card_a) == hash(card_b), "Equal objects MUST have equal hashes"
+        hand = {card_a, card_b, card_c}
+        print(f"Set with duplicate: {len(hand)} unique cards")
+        assert len(hand) == 2
 
-    # Sets deduplicate using __hash__ + __eq__
-    hand = {card_a, card_b, card_c}
-    print(f"Set with duplicate: {len(hand)} unique cards")
-    # Output: Set with duplicate: 2 unique cards
-    assert len(hand) == 2
-
-    # Cards work as dict keys
-    scores = {Card("A", "spades"): 11, Card("K", "hearts"): 10}
-    print(f"Score for A♠: {scores[Card('A', 'spades')]}")
-    # Output: Score for A♠: 11
-    assert scores[Card("A", "spades")] == 11
+        scores = {Card("A", "spades"): 11, Card("K", "hearts"): 10}
+        print(f"Score for A♠: {scores[Card('A', 'spades')]}")
+        assert scores[Card("A", "spades")] == 11
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 4: __len__ ---
     print("--- __len__ ---")
+    try:
+        deck = Deck()
+        print(f"len(deck) = {len(deck)}")
+        assert len(deck) == 52
 
-    deck = Deck()
-    print(f"len(deck) = {len(deck)}")
-    # Output: len(deck) = 52
-    assert len(deck) == 52
-
-    small = Deck([Card("A", "spades"), Card("K", "hearts")])
-    print(f"len(small) = {len(small)}")
-    # Output: len(small) = 2
-    assert len(small) == 2
+        small = Deck([Card("A", "spades"), Card("K", "hearts")])
+        print(f"len(small) = {len(small)}")
+        assert len(small) == 2
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 5: __getitem__ (indexing and slicing) ---
     print("--- __getitem__ (indexing and slicing) ---")
+    try:
+        deck = Deck()
 
-    deck = Deck()
+        print(f"deck[0]  = {deck[0]}")
+        assert str(deck[0]) == "2♣"
 
-    print(f"deck[0]  = {deck[0]}")
-    # Output: deck[0]  = 2♣
-    assert str(deck[0]) == "2♣"
+        print(f"deck[-1] = {deck[-1]}")
+        assert str(deck[-1]) == "A♠"
 
-    print(f"deck[-1] = {deck[-1]}")
-    # Output: deck[-1] = A♠
-    assert str(deck[-1]) == "A♠"
+        print(f"deck[12] = {deck[12]}")
+        assert str(deck[12]) == "A♣"
 
-    print(f"deck[12] = {deck[12]}")
-    # Output: deck[12] = A♣
-    assert str(deck[12]) == "A♣"
+        top_three = deck[:3]
+        print(f"deck[:3] = {[str(c) for c in top_three]}")
+        assert len(top_three) == 3
+        assert isinstance(top_three, Deck)
 
-    # Slicing returns a new Deck (because we check for slice in __getitem__)
-    top_three = deck[:3]
-    print(f"deck[:3] = {[str(c) for c in top_three]}")
-    # Output: deck[:3] = ['2♣', '3♣', '4♣']
-    assert len(top_three) == 3
-    assert isinstance(top_three, Deck)
-
-    # Step slicing works too -- every 13th card gives one card per suit
-    every_13th = deck[0::13]
-    print(f"deck[0::13] = {[str(c) for c in every_13th]}")
-    # Output: deck[0::13] = ['2♣', '2♦', '2♥', '2♠']
-    assert len(every_13th) == 4
+        every_13th = deck[0::13]
+        print(f"deck[0::13] = {[str(c) for c in every_13th]}")
+        assert len(every_13th) == 4
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 6: __contains__ (membership test) ---
     print("--- __contains__ (membership test) ---")
+    try:
+        deck = Deck()
+        ace_of_spades = Card("A", "spades")
+        joker = Card("Joker", "wild")
 
-    deck = Deck()
-    ace_of_spades = Card("A", "spades")
-    joker = Card("Joker", "wild")
+        print(f"ace_of_spades in deck: {ace_of_spades in deck}")
+        assert ace_of_spades in deck
 
-    print(f"ace_of_spades in deck: {ace_of_spades in deck}")
-    # Output: ace_of_spades in deck: True
-    assert ace_of_spades in deck
-
-    print(f"joker in deck: {joker in deck}")
-    # Output: joker in deck: False
-    assert joker not in deck
+        print(f"joker in deck: {joker in deck}")
+        assert joker not in deck
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 7: __iter__ (iteration) ---
     print("--- __iter__ (iteration) ---")
+    try:
+        deck = Deck()
 
-    deck = Deck()
+        suits = set()
+        for card in deck:
+            suits.add(card.suit)
+        print(f"Suits in deck: {sorted(suits)}")
+        assert len(suits) == 4
 
-    # Collect all unique suits by iterating
-    suits = set()
-    for card in deck:
-        suits.add(card.suit)
-    print(f"Suits in deck: {sorted(suits)}")
-    # Output: Suits in deck: ['clubs', 'diamonds', 'hearts', 'spades']
-    assert len(suits) == 4
+        aces = [c for c in deck if c.rank == "A"]
+        print(f"Number of aces: {len(aces)}")
+        assert len(aces) == 4
 
-    # Iteration enables list(), sorted(), and comprehensions
-    aces = [c for c in deck if c.rank == "A"]
-    print(f"Number of aces: {len(aces)}")
-    # Output: Number of aces: 4
-    assert len(aces) == 4
+        print(f"Aces: {[str(a) for a in aces]}")
 
-    print(f"Aces: {[str(a) for a in aces]}")
-    # Output: Aces: ['A♣', 'A♦', 'A♥', 'A♠']
-
-    # reversed() works because __getitem__ + __len__ provide sequence protocol
-    last_three = list(deck)[-3:]
-    print(f"Last 3 cards: {[str(c) for c in last_three]}")
-    # Output: Last 3 cards: ['Q♠', 'K♠', 'A♠']
+        last_three = list(deck)[-3:]
+        print(f"Last 3 cards: {[str(c) for c in last_three]}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 8: __bool__ (truthiness) ---
     print("--- __bool__ (truthiness) ---")
+    try:
+        full_deck = Deck()
+        empty_deck = Deck([])
 
-    full_deck = Deck()
-    empty_deck = Deck([])
+        print(f"bool(full_deck):  {bool(full_deck)}")
+        assert bool(full_deck) is True
 
-    print(f"bool(full_deck):  {bool(full_deck)}")
-    # Output: bool(full_deck):  True
-    assert bool(full_deck) is True
+        print(f"bool(empty_deck): {bool(empty_deck)}")
+        assert bool(empty_deck) is False
 
-    print(f"bool(empty_deck): {bool(empty_deck)}")
-    # Output: bool(empty_deck): False
-    assert bool(empty_deck) is False
+        if full_deck:
+            print("Full deck is truthy")
 
-    # This means you can use deck directly in if/while:
-    if full_deck:
-        print("Full deck is truthy")
-        # Output: Full deck is truthy
-
-    if not empty_deck:
-        print("Empty deck is falsy")
-        # Output: Empty deck is falsy
+        if not empty_deck:
+            print("Empty deck is falsy")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -333,40 +306,33 @@ if __name__ == "__main__":
 
     seq = MinimalSequence([10, 20, 30])
 
-    # __getitem__ alone gives us iteration (Python calls [0], [1], ... until IndexError)
     items = list(seq)
     print(f"Iteration from __getitem__ alone: {items}")
-    # Output: Iteration from __getitem__ alone: [10, 20, 30]
     assert items == [10, 20, 30]
 
-    # __getitem__ alone gives us 'in' (Python iterates to check)
     print(f"20 in seq: {20 in seq}")
-    # Output: 20 in seq: True
     assert 20 in seq
 
     print(f"99 in seq: {99 in seq}")
-    # Output: 99 in seq: False
     assert 99 not in seq
 
     print()
 
     # --- Section 11: Verifying the __eq__ / __hash__ contract ---
     print("--- __eq__ / __hash__ Contract ---")
+    try:
+        a = Card("A", "spades")
+        b = Card("A", "spades")
+        c = Card("K", "hearts")
 
-    a = Card("A", "spades")
-    b = Card("A", "spades")
-    c = Card("K", "hearts")
+        assert a == b
+        assert hash(a) == hash(b)
+        print(f"a == b: {a == b}, hash(a) == hash(b): {hash(a) == hash(b)}")
 
-    # Equal objects must have equal hashes
-    assert a == b
-    assert hash(a) == hash(b)
-    print(f"a == b: {a == b}, hash(a) == hash(b): {hash(a) == hash(b)}")
-    # Output: a == b: True, hash(a) == hash(b): True
-
-    # Unequal objects may or may not have equal hashes (collisions are ok)
-    assert a != c
-    print(f"a != c: {a != c}, hashes may differ: hash(a)={hash(a)}, hash(c)={hash(c)}")
-    # Output: a != c: True, hashes may differ: hash(a)=<int>, hash(c)=<int>
+        assert a != c
+        print(f"a != c: {a != c}, hashes may differ: hash(a)={hash(a)}, hash(c)={hash(c)}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 

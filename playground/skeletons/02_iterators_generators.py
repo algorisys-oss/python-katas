@@ -132,67 +132,54 @@ if __name__ == "__main__":
 
     # --- Section 1: Manual Iterator Protocol ---
     print("--- Manual Iterator Protocol ---")
-
-    r = Range(0, 5)
-
-    # First iteration
-    result1 = list(r)
-    print(f"list(Range(0, 5)): {result1}")
-    # Output: list(Range(0, 5)): [0, 1, 2, 3, 4]
-    assert result1 == [0, 1, 2, 3, 4]
-
-    # Second iteration -- works because __iter__ returns a fresh iterator
-    result2 = list(r)
-    print(f"Second iteration:  {result2}")
-    # Output: Second iteration:  [0, 1, 2, 3, 4]
-    assert result2 == [0, 1, 2, 3, 4]
-
-    # With step
-    result3 = list(Range(0, 10, 2))
-    print(f"Range(0, 10, 2):   {result3}")
-    # Output: Range(0, 10, 2):   [0, 2, 4, 6, 8]
-    assert result3 == [0, 2, 4, 6, 8]
-
-    # Manual __next__ calls
-    it = iter(Range(1, 4))
-    print(f"next(it) = {next(it)}")
-    # Output: next(it) = 1
-    print(f"next(it) = {next(it)}")
-    # Output: next(it) = 2
-    print(f"next(it) = {next(it)}")
-    # Output: next(it) = 3
-
     try:
-        next(it)
-        assert False, "Should have raised StopIteration"
-    except StopIteration:
-        print("next(it) -> StopIteration (iterator exhausted)")
-        # Output: next(it) -> StopIteration (iterator exhausted)
+        r = Range(0, 5)
+
+        result1 = list(r)
+        print(f"list(Range(0, 5)): {result1}")
+        assert result1 == [0, 1, 2, 3, 4]
+
+        result2 = list(r)
+        print(f"Second iteration:  {result2}")
+        assert result2 == [0, 1, 2, 3, 4]
+
+        result3 = list(Range(0, 10, 2))
+        print(f"Range(0, 10, 2):   {result3}")
+        assert result3 == [0, 2, 4, 6, 8]
+
+        it = iter(Range(1, 4))
+        print(f"next(it) = {next(it)}")
+        print(f"next(it) = {next(it)}")
+        print(f"next(it) = {next(it)}")
+
+        try:
+            next(it)
+            assert False, "Should have raised StopIteration"
+        except StopIteration:
+            print("next(it) -> StopIteration (iterator exhausted)")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 2: Generator Functions ---
     print("--- Generator Functions ---")
+    try:
+        fib_list = list(fibonacci(100))
+        print(f"fibonacci(100): {fib_list}")
+        assert fib_list == [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
 
-    # Fibonacci with limit
-    fib_list = list(fibonacci(100))
-    print(f"fibonacci(100): {fib_list}")
-    # Output: fibonacci(100): [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
-    assert fib_list == [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+        fib = fibonacci()
+        first_10 = list(itertools.islice(fib, 10))
+        print(f"First 10 fibonacci: {first_10}")
+        assert first_10 == [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
 
-    # Infinite fibonacci -- take first 10 using islice
-    fib = fibonacci()
-    first_10 = list(itertools.islice(fib, 10))
-    print(f"First 10 fibonacci: {first_10}")
-    # Output: First 10 fibonacci: [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
-    assert first_10 == [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
-
-    # A generator function returns a generator object
-    gen = fibonacci(10)
-    print(f"Type: {type(gen)}")
-    # Output: Type: <class 'generator'>
-    assert hasattr(gen, "__iter__")
-    assert hasattr(gen, "__next__")
+        gen = fibonacci(10)
+        print(f"Type: {type(gen)}")
+        assert hasattr(gen, "__iter__")
+        assert hasattr(gen, "__next__")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -209,27 +196,19 @@ if __name__ == "__main__":
     gen_size = sys.getsizeof(squares_gen)
 
     print(f"List size:      {list_size:>8,} bytes")
-    # Output: List size:        85,176 bytes
     print(f"Generator size: {gen_size:>8,} bytes")
-    # Output: Generator size:       200 bytes
 
     assert gen_size < list_size, "Generator should use much less memory"
     print(f"Memory ratio:   {list_size / gen_size:.0f}x more for list")
-    # Output: Memory ratio:   426x more for list
 
-    # Generator expressions work as function arguments
     total = sum(x ** 2 for x in range(1000))
     print(f"sum(x**2 for x in range(1000)) = {total}")
-    # Output: sum(x**2 for x in range(1000)) = 332833500
     assert total == 332833500
 
-    # Both produce the same values
     list_result = [x * 2 for x in range(5)]
     gen_result = list(x * 2 for x in range(5))
     print(f"List comp: {list_result}")
-    # Output: List comp: [0, 2, 4, 6, 8]
     print(f"Gen expr:  {gen_result}")
-    # Output: Gen expr:  [0, 2, 4, 6, 8]
     assert list_result == gen_result
 
     print()
@@ -237,41 +216,33 @@ if __name__ == "__main__":
     # --- Section 4: itertools ---
     print("--- itertools ---")
 
-    # chain -- concatenate multiple iterables
     chained = list(itertools.chain([1, 2], [3, 4], [5]))
     print(f"chain([1,2], [3,4], [5]): {chained}")
-    # Output: chain([1,2], [3,4], [5]): [1, 2, 3, 4, 5]
     assert chained == [1, 2, 3, 4, 5]
 
-    # chain.from_iterable -- flatten one level
     nested = [[1, 2], [3, 4], [5, 6]]
     flat = list(itertools.chain.from_iterable(nested))
     print(f"chain.from_iterable: {flat}")
-    # Output: chain.from_iterable: [1, 2, 3, 4, 5, 6]
     assert flat == [1, 2, 3, 4, 5, 6]
 
-    # islice -- slice an iterator (can't use [] on iterators)
-    fib = fibonacci()
-    sliced = list(itertools.islice(fib, 3, 8))
-    print(f"islice(fibonacci(), 3, 8): {sliced}")
-    # Output: islice(fibonacci(), 3, 8): [2, 3, 5, 8, 13]
-    assert sliced == [2, 3, 5, 8, 13]
+    try:
+        fib = fibonacci()
+        sliced = list(itertools.islice(fib, 3, 8))
+        print(f"islice(fibonacci(), 3, 8): {sliced}")
+        assert sliced == [2, 3, 5, 8, 13]
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (fibonacci): {e}")
 
-    # count -- infinite counter
     counter = itertools.count(start=10, step=3)
     first_four = [next(counter) for _ in range(4)]
     print(f"count(10, 3): {first_four}")
-    # Output: count(10, 3): [10, 13, 16, 19]
     assert first_four == [10, 13, 16, 19]
 
-    # cycle -- repeat forever
     cycler = itertools.cycle(["A", "B", "C"])
     first_seven = [next(cycler) for _ in range(7)]
     print(f"cycle(['A','B','C']): {first_seven}")
-    # Output: cycle(['A','B','C']): ['A', 'B', 'C', 'A', 'B', 'C', 'A']
     assert first_seven == ["A", "B", "C", "A", "B", "C", "A"]
 
-    # groupby -- group consecutive elements by a key (data must be sorted!)
     data = sorted(["apple", "avocado", "banana", "blueberry", "cherry"])
     print("groupby (first letter):")
     grouped = {}
@@ -279,10 +250,6 @@ if __name__ == "__main__":
         words = list(group)
         grouped[letter] = words
         print(f"  {letter}: {words}")
-    # Output:
-    #   a: ['apple', 'avocado']
-    #   b: ['banana', 'blueberry']
-    #   c: ['cherry']
     assert grouped["a"] == ["apple", "avocado"]
     assert grouped["b"] == ["banana", "blueberry"]
     assert grouped["c"] == ["cherry"]
@@ -291,128 +258,106 @@ if __name__ == "__main__":
 
     # --- Section 5: Generator Pipelines ---
     print("--- Generator Pipelines ---")
+    try:
+        raw = ["  hello  ", "# comment", "  world  ", "# ignore", "  python  "]
 
-    raw = ["  hello  ", "# comment", "  world  ", "# ignore", "  python  "]
+        pipeline = to_upper(filter_comments(read_lines(raw)))
+        result = list(pipeline)
+        print(f"Pipeline result: {result}")
+        assert result == ["HELLO", "WORLD", "PYTHON"]
 
-    # Build the pipeline -- nothing executes until we consume it
-    pipeline = to_upper(filter_comments(read_lines(raw)))
+        def evens(numbers):
+            """Yield only even numbers."""
+            for n in numbers:
+                if n % 2 == 0:
+                    yield n
 
-    # Now values flow through all stages one at a time
-    result = list(pipeline)
-    print(f"Pipeline result: {result}")
-    # Output: Pipeline result: ['HELLO', 'WORLD', 'PYTHON']
-    assert result == ["HELLO", "WORLD", "PYTHON"]
+        def squared(numbers):
+            """Yield each number squared."""
+            for n in numbers:
+                yield n ** 2
 
-    # More complex pipeline: number processing
-    def evens(numbers):
-        """Yield only even numbers."""
-        for n in numbers:
-            if n % 2 == 0:
-                yield n
+        def under_limit(numbers, limit):
+            """Yield numbers below the limit."""
+            for n in numbers:
+                if n < limit:
+                    yield n
 
-    def squared(numbers):
-        """Yield each number squared."""
-        for n in numbers:
-            yield n ** 2
-
-    def under_limit(numbers, limit):
-        """Yield numbers below the limit."""
-        for n in numbers:
-            if n < limit:
-                yield n
-
-    pipe = under_limit(squared(evens(range(20))), limit=200)
-    result = list(pipe)
-    print(f"evens -> squared -> under 200: {result}")
-    # Output: evens -> squared -> under 200: [0, 4, 16, 36, 64, 100, 144, 196]
-    assert result == [0, 4, 16, 36, 64, 100, 144, 196]
+        pipe = under_limit(squared(evens(range(20))), limit=200)
+        result = list(pipe)
+        print(f"evens -> squared -> under 200: {result}")
+        assert result == [0, 4, 16, 36, 64, 100, 144, 196]
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 6: chunked() generator ---
     print("--- chunked() Generator ---")
+    try:
+        chunks = list(chunked([1, 2, 3, 4, 5, 6, 7], 3))
+        print(f"chunked([1..7], 3): {chunks}")
+        assert chunks == [[1, 2, 3], [4, 5, 6], [7]]
 
-    chunks = list(chunked([1, 2, 3, 4, 5, 6, 7], 3))
-    print(f"chunked([1..7], 3): {chunks}")
-    # Output: chunked([1..7], 3): [[1, 2, 3], [4, 5, 6], [7]]
-    assert chunks == [[1, 2, 3], [4, 5, 6], [7]]
+        chunks2 = list(chunked("abcdefg", 2))
+        print(f"chunked('abcdefg', 2): {chunks2}")
+        assert chunks2 == [["a", "b"], ["c", "d"], ["e", "f"], ["g"]]
 
-    chunks2 = list(chunked("abcdefg", 2))
-    print(f"chunked('abcdefg', 2): {chunks2}")
-    # Output: chunked('abcdefg', 2): [['a', 'b'], ['c', 'd'], ['e', 'f'], ['g']]
-    assert chunks2 == [["a", "b"], ["c", "d"], ["e", "f"], ["g"]]
+        chunks3 = list(chunked(range(6), 3))
+        print(f"chunked(range(6), 3): {chunks3}")
+        assert chunks3 == [[0, 1, 2], [3, 4, 5]]
 
-    chunks3 = list(chunked(range(6), 3))
-    print(f"chunked(range(6), 3): {chunks3}")
-    # Output: chunked(range(6), 3): [[0, 1, 2], [3, 4, 5]]
-    assert chunks3 == [[0, 1, 2], [3, 4, 5]]
-
-    # Works with generators too
-    chunks4 = list(chunked(fibonacci(20), 3))
-    print(f"chunked(fibonacci(20), 3): {chunks4}")
-    # Output: chunked(fibonacci(20), 3): [[0, 1, 1], [2, 3, 5], [8, 13]]
-    assert chunks4 == [[0, 1, 1], [2, 3, 5], [8, 13]]
+        chunks4 = list(chunked(fibonacci(20), 3))
+        print(f"chunked(fibonacci(20), 3): {chunks4}")
+        assert chunks4 == [[0, 1, 1], [2, 3, 5], [8, 13]]
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 7: flatten() generator ---
     print("--- flatten() Generator ---")
+    try:
+        flat1 = list(flatten([1, [2, 3], [4, [5, 6]], 7]))
+        print(f"flatten([1, [2,3], [4,[5,6]], 7]): {flat1}")
+        assert flat1 == [1, 2, 3, 4, 5, 6, 7]
 
-    flat1 = list(flatten([1, [2, 3], [4, [5, 6]], 7]))
-    print(f"flatten([1, [2,3], [4,[5,6]], 7]): {flat1}")
-    # Output: flatten([1, [2,3], [4,[5,6]], 7]): [1, 2, 3, 4, 5, 6, 7]
-    assert flat1 == [1, 2, 3, 4, 5, 6, 7]
+        flat2 = list(flatten([[1, 2], [[3]], [4, [5, [6]]]]))
+        print(f"flatten([[1,2], [[3]], [4,[5,[6]]]]): {flat2}")
+        assert flat2 == [1, 2, 3, 4, 5, 6]
 
-    flat2 = list(flatten([[1, 2], [[3]], [4, [5, [6]]]]))
-    print(f"flatten([[1,2], [[3]], [4,[5,[6]]]]): {flat2}")
-    # Output: flatten([[1,2], [[3]], [4,[5,[6]]]]): [1, 2, 3, 4, 5, 6]
-    assert flat2 == [1, 2, 3, 4, 5, 6]
+        flat3 = list(flatten(["hello", ["world", ["python"]]]))
+        print(f"flatten with strings: {flat3}")
+        assert flat3 == ["hello", "world", "python"]
 
-    # Strings are NOT flattened (treated as atoms)
-    flat3 = list(flatten(["hello", ["world", ["python"]]]))
-    print(f"flatten with strings: {flat3}")
-    # Output: flatten with strings: ['hello', 'world', 'python']
-    assert flat3 == ["hello", "world", "python"]
-
-    # Empty and single-element cases
-    assert list(flatten([])) == []
-    assert list(flatten([1])) == [1]
-    assert list(flatten([[], [[]]])) == []
-    print("Edge cases (empty, nested empty): passed")
-    # Output: Edge cases (empty, nested empty): passed
+        assert list(flatten([])) == []
+        assert list(flatten([1])) == [1]
+        assert list(flatten([[], [[]]])) == []
+        print("Edge cases (empty, nested empty): passed")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 8: Iterable vs Iterator ---
     print("--- Iterable vs Iterator ---")
 
-    # A list is iterable but not an iterator
     my_list = [1, 2, 3]
     print(f"list has __iter__: {hasattr(my_list, '__iter__')}")
-    # Output: list has __iter__: True
     print(f"list has __next__: {hasattr(my_list, '__next__')}")
-    # Output: list has __next__: False
 
-    # iter() gives us an iterator
     my_iter = iter(my_list)
     print(f"iter(list) has __iter__: {hasattr(my_iter, '__iter__')}")
-    # Output: iter(list) has __iter__: True
     print(f"iter(list) has __next__: {hasattr(my_iter, '__next__')}")
-    # Output: iter(list) has __next__: True
 
-    # An iterator IS its own iterable (iter(it) returns itself)
     assert iter(my_iter) is my_iter
     print(f"iter(iterator) is iterator: {iter(my_iter) is my_iter}")
-    # Output: iter(iterator) is iterator: True
 
-    # Generators are iterators (single-use)
     gen = (x for x in [1, 2, 3])
     first_pass = list(gen)
     second_pass = list(gen)
     print(f"Generator first pass:  {first_pass}")
-    # Output: Generator first pass:  [1, 2, 3]
     print(f"Generator second pass: {second_pass}")
-    # Output: Generator second pass: []
     assert first_pass == [1, 2, 3]
     assert second_pass == []  # exhausted!
 

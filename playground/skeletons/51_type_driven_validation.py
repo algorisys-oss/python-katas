@@ -675,12 +675,35 @@ def demo_list_validation():
 # ===========================================================================
 
 def main():
-    demo_field_validation()
-    demo_multiple_errors()
-    demo_schema_generation()
-    demo_query_validation()
-    demo_integrated_validation()
-    demo_list_validation()
+    try:
+        demo_field_validation()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_multiple_errors()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_schema_generation()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_query_validation()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_integrated_validation()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_list_validation()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print("\n--- Summary ---")
     print("Type-driven validation gives our Ignite framework:")
@@ -691,7 +714,7 @@ def main():
     print("  - Query() parameter validation markers")
     print("  - Integrated body + path + query validation")
     print("  - Collection size validation (min_items, max_items)")
-    print("\nAll 6 sections passed. Type-driven validation mastered!")
+    print("\nImplement the TODOs above to make all 6 sections pass!")
     print("Next up: Kata 52 -- OpenAPI schema generation!")
 
 

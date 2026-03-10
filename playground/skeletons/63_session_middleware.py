@@ -17,7 +17,6 @@ import hashlib
 import hmac
 import json
 import secrets
-import time
 from typing import Any, Callable
 
 
@@ -290,192 +289,202 @@ class SessionMiddleware:
 def demo_signing():
     """Show HMAC-SHA256 signing and verification."""
     print("--- Section 1: HMAC-SHA256 Signing ---")
+    try:
+        secret = "my-secret-key"
+        data = '{"user_id":42,"role":"admin"}'
 
-    secret = "my-secret-key"
-    data = '{"user_id":42,"role":"admin"}'
+        # Sign
+        signed = sign_data(data, secret)
+        print(f"  Original: {data}")
+        print(f"  Signed:   {signed[:60]}...")
 
-    # Sign
-    signed = sign_data(data, secret)
-    print(f"  Original: {data}")
-    print(f"  Signed:   {signed[:60]}...")
+        # Verify
+        decoded = verify_and_decode(signed, secret)
+        print(f"  Decoded:  {decoded}")
+        assert decoded == data
 
-    # Verify
-    decoded = verify_and_decode(signed, secret)
-    print(f"  Decoded:  {decoded}")
-    assert decoded == data
+        # Tamper detection
+        tampered = signed[:-1] + ("a" if signed[-1] != "a" else "b")
+        result = verify_and_decode(tampered, secret)
+        print(f"  Tampered: {result}")
+        assert result is None
 
-    # Tamper detection
-    tampered = signed[:-1] + ("a" if signed[-1] != "a" else "b")
-    result = verify_and_decode(tampered, secret)
-    print(f"  Tampered: {result}")
-    assert result is None
+        # Wrong secret
+        result2 = verify_and_decode(signed, "wrong-secret")
+        print(f"  Wrong secret: {result2}")
+        assert result2 is None
 
-    # Wrong secret
-    result2 = verify_and_decode(signed, "wrong-secret")
-    print(f"  Wrong secret: {result2}")
-    assert result2 is None
+        # Malformed input
+        assert verify_and_decode("no-dot-here", secret) is None
+        assert verify_and_decode("", secret) is None
 
-    # Malformed input
-    assert verify_and_decode("no-dot-here", secret) is None
-    assert verify_and_decode("", secret) is None
-
-    print("  [PASS] Signing and verification works")
+        print("  [PASS] Signing and verification works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
 
 
 def demo_session_class():
     """Show Session dict-like interface."""
     print("\n--- Section 2: Session Class ---")
+    try:
+        session = Session()
+        assert not session.modified
 
-    session = Session()
-    assert not session.modified
+        # Set values
+        session["user_id"] = 42
+        session["username"] = "alice"
+        assert session.modified
+        print(f"  After set: {session}")
 
-    # Set values
-    session["user_id"] = 42
-    session["username"] = "alice"
-    assert session.modified
-    print(f"  After set: {session}")
+        # Get values
+        assert session["user_id"] == 42
+        assert session.get("username") == "alice"
+        assert session.get("missing", "default") == "default"
 
-    # Get values
-    assert session["user_id"] == 42
-    assert session.get("username") == "alice"
-    assert session.get("missing", "default") == "default"
+        # Contains
+        assert "user_id" in session
+        assert "missing" not in session
 
-    # Contains
-    assert "user_id" in session
-    assert "missing" not in session
+        # Delete
+        del session["username"]
+        assert "username" not in session
 
-    # Delete
-    del session["username"]
-    assert "username" not in session
+        # Pop
+        val = session.pop("user_id", None)
+        assert val == 42
 
-    # Pop
-    val = session.pop("user_id", None)
-    assert val == 42
+        # Clear
+        session["temp"] = True
+        session.clear()
+        assert session.to_dict() == {}
+        print(f"  After clear: {session}")
 
-    # Clear
-    session["temp"] = True
-    session.clear()
-    assert session.to_dict() == {}
-    print(f"  After clear: {session}")
-
-    print("  [PASS] Session class works")
+        print("  [PASS] Session class works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
 
 
 def demo_cookie_backend():
     """Show cookie-based session storage."""
     print("\n--- Section 3: Cookie Backend ---")
+    try:
+        secret = "cookie-secret-key"
+        backend = CookieBackend(secret)
 
-    secret = "cookie-secret-key"
-    backend = CookieBackend(secret)
+        # Save session data (returns signed cookie value)
+        data = {"user_id": 42, "role": "admin"}
+        cookie_value = backend.save("", data)
+        print(f"  Saved cookie: {cookie_value[:50]}...")
 
-    # Save session data (returns signed cookie value)
-    data = {"user_id": 42, "role": "admin"}
-    cookie_value = backend.save("", data)
-    print(f"  Saved cookie: {cookie_value[:50]}...")
+        # Load session data
+        loaded = backend.load(cookie_value)
+        print(f"  Loaded: {loaded}")
+        assert loaded == data
 
-    # Load session data
-    loaded = backend.load(cookie_value)
-    print(f"  Loaded: {loaded}")
-    assert loaded == data
+        # Tampered cookie
+        tampered = cookie_value[:-1] + "X"
+        assert backend.load(tampered) is None
+        print("  Tampered cookie: rejected")
 
-    # Tampered cookie
-    tampered = cookie_value[:-1] + "X"
-    assert backend.load(tampered) is None
-    print("  Tampered cookie: rejected")
-
-    print("  [PASS] Cookie backend works")
+        print("  [PASS] Cookie backend works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
 
 
 def demo_memory_backend():
     """Show in-memory session storage."""
     print("\n--- Section 4: Memory Backend ---")
+    try:
+        backend = MemoryBackend()
 
-    backend = MemoryBackend()
+        # Save
+        session_id = "sess_abc123"
+        data = {"user_id": 99, "cart": ["item1", "item2"]}
+        backend.save(session_id, data)
 
-    # Save
-    session_id = "sess_abc123"
-    data = {"user_id": 99, "cart": ["item1", "item2"]}
-    backend.save(session_id, data)
+        # Load
+        loaded = backend.load(session_id)
+        print(f"  Loaded: {loaded}")
+        assert loaded == data
 
-    # Load
-    loaded = backend.load(session_id)
-    print(f"  Loaded: {loaded}")
-    assert loaded == data
+        # Missing session
+        assert backend.load("nonexistent") is None
 
-    # Missing session
-    assert backend.load("nonexistent") is None
+        # Delete
+        backend.delete(session_id)
+        assert backend.load(session_id) is None
+        print("  Deleted session: confirmed gone")
 
-    # Delete
-    backend.delete(session_id)
-    assert backend.load(session_id) is None
-    print("  Deleted session: confirmed gone")
-
-    print("  [PASS] Memory backend works")
+        print("  [PASS] Memory backend works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
 
 
 def demo_session_middleware():
     """Show full session middleware flow."""
     print("\n--- Section 5: Session Middleware ---")
+    try:
+        secret = "middleware-secret"
 
-    secret = "middleware-secret"
+        # --- Cookie backend flow ---
+        print("  Cookie backend:")
 
-    # --- Cookie backend flow ---
-    print("  Cookie backend:")
+        def login_handler(request: Request) -> Response:
+            request.session["user_id"] = 42
+            request.session["logged_in"] = True
+            return Response({"message": "logged in"})
 
-    def login_handler(request: Request) -> Response:
-        request.session["user_id"] = 42
-        request.session["logged_in"] = True
-        return Response({"message": "logged in"})
+        middleware = SessionMiddleware(login_handler, CookieBackend(secret), secret)
 
-    middleware = SessionMiddleware(login_handler, CookieBackend(secret), secret)
+        # First request: login (no existing cookie)
+        req1 = Request("POST", "/login")
+        resp1 = middleware(req1)
+        print(f"    Login response: {resp1.body}")
+        assert len(resp1.cookie_headers) == 1
+        cookie_header = resp1.cookie_headers[0]
+        print(f"    Set-Cookie: {cookie_header[:60]}...")
+        assert "session=" in cookie_header
+        assert "HttpOnly" in cookie_header
 
-    # First request: login (no existing cookie)
-    req1 = Request("POST", "/login")
-    resp1 = middleware(req1)
-    print(f"    Login response: {resp1.body}")
-    assert len(resp1.cookie_headers) == 1
-    cookie_header = resp1.cookie_headers[0]
-    print(f"    Set-Cookie: {cookie_header[:60]}...")
-    assert "session=" in cookie_header
-    assert "HttpOnly" in cookie_header
+        # Extract the cookie value for the next request
+        cookie_val = cookie_header.split("session=")[1].split(";")[0]
 
-    # Extract the cookie value for the next request
-    cookie_val = cookie_header.split("session=")[1].split(";")[0]
+        # Second request: read session from cookie
+        def profile_handler(request: Request) -> Response:
+            uid = request.session.get("user_id")
+            return Response({"user_id": uid})
 
-    # Second request: read session from cookie
-    def profile_handler(request: Request) -> Response:
-        uid = request.session.get("user_id")
-        return Response({"user_id": uid})
+        middleware2 = SessionMiddleware(profile_handler, CookieBackend(secret), secret)
+        req2 = Request("GET", "/profile", cookies={"session": cookie_val})
+        resp2 = middleware2(req2)
+        print(f"    Profile response: {resp2.body}")
+        assert resp2.body["user_id"] == 42
 
-    middleware2 = SessionMiddleware(profile_handler, CookieBackend(secret), secret)
-    req2 = Request("GET", "/profile", cookies={"session": cookie_val})
-    resp2 = middleware2(req2)
-    print(f"    Profile response: {resp2.body}")
-    assert resp2.body["user_id"] == 42
+        # --- Memory backend flow ---
+        print("  Memory backend:")
 
-    # --- Memory backend flow ---
-    print("  Memory backend:")
+        mem_backend = MemoryBackend()
 
-    mem_backend = MemoryBackend()
+        def mem_login(request: Request) -> Response:
+            request.session["user"] = "bob"
+            return Response({"ok": True})
 
-    def mem_login(request: Request) -> Response:
-        request.session["user"] = "bob"
-        return Response({"ok": True})
+        mw = SessionMiddleware(mem_login, mem_backend, secret)
+        req3 = Request("POST", "/login")
+        resp3 = mw(req3)
+        assert len(resp3.cookie_headers) == 1
+        mem_cookie = resp3.cookie_headers[0]
+        print(f"    Memory Set-Cookie: {mem_cookie[:60]}...")
 
-    mw = SessionMiddleware(mem_login, mem_backend, secret)
-    req3 = Request("POST", "/login")
-    resp3 = mw(req3)
-    assert len(resp3.cookie_headers) == 1
-    mem_cookie = resp3.cookie_headers[0]
-    print(f"    Memory Set-Cookie: {mem_cookie[:60]}...")
+        # Verify data is in the backend store
+        assert len(mem_backend._store) == 1
+        stored_data = list(mem_backend._store.values())[0]
+        print(f"    Server-side data: {stored_data}")
+        assert stored_data["user"] == "bob"
 
-    # Verify data is in the backend store
-    assert len(mem_backend._store) == 1
-    stored_data = list(mem_backend._store.values())[0]
-    print(f"    Server-side data: {stored_data}")
-    assert stored_data["user"] == "bob"
-
-    print("  [PASS] Session middleware works")
+        print("  [PASS] Session middleware works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
 
 
 # ===========================================================================

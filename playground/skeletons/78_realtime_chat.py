@@ -353,291 +353,323 @@ class ChatServer:
 
 def demo_message_store():
     print("--- Section 1: Message Store ---")
-    store = MessageStore()
 
-    room1 = store.create_room("general", "General", "admin")
-    room2 = store.create_room("random", "Random", "admin")
-    print(f"  Created rooms: {room1.id}, {room2.id}")
+    try:
+        store = MessageStore()
 
-    msg1 = store.save_message("general", "alice", "Hello everyone!")
-    msg2 = store.save_message("general", "bob", "Hi Alice!")
-    msg3 = store.save_message("general", "alice", "How's it going?")
-    print(f"  Saved 3 messages to general")
+        room1 = store.create_room("general", "General", "admin")
+        room2 = store.create_room("random", "Random", "admin")
+        print(f"  Created rooms: {room1.id}, {room2.id}")
 
-    history = store.get_history("general")
-    assert len(history) == 3
-    assert history[0].username == "alice"
-    assert history[0].content == "Hello everyone!"
-    print(f"  History: {len(history)} messages")
-    for m in history:
-        print(f"    [{m.username}]: {m.content}")
+        msg1 = store.save_message("general", "alice", "Hello everyone!")
+        msg2 = store.save_message("general", "bob", "Hi Alice!")
+        msg3 = store.save_message("general", "alice", "How's it going?")
+        print(f"  Saved 3 messages to general")
 
-    rooms = store.list_rooms()
-    assert len(rooms) == 2
-    print(f"  Rooms: {[r.id for r in rooms]}")
+        history = store.get_history("general")
+        assert len(history) == 3
+        assert history[0].username == "alice"
+        assert history[0].content == "Hello everyone!"
+        print(f"  History: {len(history)} messages")
+        for m in history:
+            print(f"    [{m.username}]: {m.content}")
 
-    print("  [PASS] Message store works")
+        rooms = store.list_rooms()
+        assert len(rooms) == 2
+        print(f"  Rooms: {[r.id for r in rooms]}")
+
+        print("  [PASS] Message store works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_presence():
     print("\n--- Section 2: Presence Manager ---")
-    presence = PresenceManager()
 
-    assert presence.join("general", "alice") is True
-    assert presence.join("general", "bob") is True
-    assert presence.join("general", "alice") is False
-    print(f"  Members: {presence.get_members('general')}")
-    assert presence.get_room_count("general") == 2
+    try:
+        presence = PresenceManager()
 
-    assert presence.leave("general", "bob") is True
-    assert presence.leave("general", "bob") is False
-    print(f"  After bob leaves: {presence.get_members('general')}")
-    assert presence.get_room_count("general") == 1
+        assert presence.join("general", "alice") is True
+        assert presence.join("general", "bob") is True
+        assert presence.join("general", "alice") is False
+        print(f"  Members: {presence.get_members('general')}")
+        assert presence.get_room_count("general") == 2
 
-    assert presence.is_in_room("general", "alice") is True
-    assert presence.is_in_room("general", "bob") is False
+        assert presence.leave("general", "bob") is True
+        assert presence.leave("general", "bob") is False
+        print(f"  After bob leaves: {presence.get_members('general')}")
+        assert presence.get_room_count("general") == 1
 
-    print("  [PASS] Presence manager works")
+        assert presence.is_in_room("general", "alice") is True
+        assert presence.is_in_room("general", "bob") is False
+
+        print("  [PASS] Presence manager works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_broadcaster():
     print("\n--- Section 3: WebSocket Broadcaster ---")
-    broadcaster = WebSocketBroadcaster()
 
-    ws_alice = SimulatedWebSocket("alice")
-    ws_bob = SimulatedWebSocket("bob")
-    ws_charlie = SimulatedWebSocket("charlie")
+    try:
+        broadcaster = WebSocketBroadcaster()
 
-    broadcaster.connect("general", ws_alice)
-    broadcaster.connect("general", ws_bob)
-    broadcaster.connect("general", ws_charlie)
-    print(f"  Connected: {broadcaster.get_connection_count('general')} clients")
+        ws_alice = SimulatedWebSocket("alice")
+        ws_bob = SimulatedWebSocket("bob")
+        ws_charlie = SimulatedWebSocket("charlie")
 
-    count = broadcaster.broadcast("general", {"text": "Hello all!"})
-    assert count == 3
-    print(f"  Broadcast to all: {count} clients")
-    assert len(ws_alice.sent_messages) == 1
+        broadcaster.connect("general", ws_alice)
+        broadcaster.connect("general", ws_bob)
+        broadcaster.connect("general", ws_charlie)
+        print(f"  Connected: {broadcaster.get_connection_count('general')} clients")
 
-    count2 = broadcaster.broadcast(
-        "general",
-        {"text": "From alice", "sender": "alice"},
-        exclude=ws_alice,
-    )
-    assert count2 == 2
-    assert len(ws_alice.sent_messages) == 1
-    assert len(ws_bob.sent_messages) == 2
-    print(f"  Broadcast excluding sender: {count2} clients")
+        count = broadcaster.broadcast("general", {"text": "Hello all!"})
+        assert count == 3
+        print(f"  Broadcast to all: {count} clients")
+        assert len(ws_alice.sent_messages) == 1
 
-    broadcaster.disconnect("general", ws_charlie)
-    count3 = broadcaster.broadcast("general", {"text": "After disconnect"})
-    assert count3 == 2
-    print(f"  After disconnect: {count3} clients")
+        count2 = broadcaster.broadcast(
+            "general",
+            {"text": "From alice", "sender": "alice"},
+            exclude=ws_alice,
+        )
+        assert count2 == 2
+        assert len(ws_alice.sent_messages) == 1
+        assert len(ws_bob.sent_messages) == 2
+        print(f"  Broadcast excluding sender: {count2} clients")
 
-    print("  [PASS] WebSocket broadcaster works")
+        broadcaster.disconnect("general", ws_charlie)
+        count3 = broadcaster.broadcast("general", {"text": "After disconnect"})
+        assert count3 == 2
+        print(f"  After disconnect: {count3} clients")
+
+        print("  [PASS] WebSocket broadcaster works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_chat_server_http():
     print("\n--- Section 4: Chat Server HTTP ---")
-    server = ChatServer()
 
-    result = server.create_room("general", "General Chat", "admin")
-    assert "room" in result
-    print(f"  Created: {result['room']['name']}")
+    try:
+        server = ChatServer()
 
-    result2 = server.create_room("dev", "Developer Chat", "alice")
-    print(f"  Created: {result2['room']['name']}")
+        result = server.create_room("general", "General Chat", "admin")
+        assert "room" in result
+        print(f"  Created: {result['room']['name']}")
 
-    result3 = server.create_room("general", "General", "bob")
-    assert "error" in result3
-    print(f"  Duplicate: {result3['error']}")
+        result2 = server.create_room("dev", "Developer Chat", "alice")
+        print(f"  Created: {result2['room']['name']}")
 
-    rooms = server.list_rooms()
-    assert len(rooms["rooms"]) == 2
-    print(f"  Rooms: {[r['name'] for r in rooms['rooms']]}")
+        result3 = server.create_room("general", "General", "bob")
+        assert "error" in result3
+        print(f"  Duplicate: {result3['error']}")
 
-    history = server.get_history("general")
-    assert history["count"] == 0
-    print(f"  History (empty): {history['count']} messages")
+        rooms = server.list_rooms()
+        assert len(rooms["rooms"]) == 2
+        print(f"  Rooms: {[r['name'] for r in rooms['rooms']]}")
 
-    result4 = server.get_history("nonexistent")
-    assert "error" in result4
-    print(f"  Nonexistent room: {result4['error']}")
+        history = server.get_history("general")
+        assert history["count"] == 0
+        print(f"  History (empty): {history['count']} messages")
 
-    print("  [PASS] Chat server HTTP works")
+        result4 = server.get_history("nonexistent")
+        assert "error" in result4
+        print(f"  Nonexistent room: {result4['error']}")
+
+        print("  [PASS] Chat server HTTP works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_chat_server_websocket():
     print("\n--- Section 5: Chat Server WebSocket ---")
-    server = ChatServer()
-    server.create_room("general", "General Chat", "admin")
 
-    ws_alice = SimulatedWebSocket("alice")
-    ws_bob = SimulatedWebSocket("bob")
+    try:
+        server = ChatServer()
+        server.create_room("general", "General Chat", "admin")
 
-    result = server.handle_join("general", ws_alice)
-    assert result["joined"] == "general"
-    assert result["is_new"] is True
-    print(f"  Alice joined: {result}")
+        ws_alice = SimulatedWebSocket("alice")
+        ws_bob = SimulatedWebSocket("bob")
 
-    assert len(ws_alice.sent_messages) == 1
-    room_info = ws_alice.sent_messages[0]
-    assert room_info["type"] == "room_info"
-    assert "alice" in room_info["members"]
-    print(f"  Alice got room_info: members={room_info['members']}")
+        result = server.handle_join("general", ws_alice)
+        assert result["joined"] == "general"
+        assert result["is_new"] is True
+        print(f"  Alice joined: {result}")
 
-    result2 = server.handle_join("general", ws_bob)
-    assert result2["is_new"] is True
-    print(f"  Bob joined")
+        assert len(ws_alice.sent_messages) == 1
+        room_info = ws_alice.sent_messages[0]
+        assert room_info["type"] == "room_info"
+        assert "alice" in room_info["members"]
+        print(f"  Alice got room_info: members={room_info['members']}")
 
-    assert len(ws_alice.sent_messages) == 2
-    join_notif = ws_alice.sent_messages[1]
-    assert join_notif["type"] == "join"
-    assert join_notif["username"] == "bob"
-    print(f"  Alice got join notification: {join_notif['username']} joined")
+        result2 = server.handle_join("general", ws_bob)
+        assert result2["is_new"] is True
+        print(f"  Bob joined")
 
-    result3 = server.handle_message("general", ws_alice, "Hello Bob!")
-    assert result3["sent"] is True
-    print(f"  Alice sent: {result3['message']['content']}")
+        assert len(ws_alice.sent_messages) == 2
+        join_notif = ws_alice.sent_messages[1]
+        assert join_notif["type"] == "join"
+        assert join_notif["username"] == "bob"
+        print(f"  Alice got join notification: {join_notif['username']} joined")
 
-    alice_msgs = [m for m in ws_alice.sent_messages if m.get("type") == "message"]
-    bob_msgs = [m for m in ws_bob.sent_messages if m.get("type") == "message"]
-    assert len(alice_msgs) == 1
-    assert len(bob_msgs) == 1
-    print(f"  Both received the message")
+        result3 = server.handle_message("general", ws_alice, "Hello Bob!")
+        assert result3["sent"] is True
+        print(f"  Alice sent: {result3['message']['content']}")
 
-    server.handle_message("general", ws_bob, "Hey Alice!")
-    print(f"  Bob replied")
+        alice_msgs = [m for m in ws_alice.sent_messages if m.get("type") == "message"]
+        bob_msgs = [m for m in ws_bob.sent_messages if m.get("type") == "message"]
+        assert len(alice_msgs) == 1
+        assert len(bob_msgs) == 1
+        print(f"  Both received the message")
 
-    history = server.get_history("general")
-    msg_messages = [m for m in history["messages"] if m["type"] == "message"]
-    assert len(msg_messages) == 2
-    print(f"  History: {len(history['messages'])} total messages (including joins)")
+        server.handle_message("general", ws_bob, "Hey Alice!")
+        print(f"  Bob replied")
 
-    print("  [PASS] Chat server WebSocket works")
+        history = server.get_history("general")
+        msg_messages = [m for m in history["messages"] if m["type"] == "message"]
+        assert len(msg_messages) == 2
+        print(f"  History: {len(history['messages'])} total messages (including joins)")
+
+        print("  [PASS] Chat server WebSocket works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_leave_and_presence():
     print("\n--- Section 6: Leave and Presence ---")
-    server = ChatServer()
-    server.create_room("general", "General", "admin")
 
-    ws_alice = SimulatedWebSocket("alice")
-    ws_bob = SimulatedWebSocket("bob")
-    ws_charlie = SimulatedWebSocket("charlie")
+    try:
+        server = ChatServer()
+        server.create_room("general", "General", "admin")
 
-    server.handle_join("general", ws_alice)
-    server.handle_join("general", ws_bob)
-    server.handle_join("general", ws_charlie)
+        ws_alice = SimulatedWebSocket("alice")
+        ws_bob = SimulatedWebSocket("bob")
+        ws_charlie = SimulatedWebSocket("charlie")
 
-    members = server.presence.get_members("general")
-    print(f"  Members before: {members}")
-    assert len(members) == 3
+        server.handle_join("general", ws_alice)
+        server.handle_join("general", ws_bob)
+        server.handle_join("general", ws_charlie)
 
-    result = server.handle_leave("general", ws_bob)
-    assert result["left"] == "general"
-    print(f"  Bob left: {result}")
+        members = server.presence.get_members("general")
+        print(f"  Members before: {members}")
+        assert len(members) == 3
 
-    members = server.presence.get_members("general")
-    print(f"  Members after: {members}")
-    assert len(members) == 2
-    assert "bob" not in members
+        result = server.handle_leave("general", ws_bob)
+        assert result["left"] == "general"
+        print(f"  Bob left: {result}")
 
-    alice_leave = [m for m in ws_alice.sent_messages if m.get("type") == "leave"]
-    assert len(alice_leave) == 1
-    assert alice_leave[0]["username"] == "bob"
-    print(f"  Alice got leave notification for bob")
+        members = server.presence.get_members("general")
+        print(f"  Members after: {members}")
+        assert len(members) == 2
+        assert "bob" not in members
 
-    print("  [PASS] Leave and presence works")
+        alice_leave = [m for m in ws_alice.sent_messages if m.get("type") == "leave"]
+        assert len(alice_leave) == 1
+        assert alice_leave[0]["username"] == "bob"
+        print(f"  Alice got leave notification for bob")
+
+        print("  [PASS] Leave and presence works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_multiple_rooms():
     print("\n--- Section 7: Multiple Rooms ---")
-    server = ChatServer()
-    server.create_room("general", "General", "admin")
-    server.create_room("dev", "Development", "admin")
 
-    ws_alice_general = SimulatedWebSocket("alice")
-    ws_alice_dev = SimulatedWebSocket("alice")
-    ws_bob_general = SimulatedWebSocket("bob")
+    try:
+        server = ChatServer()
+        server.create_room("general", "General", "admin")
+        server.create_room("dev", "Development", "admin")
 
-    server.handle_join("general", ws_alice_general)
-    server.handle_join("dev", ws_alice_dev)
-    server.handle_join("general", ws_bob_general)
+        ws_alice_general = SimulatedWebSocket("alice")
+        ws_alice_dev = SimulatedWebSocket("alice")
+        ws_bob_general = SimulatedWebSocket("bob")
 
-    server.handle_message("general", ws_alice_general, "Hello general!")
-    server.handle_message("dev", ws_alice_dev, "Hello dev!")
+        server.handle_join("general", ws_alice_general)
+        server.handle_join("dev", ws_alice_dev)
+        server.handle_join("general", ws_bob_general)
 
-    general_history = server.get_history("general")
-    dev_history = server.get_history("dev")
+        server.handle_message("general", ws_alice_general, "Hello general!")
+        server.handle_message("dev", ws_alice_dev, "Hello dev!")
 
-    general_chat = [m for m in general_history["messages"] if m["type"] == "message"]
-    dev_chat = [m for m in dev_history["messages"] if m["type"] == "message"]
+        general_history = server.get_history("general")
+        dev_history = server.get_history("dev")
 
-    assert len(general_chat) == 1
-    assert general_chat[0]["content"] == "Hello general!"
-    assert len(dev_chat) == 1
-    assert dev_chat[0]["content"] == "Hello dev!"
+        general_chat = [m for m in general_history["messages"] if m["type"] == "message"]
+        dev_chat = [m for m in dev_history["messages"] if m["type"] == "message"]
 
-    print(f"  General messages: {len(general_chat)}")
-    print(f"  Dev messages: {len(dev_chat)}")
-    print("  Messages are isolated to their rooms")
+        assert len(general_chat) == 1
+        assert general_chat[0]["content"] == "Hello general!"
+        assert len(dev_chat) == 1
+        assert dev_chat[0]["content"] == "Hello dev!"
 
-    rooms = server.list_rooms()
-    for r in rooms["rooms"]:
-        print(f"    {r['name']}: {r['members']} members")
+        print(f"  General messages: {len(general_chat)}")
+        print(f"  Dev messages: {len(dev_chat)}")
+        print("  Messages are isolated to their rooms")
 
-    print("  [PASS] Multiple rooms work")
+        rooms = server.list_rooms()
+        for r in rooms["rooms"]:
+            print(f"    {r['name']}: {r['members']} members")
+
+        print("  [PASS] Multiple rooms work")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_full_scenario():
     print("\n--- Section 8: Full Chat Scenario ---")
-    server = ChatServer()
 
-    server.create_room("python-help", "Python Help", "moderator")
-    print("  1. Room 'python-help' created")
+    try:
+        server = ChatServer()
 
-    ws_mod = SimulatedWebSocket("moderator")
-    ws_alice = SimulatedWebSocket("alice")
-    ws_bob = SimulatedWebSocket("bob")
+        server.create_room("python-help", "Python Help", "moderator")
+        print("  1. Room 'python-help' created")
 
-    server.handle_join("python-help", ws_mod)
-    server.handle_join("python-help", ws_alice)
-    server.handle_join("python-help", ws_bob)
-    print(f"  2. Users joined: {server.presence.get_members('python-help')}")
+        ws_mod = SimulatedWebSocket("moderator")
+        ws_alice = SimulatedWebSocket("alice")
+        ws_bob = SimulatedWebSocket("bob")
 
-    server.handle_message("python-help", ws_alice, "How do I use asyncio?")
-    server.handle_message("python-help", ws_mod, "Great question! Start with asyncio.run()")
-    server.handle_message("python-help", ws_bob, "I had the same question!")
-    server.handle_message("python-help", ws_mod, "Check out kata 38 for async generators")
-    print("  3. Conversation: 4 messages exchanged")
+        server.handle_join("python-help", ws_mod)
+        server.handle_join("python-help", ws_alice)
+        server.handle_join("python-help", ws_bob)
+        print(f"  2. Users joined: {server.presence.get_members('python-help')}")
 
-    server.handle_leave("python-help", ws_bob)
-    print(f"  4. Bob left. Members: {server.presence.get_members('python-help')}")
+        server.handle_message("python-help", ws_alice, "How do I use asyncio?")
+        server.handle_message("python-help", ws_mod, "Great question! Start with asyncio.run()")
+        server.handle_message("python-help", ws_bob, "I had the same question!")
+        server.handle_message("python-help", ws_mod, "Check out kata 38 for async generators")
+        print("  3. Conversation: 4 messages exchanged")
 
-    ws_charlie = SimulatedWebSocket("charlie")
-    server.handle_join("python-help", ws_charlie)
-    room_info = ws_charlie.sent_messages[0]
-    print(f"  5. Charlie joined. Got {len(room_info['history'])} messages of history")
+        server.handle_leave("python-help", ws_bob)
+        print(f"  4. Bob left. Members: {server.presence.get_members('python-help')}")
 
-    history = server.get_history("python-help")
-    all_messages = history["messages"]
-    chat_messages = [m for m in all_messages if m["type"] == "message"]
-    join_messages = [m for m in all_messages if m["type"] == "join"]
-    leave_messages = [m for m in all_messages if m["type"] == "leave"]
+        ws_charlie = SimulatedWebSocket("charlie")
+        server.handle_join("python-help", ws_charlie)
+        room_info = ws_charlie.sent_messages[0]
+        print(f"  5. Charlie joined. Got {len(room_info['history'])} messages of history")
 
-    print(f"  6. Final history: {len(chat_messages)} messages, "
-          f"{len(join_messages)} joins, {len(leave_messages)} leaves")
+        history = server.get_history("python-help")
+        all_messages = history["messages"]
+        chat_messages = [m for m in all_messages if m["type"] == "message"]
+        join_messages = [m for m in all_messages if m["type"] == "join"]
+        leave_messages = [m for m in all_messages if m["type"] == "leave"]
 
-    assert len(chat_messages) == 4
-    assert len(join_messages) == 4
-    assert len(leave_messages) == 1
+        print(f"  6. Final history: {len(chat_messages)} messages, "
+              f"{len(join_messages)} joins, {len(leave_messages)} leaves")
 
-    rooms = server.list_rooms()
-    assert len(rooms["rooms"]) == 1
-    assert rooms["rooms"][0]["members"] == 3
-    print(f"  7. Room has {rooms['rooms'][0]['members']} active members")
+        assert len(chat_messages) == 4
+        assert len(join_messages) == 4
+        assert len(leave_messages) == 1
 
-    print("  [PASS] Full chat scenario works")
+        rooms = server.list_rooms()
+        assert len(rooms["rooms"]) == 1
+        assert rooms["rooms"][0]["members"] == 3
+        print(f"  7. Room has {rooms['rooms'][0]['members']} active members")
+
+        print("  [PASS] Full chat scenario works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 # ===========================================================================
@@ -664,9 +696,8 @@ def main():
     print("  - Join/leave notifications broadcast to room members")
     print("  - Message isolation between rooms")
     print("  - History replay for new joiners")
-    print("\nAll 8 sections passed. Real-time chat capstone complete!")
-    print("\nCongratulations! You've completed all 78 Python Katas")
-    print("and built the Ignite framework from scratch!")
+    print("\nAll 8 sections attempted. Real-time chat skeleton ready!")
+    print("\nFill in the TODOs to complete the Ignite framework!")
 
 
 if __name__ == "__main__":

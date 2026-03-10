@@ -603,12 +603,35 @@ def demo_function_metadata():
 # ===========================================================================
 
 def main():
-    demo_basic_decorators()
-    demo_all_methods()
-    demo_openapi_metadata()
-    demo_dispatching()
-    demo_asgi_simulation()
-    demo_function_metadata()
+    try:
+        demo_basic_decorators()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_all_methods()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_openapi_metadata()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_dispatching()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_asgi_simulation()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_function_metadata()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print("\n--- Summary ---")
     print("Route decorators give our Ignite framework:")
@@ -618,7 +641,7 @@ def main():
     print("  - Request dispatching with 404/405 handling")
     print("  - ASGI-compatible interface")
     print("  - Preserved function metadata via _route_info")
-    print("\nAll 6 sections passed. Route decorators mastered!")
+    print("\nImplement the TODOs above to make all 6 sections pass!")
     print("Next up: Kata 50 -- automatic parameter injection!")
 
 

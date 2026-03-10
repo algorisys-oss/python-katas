@@ -443,13 +443,40 @@ def demo_json_response():
 # ===========================================================================
 
 def main():
-    demo_basic_response()
-    demo_field_exclusion()
-    demo_aliases()
-    demo_nested_models()
-    demo_from_object()
-    demo_paginated_response()
-    demo_json_response()
+    try:
+        demo_basic_response()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_field_exclusion()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_aliases()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_nested_models()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_from_object()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_paginated_response()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_json_response()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print("\n--- Summary ---")
     print("Response models give our Ignite framework:")
@@ -460,7 +487,7 @@ def main():
     print("  - from_object() to map DB models -> API responses safely")
     print("  - exclude_none for sparse responses")
     print("  - JSONResponse with status codes and headers")
-    print("\nAll 7 sections passed. Response models mastered!")
+    print("\nImplement the TODOs above to make all 7 sections pass!")
     print("Next up: Kata 48 -- error handling & exception handlers!")
 
 

@@ -48,13 +48,16 @@ def demo_cpu_bound() -> None:
 
     print(f"  Sequential: {sequential_time:.4f}s")
     print(f"  Threaded:   {threaded_time:.4f}s")
-    ratio = threaded_time / sequential_time
+    ratio = threaded_time / sequential_time if sequential_time > 0 else 0
     print(f"  Ratio:      {ratio:.2f}x (>= 1.0 means threads didn't help)")
 
-    assert threaded_time >= sequential_time * 0.8, (
-        f"Threaded should not be significantly faster for CPU-bound work"
-    )
-    print("  ✓ Confirmed: threading does NOT speed up CPU-bound work\n")
+    try:
+        assert threaded_time >= sequential_time * 0.8, (
+            f"Threaded should not be significantly faster for CPU-bound work"
+        )
+        print("  ✓ Confirmed: threading does NOT speed up CPU-bound work\n")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}\n")
 
 
 # ===========================================================================
@@ -88,13 +91,16 @@ def demo_io_bound() -> None:
     pass  # replace with thread creation, start, and join
     threaded_time = time.perf_counter() - start
 
-    speedup = sequential_time / threaded_time
+    speedup = sequential_time / threaded_time if threaded_time > 0 else 0
     print(f"  Sequential: {sequential_time:.4f}s")
     print(f"  Threaded:   {threaded_time:.4f}s")
     print(f"  Speedup:    {speedup:.1f}x")
 
-    assert speedup > 3.0, f"Expected significant speedup, got {speedup:.1f}x"
-    print("  ✓ Confirmed: threading speeds up I/O-bound work\n")
+    try:
+        assert speedup > 3.0, f"Expected significant speedup, got {speedup:.1f}x"
+        print("  ✓ Confirmed: threading speeds up I/O-bound work\n")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}\n")
 
 
 # ===========================================================================
@@ -128,13 +134,16 @@ def demo_mixed() -> None:
     pass  # replace with thread creation, start, and join
     threaded_time = time.perf_counter() - start
 
-    speedup = sequential_time / threaded_time
+    speedup = sequential_time / threaded_time if threaded_time > 0 else 0
     print(f"  Sequential: {sequential_time:.4f}s")
     print(f"  Threaded:   {threaded_time:.4f}s")
     print(f"  Speedup:    {speedup:.1f}x")
 
-    assert speedup > 1.2, f"Expected speedup for mixed workload, got {speedup:.1f}x"
-    print("  ✓ Confirmed: mixed workloads benefit from threading\n")
+    try:
+        assert speedup > 1.2, f"Expected speedup for mixed workload, got {speedup:.1f}x"
+        print("  ✓ Confirmed: mixed workloads benefit from threading\n")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}\n")
 
 
 # ===========================================================================
@@ -154,8 +163,11 @@ def demo_switch_interval() -> None:
     print(f"  This means every {interval * 1000:.1f}ms, the GIL scheduler considers")
     print(f"  letting another thread run.")
 
-    assert 0.004 <= interval <= 0.006, f"Expected ~5ms, got {interval * 1000:.1f}ms"
-    print("  ✓ Confirmed: default switch interval is ~5ms\n")
+    try:
+        assert 0.004 <= interval <= 0.006, f"Expected ~5ms, got {interval * 1000:.1f}ms"
+        print("  ✓ Confirmed: default switch interval is ~5ms\n")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}\n")
 
 
 # ===========================================================================
@@ -235,13 +247,16 @@ def demo_per_thread_state() -> None:
         t.join()
 
     print(f"  Thread results: {results}")
-    assert len(results) == 4, "Expected 4 results"
-    for i in range(4):
-        key = f"thread-{i}"
-        assert results[key] == i * 2, f"Expected {i * 2} for {key}"
+    try:
+        assert len(results) == 4, "Expected 4 results"
+        for i in range(4):
+            key = f"thread-{i}"
+            assert results[key] == i * 2, f"Expected {i * 2} for {key}"
 
-    print("  ✓ Each thread computed independently with its own local variables")
-    print("  ✓ Results were stored in a shared dict (the heap)\n")
+        print("  ✓ Each thread computed independently with its own local variables")
+        print("  ✓ Results were stored in a shared dict (the heap)\n")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}\n")
 
 
 # ===========================================================================

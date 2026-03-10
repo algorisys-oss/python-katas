@@ -173,105 +173,104 @@ if __name__ == "__main__":
 
     # --- Section 1: Class-based Timer ---
     print("--- Section 1: Class-based Timer ---")
+    try:
+        with Timer("sleep-test") as t:
+            time.sleep(0.05)
 
-    with Timer("sleep-test") as t:
-        time.sleep(0.05)
-    # Output: [sleep-test] 0.05XXs
-
-    print(f"  Elapsed is accessible after: {t.elapsed:.2f}s")
-    assert t.elapsed >= 0.05
-    assert isinstance(t, Timer)
-    print(f"  'as' variable is the Timer instance: {type(t).__name__}")
+        print(f"  Elapsed is accessible after: {t.elapsed:.2f}s")
+        assert t.elapsed >= 0.05
+        assert isinstance(t, Timer)
+        print(f"  'as' variable is the Timer instance: {type(t).__name__}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 2: TempDirectory ---
     print("--- Section 2: TempDirectory ---")
+    try:
+        with TempDirectory(prefix="kata_test_") as tmpdir:
+            print(f"  Created temp dir: {tmpdir}")
+            assert os.path.isdir(tmpdir)
 
-    with TempDirectory(prefix="kata_test_") as tmpdir:
-        print(f"  Created temp dir: {tmpdir}")
-        assert os.path.isdir(tmpdir)
+            testfile = os.path.join(tmpdir, "hello.txt")
+            with open(testfile, "w") as f:
+                f.write("hello from context manager")
+            assert os.path.exists(testfile)
+            print(f"  File exists inside: {os.path.basename(testfile)}")
+            saved_path = tmpdir
 
-        # Write a file inside it
-        testfile = os.path.join(tmpdir, "hello.txt")
-        with open(testfile, "w") as f:
-            f.write("hello from context manager")
-        assert os.path.exists(testfile)
-        print(f"  File exists inside: {os.path.basename(testfile)}")
-        saved_path = tmpdir
-
-    # After the with block, the directory is gone
-    assert not os.path.exists(saved_path)
-    print(f"  Temp dir cleaned up: {not os.path.exists(saved_path)}")
+        assert not os.path.exists(saved_path)
+        print(f"  Temp dir cleaned up: {not os.path.exists(saved_path)}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 3: Generator-based @contextmanager ---
     print("--- Section 3: Generator-based @contextmanager ---")
+    try:
+        with timer("generator-timer") as info:
+            time.sleep(0.05)
 
-    with timer("generator-timer") as info:
-        time.sleep(0.05)
-    # Output: [generator-timer] 0.05XXs
-
-    print(f"  Yielded value: {info}")
-    assert info["label"] == "generator-timer"
-    assert info["elapsed"] >= 0.05
+        print(f"  Yielded value: {info}")
+        assert info["label"] == "generator-timer"
+        assert info["elapsed"] >= 0.05
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 4: Exception handling -- SuppressErrors ---
     print("--- Section 4: SuppressErrors ---")
-
-    # Suppress a KeyError
-    with SuppressErrors(KeyError, FileNotFoundError) as s:
-        d: dict = {}
-        _ = d["missing"]  # raises KeyError
-
-    # We reach here because the KeyError was suppressed
-    print(f"  Suppressed exception: {type(s.exception).__name__}: {s.exception}")
-    assert isinstance(s.exception, KeyError)
-
-    # Suppress FileNotFoundError
-    with SuppressErrors(FileNotFoundError) as s2:
-        open("/nonexistent/path/file.txt")
-
-    print(f"  Suppressed exception: {type(s2.exception).__name__}")
-    assert isinstance(s2.exception, FileNotFoundError)
-
-    # Non-matching exceptions still propagate
-    propagated = False
     try:
-        with SuppressErrors(KeyError):
-            raise ValueError("this should propagate")
-    except ValueError as e:
-        propagated = True
-        print(f"  ValueError propagated correctly: {e}")
+        with SuppressErrors(KeyError, FileNotFoundError) as s:
+            d: dict = {}
+            _ = d["missing"]  # raises KeyError
 
-    assert propagated
+        print(f"  Suppressed exception: {type(s.exception).__name__}: {s.exception}")
+        assert isinstance(s.exception, KeyError)
 
-    # No exception means .exception stays None
-    with SuppressErrors(KeyError) as s3:
-        x = 42  # no exception
+        with SuppressErrors(FileNotFoundError) as s2:
+            open("/nonexistent/path/file.txt")
 
-    assert s3.exception is None
-    print(f"  No exception: s3.exception is {s3.exception}")
+        print(f"  Suppressed exception: {type(s2.exception).__name__}")
+        assert isinstance(s2.exception, FileNotFoundError)
+
+        propagated = False
+        try:
+            with SuppressErrors(KeyError):
+                raise ValueError("this should propagate")
+        except ValueError as e:
+            propagated = True
+            print(f"  ValueError propagated correctly: {e}")
+
+        assert propagated
+
+        with SuppressErrors(KeyError) as s3:
+            x = 42  # no exception
+
+        assert s3.exception is None
+        print(f"  No exception: s3.exception is {s3.exception}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 5: ExitStack ---
     print("--- Section 5: ExitStack ---")
+    try:
+        with TempDirectory(prefix="exitstack_") as tmpdir:
+            filenames = ["a.txt", "b.txt", "c.txt"]
+            paths = create_temp_files(filenames, tmpdir)
 
-    # Dynamic context manager stacking
-    with TempDirectory(prefix="exitstack_") as tmpdir:
-        filenames = ["a.txt", "b.txt", "c.txt"]
-        paths = create_temp_files(filenames, tmpdir)
-
-        # Verify all files were written and closed properly
-        for path in paths:
-            assert os.path.exists(path)
-            with open(path) as f:
-                content = f.read()
-            print(f"  {os.path.basename(path)}: {content.strip()}")
+            for path in paths:
+                assert os.path.exists(path)
+                with open(path) as f:
+                    content = f.read()
+                print(f"  {os.path.basename(path)}: {content.strip()}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # ExitStack callback ordering (LIFO)
     print()
@@ -284,67 +283,69 @@ if __name__ == "__main__":
         stack.callback(lambda: callback_order.append(1))
 
     print(f"  Callback execution order: {callback_order}")
-    # Callbacks fire in reverse registration order (LIFO)
     assert callback_order == [1, 2, 3]
 
     print()
 
     # --- Section 6: Async context managers ---
     print("--- Section 6: Async context managers ---")
+    try:
+        async def demo_async():
+            async with AsyncTimer("async-sleep") as at:
+                await asyncio.sleep(0.05)
 
-    async def demo_async():
-        # Class-based async CM
-        async with AsyncTimer("async-sleep") as at:
-            await asyncio.sleep(0.05)
+            assert at.elapsed >= 0.05
+            print(f"  Async elapsed: {at.elapsed:.2f}s")
 
-        assert at.elapsed >= 0.05
-        print(f"  Async elapsed: {at.elapsed:.2f}s")
+            async with async_timer("async-gen-sleep"):
+                await asyncio.sleep(0.05)
 
-        # Generator-based async CM
-        async with async_timer("async-gen-sleep"):
-            await asyncio.sleep(0.05)
-
-    asyncio.run(demo_async())
+        asyncio.run(demo_async())
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 7: Real-world patterns ---
     print("--- Section 7: Real-world patterns ---")
+    try:
+        with capture_stdout() as output:
+            print("captured line 1")
+            print("captured line 2")
 
-    # Pattern 1: capture_stdout
-    with capture_stdout() as output:
-        print("captured line 1")
-        print("captured line 2")
+        captured = output.getvalue()
+        print(f"  Captured output: {captured.strip()!r}")
+        assert "captured line 1" in captured
+        assert "captured line 2" in captured
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (capture_stdout): {e}")
 
-    captured = output.getvalue()
-    print(f"  Captured output: {captured.strip()!r}")
-    assert "captured line 1" in captured
-    assert "captured line 2" in captured
+    try:
+        class Config:
+            debug = False
 
-    # Pattern 2: patch_attr
-    class Config:
-        debug = False
+        cfg = Config()
+        assert cfg.debug is False
 
-    cfg = Config()
-    assert cfg.debug is False
+        with patch_attr(cfg, "debug", True) as old_val:
+            print(f"  Inside patch: debug={cfg.debug} (was {old_val})")
+            assert cfg.debug is True
+            assert old_val is False
 
-    with patch_attr(cfg, "debug", True) as old_val:
-        print(f"  Inside patch: debug={cfg.debug} (was {old_val})")
-        assert cfg.debug is True
-        assert old_val is False
+        assert cfg.debug is False
+        print(f"  After patch: debug={cfg.debug} (restored)")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (patch_attr): {e}")
 
-    assert cfg.debug is False
-    print(f"  After patch: debug={cfg.debug} (restored)")
-
-    # Pattern 3: Nested context managers
-    print()
-    print("  Nested context managers:")
-    with Timer("outer") as t_outer:
-        with Timer("inner") as t_inner:
-            time.sleep(0.02)
-        # inner exits first
-    # outer exits second
-    assert t_outer.elapsed >= t_inner.elapsed
+    try:
+        print()
+        print("  Nested context managers:")
+        with Timer("outer") as t_outer:
+            with Timer("inner") as t_inner:
+                time.sleep(0.02)
+        assert t_outer.elapsed >= t_inner.elapsed
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (nested timers): {e}")
 
     print()
 

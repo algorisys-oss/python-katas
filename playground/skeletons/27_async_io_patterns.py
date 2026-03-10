@@ -10,6 +10,12 @@ IMPORTANT: All I/O is simulated with asyncio.sleep() to complete within 5 second
 
 import asyncio
 import time
+import warnings
+
+# Suppress "coroutine was never awaited" warnings that appear when stubs
+# receive coroutine arguments but don't await them.
+warnings.filterwarnings("ignore", message="coroutine '.*' was never awaited",
+                        category=RuntimeWarning)
 
 
 # ===========================================================================
@@ -263,32 +269,50 @@ async def demo_cancellation():
 async def main():
     # --- Section 1: Fan-Out/Fan-In ---
     print("--- Section 1: Fan-Out/Fan-In ---")
-    await demo_fan_out_fan_in()
+    try:
+        await demo_fan_out_fan_in()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 2: Semaphore-Limited Concurrency ---
     print("--- Section 2: Semaphore-Limited Concurrency ---")
-    await demo_semaphore()
+    try:
+        await demo_semaphore()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 3: Timeout with Fallback ---
     print("--- Section 3: Timeout with Fallback ---")
-    await demo_timeout()
+    try:
+        await demo_timeout()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 4: asyncio.shield ---
     print("--- Section 4: asyncio.shield ---")
-    await demo_shield()
+    try:
+        await demo_shield()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 5: TaskGroup (Structured Concurrency) ---
     print("--- Section 5: TaskGroup (Structured Concurrency) ---")
-    await demo_taskgroup()
+    try:
+        await demo_taskgroup()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 6: Graceful Cancellation ---
     print("--- Section 6: Graceful Cancellation ---")
-    await demo_cancellation()
+    try:
+        await demo_cancellation()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Summary ---
@@ -301,7 +325,7 @@ async def main():
     print("  - TaskGroup: structured concurrency with auto-cleanup")
     print("  - Cancellation: catch CancelledError, cleanup, re-raise")
     print()
-    print("All 6 sections passed. Async I/O patterns mastered!")
+    print("Skeleton run complete. Implement the TODOs above to make all sections pass!")
 
 
 if __name__ == "__main__":

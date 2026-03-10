@@ -422,27 +422,45 @@ async def demo_streaming_response():
 
 async def main():
     print("--- Section 1: Base Response ---")
-    await demo_base_response()
+    try:
+        await demo_base_response()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 2: JSONResponse ---")
-    await demo_json_response()
+    try:
+        await demo_json_response()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 3: HTMLResponse ---")
-    await demo_html_response()
+    try:
+        await demo_html_response()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 4: PlainTextResponse ---")
-    await demo_plain_text_response()
+    try:
+        await demo_plain_text_response()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 5: RedirectResponse ---")
-    await demo_redirect_response()
+    try:
+        await demo_redirect_response()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 6: StreamingResponse ---")
-    await demo_streaming_response()
+    try:
+        await demo_streaming_response()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Summary ---")

@@ -412,158 +412,171 @@ def demo_variable_substitution():
     """Show basic variable substitution."""
     print("--- Section 1: Variable Substitution ---")
 
-    engine = TemplateEngine()
+    try:
+        engine = TemplateEngine()
 
-    result = engine.render(
-        "Hello, {{ name }}! You are {{ age }} years old.",
-        {"name": "Alice", "age": 30},
-    )
-    assert result == "Hello, Alice! You are 30 years old."
-    print(f"  Simple: {result}")
+        result = engine.render(
+            "Hello, {{ name }}! You are {{ age }} years old.",
+            {"name": "Alice", "age": 30},
+        )
+        assert result == "Hello, Alice! You are 30 years old."
+        print(f"  Simple: {result}")
 
-    result2 = engine.render(
-        "{{ user.name }} ({{ user.email }})",
-        {"user": {"name": "Bob", "email": "bob@example.com"}},
-    )
-    assert result2 == "Bob (bob@example.com)"
-    print(f"  Dotted: {result2}")
+        result2 = engine.render(
+            "{{ user.name }} ({{ user.email }})",
+            {"user": {"name": "Bob", "email": "bob@example.com"}},
+        )
+        assert result2 == "Bob (bob@example.com)"
+        print(f"  Dotted: {result2}")
 
-    result3 = engine.render(
-        "Hello, {{ name }}! Age: {{ age }}",
-        {"name": "Charlie"},
-    )
-    assert result3 == "Hello, Charlie! Age: "
-    print(f"  Missing: {result3}")
+        result3 = engine.render(
+            "Hello, {{ name }}! Age: {{ age }}",
+            {"name": "Charlie"},
+        )
+        assert result3 == "Hello, Charlie! Age: "
+        print(f"  Missing: {result3}")
 
-    print("  [PASS] Variable substitution works")
+        print("  [PASS] Variable substitution works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_filters():
     """Show filter chains."""
     print("\n--- Section 2: Filters ---")
 
-    engine = TemplateEngine()
+    try:
+        engine = TemplateEngine()
 
-    result = engine.render("{{ name|upper }}", {"name": "alice"})
-    assert result == "ALICE"
-    print(f"  upper: {result}")
+        result = engine.render("{{ name|upper }}", {"name": "alice"})
+        assert result == "ALICE"
+        print(f"  upper: {result}")
 
-    result2 = engine.render("{{ name|title }}", {"name": "hello world"})
-    assert result2 == "Hello World"
-    print(f"  title: {result2}")
+        result2 = engine.render("{{ name|title }}", {"name": "hello world"})
+        assert result2 == "Hello World"
+        print(f"  title: {result2}")
 
-    result3 = engine.render("{{ name|lower|title }}", {"name": "ALICE BOB"})
-    assert result3 == "Alice Bob"
-    print(f"  chain (lower|title): {result3}")
+        result3 = engine.render("{{ name|lower|title }}", {"name": "ALICE BOB"})
+        assert result3 == "Alice Bob"
+        print(f"  chain (lower|title): {result3}")
 
-    result4 = engine.render("{{ items|join }}", {"items": ["a", "b", "c"]})
-    assert result4 == "a, b, c"
-    print(f"  join: {result4}")
+        result4 = engine.render("{{ items|join }}", {"items": ["a", "b", "c"]})
+        assert result4 == "a, b, c"
+        print(f"  join: {result4}")
 
-    result5 = engine.render("{{ items|length }}", {"items": [1, 2, 3]})
-    assert result5 == "3"
-    print(f"  length: {result5}")
+        result5 = engine.render("{{ items|length }}", {"items": [1, 2, 3]})
+        assert result5 == "3"
+        print(f"  length: {result5}")
 
-    result6 = engine.render(
-        "{{ html|escape }}",
-        {"html": "<script>alert('xss')</script>"},
-    )
-    assert "<script>" not in result6
-    assert "&lt;script&gt;" in result6
-    print(f"  escape: {result6}")
+        result6 = engine.render(
+            "{{ html|escape }}",
+            {"html": "<script>alert('xss')</script>"},
+        )
+        assert "<script>" not in result6
+        assert "&lt;script&gt;" in result6
+        print(f"  escape: {result6}")
 
-    engine.add_filter("double", lambda v: v * 2)
-    result7 = engine.render("{{ num|double }}", {"num": 21})
-    assert result7 == "42"
-    print(f"  custom (double): {result7}")
+        engine.add_filter("double", lambda v: v * 2)
+        result7 = engine.render("{{ num|double }}", {"num": 21})
+        assert result7 == "42"
+        print(f"  custom (double): {result7}")
 
-    print("  [PASS] Filters work")
+        print("  [PASS] Filters work")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_conditionals():
     """Show if/elif/else control flow."""
     print("\n--- Section 3: Conditionals ---")
 
-    engine = TemplateEngine()
+    try:
+        engine = TemplateEngine()
 
-    tmpl = "{% if show %}visible{% endif %}"
-    assert engine.render(tmpl, {"show": True}) == "visible"
-    assert engine.render(tmpl, {"show": False}) == ""
-    print(f"  if True: 'visible'")
-    print(f"  if False: ''")
+        tmpl = "{% if show %}visible{% endif %}"
+        assert engine.render(tmpl, {"show": True}) == "visible"
+        assert engine.render(tmpl, {"show": False}) == ""
+        print(f"  if True: 'visible'")
+        print(f"  if False: ''")
 
-    tmpl2 = "{% if logged_in %}Welcome!{% else %}Please log in{% endif %}"
-    assert engine.render(tmpl2, {"logged_in": True}) == "Welcome!"
-    assert engine.render(tmpl2, {"logged_in": False}) == "Please log in"
-    print(f"  if/else: works")
+        tmpl2 = "{% if logged_in %}Welcome!{% else %}Please log in{% endif %}"
+        assert engine.render(tmpl2, {"logged_in": True}) == "Welcome!"
+        assert engine.render(tmpl2, {"logged_in": False}) == "Please log in"
+        print(f"  if/else: works")
 
-    tmpl3 = ("{% if role == 'admin' %}Admin"
-             "{% elif role == 'mod' %}Moderator"
-             "{% else %}User{% endif %}")
-    assert engine.render(tmpl3, {"role": "admin"}) == "Admin"
-    assert engine.render(tmpl3, {"role": "mod"}) == "Moderator"
-    assert engine.render(tmpl3, {"role": "viewer"}) == "User"
-    print(f"  if/elif/else: works")
+        tmpl3 = ("{% if role == 'admin' %}Admin"
+                 "{% elif role == 'mod' %}Moderator"
+                 "{% else %}User{% endif %}")
+        assert engine.render(tmpl3, {"role": "admin"}) == "Admin"
+        assert engine.render(tmpl3, {"role": "mod"}) == "Moderator"
+        assert engine.render(tmpl3, {"role": "viewer"}) == "User"
+        print(f"  if/elif/else: works")
 
-    tmpl4 = "{% if count > 0 %}has items{% else %}empty{% endif %}"
-    assert engine.render(tmpl4, {"count": 5}) == "has items"
-    assert engine.render(tmpl4, {"count": 0}) == "empty"
-    print(f"  comparison (>): works")
+        tmpl4 = "{% if count > 0 %}has items{% else %}empty{% endif %}"
+        assert engine.render(tmpl4, {"count": 5}) == "has items"
+        assert engine.render(tmpl4, {"count": 0}) == "empty"
+        print(f"  comparison (>): works")
 
-    tmpl5 = "{% if not error %}OK{% else %}Error!{% endif %}"
-    assert engine.render(tmpl5, {"error": False}) == "OK"
-    assert engine.render(tmpl5, {"error": True}) == "Error!"
-    print(f"  not: works")
+        tmpl5 = "{% if not error %}OK{% else %}Error!{% endif %}"
+        assert engine.render(tmpl5, {"error": False}) == "OK"
+        assert engine.render(tmpl5, {"error": True}) == "Error!"
+        print(f"  not: works")
 
-    print("  [PASS] Conditionals work")
+        print("  [PASS] Conditionals work")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_loops():
     """Show for loop iteration."""
     print("\n--- Section 4: Loops ---")
 
-    engine = TemplateEngine()
+    try:
+        engine = TemplateEngine()
 
-    tmpl = "{% for item in items %}{{ item }} {% endfor %}"
-    result = engine.render(tmpl, {"items": ["a", "b", "c"]})
-    assert result == "a b c "
-    print(f"  Simple loop: {result!r}")
+        tmpl = "{% for item in items %}{{ item }} {% endfor %}"
+        result = engine.render(tmpl, {"items": ["a", "b", "c"]})
+        assert result == "a b c "
+        print(f"  Simple loop: {result!r}")
 
-    tmpl2 = "{% for user in users %}{{ loop.index }}. {{ user }}\n{% endfor %}"
-    result2 = engine.render(tmpl2, {"users": ["Alice", "Bob", "Charlie"]})
-    print(f"  With index:\n{result2.rstrip()}")
+        tmpl2 = "{% for user in users %}{{ loop.index }}. {{ user }}\n{% endfor %}"
+        result2 = engine.render(tmpl2, {"users": ["Alice", "Bob", "Charlie"]})
+        print(f"  With index:\n{result2.rstrip()}")
 
-    tmpl3 = ("{% for item in items %}"
-             "{% if loop.first %}[{% endif %}"
-             "{{ item }}"
-             "{% if not loop.last %}, {% endif %}"
-             "{% if loop.last %}]{% endif %}"
-             "{% endfor %}")
-    result3 = engine.render(tmpl3, {"items": ["x", "y", "z"]})
-    assert result3 == "[x, y, z]"
-    print(f"  first/last: {result3}")
+        tmpl3 = ("{% for item in items %}"
+                 "{% if loop.first %}[{% endif %}"
+                 "{{ item }}"
+                 "{% if not loop.last %}, {% endif %}"
+                 "{% if loop.last %}]{% endif %}"
+                 "{% endfor %}")
+        result3 = engine.render(tmpl3, {"items": ["x", "y", "z"]})
+        assert result3 == "[x, y, z]"
+        print(f"  first/last: {result3}")
 
-    tmpl4 = ("{% for user in users %}"
-             "{{ user.name }} ({{ user.role }})\n"
-             "{% endfor %}")
-    result4 = engine.render(tmpl4, {
-        "users": [
-            {"name": "Alice", "role": "admin"},
-            {"name": "Bob", "role": "user"},
-        ],
-    })
-    print(f"  Dict loop:\n{result4.rstrip()}")
+        tmpl4 = ("{% for user in users %}"
+                 "{{ user.name }} ({{ user.role }})\n"
+                 "{% endfor %}")
+        result4 = engine.render(tmpl4, {
+            "users": [
+                {"name": "Alice", "role": "admin"},
+                {"name": "Bob", "role": "user"},
+            ],
+        })
+        print(f"  Dict loop:\n{result4.rstrip()}")
 
-    print("  [PASS] Loops work")
+        print("  [PASS] Loops work")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_inheritance():
     """Show template inheritance with extends and blocks."""
     print("\n--- Section 5: Template Inheritance ---")
 
-    engine = TemplateEngine()
+    try:
+        engine = TemplateEngine()
 
-    engine.register_template("base", """<!DOCTYPE html>
+        engine.register_template("base", """<!DOCTYPE html>
 <html>
 <head><title>{% block title %}Default Title{% endblock %}</title></head>
 <body>
@@ -572,36 +585,39 @@ def demo_inheritance():
 </body>
 </html>""")
 
-    child = """{% extends "base" %}
+        child = """{% extends "base" %}
 {% block title %}My Page{% endblock %}
 {% block content %}<h1>Hello World</h1>
 <p>This is my page.</p>{% endblock %}"""
 
-    result = engine.render(child)
-    assert "My Page" in result
-    assert "<h1>Hello World</h1>" in result
-    assert "Copyright 2024" in result
-    assert "Default Title" not in result
-    assert "Default content" not in result
+        result = engine.render(child)
+        assert "My Page" in result
+        assert "<h1>Hello World</h1>" in result
+        assert "Copyright 2024" in result
+        assert "Default Title" not in result
+        assert "Default content" not in result
 
-    print(f"  Base template with 3 blocks: title, content, footer")
-    print(f"  Child overrides: title, content (keeps footer default)")
-    print(f"  Result contains 'My Page': {('My Page' in result)}")
-    print(f"  Result contains '<h1>Hello World</h1>': "
-          f"{('<h1>Hello World</h1>' in result)}")
-    print(f"  Result contains 'Copyright 2024': "
-          f"{('Copyright 2024' in result)}")
+        print(f"  Base template with 3 blocks: title, content, footer")
+        print(f"  Child overrides: title, content (keeps footer default)")
+        print(f"  Result contains 'My Page': {('My Page' in result)}")
+        print(f"  Result contains '<h1>Hello World</h1>': "
+              f"{('<h1>Hello World</h1>' in result)}")
+        print(f"  Result contains 'Copyright 2024': "
+              f"{('Copyright 2024' in result)}")
 
-    print("  [PASS] Template inheritance works")
+        print("  [PASS] Template inheritance works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_full_template():
     """Show a realistic template with all features combined."""
     print("\n--- Section 6: Full Template ---")
 
-    engine = TemplateEngine()
+    try:
+        engine = TemplateEngine()
 
-    template = """<div class="user-list">
+        template = """<div class="user-list">
   <h1>{{ title|upper }}</h1>
   {% if users %}
   <ul>
@@ -618,46 +634,51 @@ def demo_full_template():
   {% endif %}
 </div>"""
 
-    context = {
-        "title": "team members",
-        "users": [
-            {"name": "alice smith", "email": "alice@co.com", "admin": True},
-            {"name": "bob jones", "email": "bob@co.com", "admin": False},
-            {"name": "charlie brown", "email": "charlie@co.com", "admin": False},
-        ],
-    }
+        context = {
+            "title": "team members",
+            "users": [
+                {"name": "alice smith", "email": "alice@co.com", "admin": True},
+                {"name": "bob jones", "email": "bob@co.com", "admin": False},
+                {"name": "charlie brown", "email": "charlie@co.com", "admin": False},
+            ],
+        }
 
-    result = engine.render(template, context)
-    print(result)
+        result = engine.render(template, context)
+        print(result)
 
-    assert "TEAM MEMBERS" in result
-    assert "Alice Smith" in result
-    assert "(Admin)" in result
-    assert "Total: 3 users" in result
-    assert "No users found" not in result
+        assert "TEAM MEMBERS" in result
+        assert "Alice Smith" in result
+        assert "(Admin)" in result
+        assert "Total: 3 users" in result
+        assert "No users found" not in result
 
-    result2 = engine.render(template, {"title": "team", "users": []})
-    assert "No users found." in result2
-    print(f"  Empty list: shows 'No users found.'")
+        result2 = engine.render(template, {"title": "team", "users": []})
+        assert "No users found." in result2
+        print(f"  Empty list: shows 'No users found.'")
 
-    print("  [PASS] Full template works")
+        print("  [PASS] Full template works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_comments():
     """Show template comments."""
     print("\n--- Section 7: Comments ---")
 
-    engine = TemplateEngine()
+    try:
+        engine = TemplateEngine()
 
-    result = engine.render(
-        "Hello{# this is a comment #}, {{ name }}!",
-        {"name": "World"},
-    )
-    assert result == "Hello, World!"
-    assert "comment" not in result
-    print(f"  Comment stripped: {result}")
+        result = engine.render(
+            "Hello{# this is a comment #}, {{ name }}!",
+            {"name": "World"},
+        )
+        assert result == "Hello, World!"
+        assert "comment" not in result
+        print(f"  Comment stripped: {result}")
 
-    print("  [PASS] Comments work")
+        print("  [PASS] Comments work")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 # ===========================================================================
@@ -683,7 +704,7 @@ def main():
     print("  - Template inheritance (extends, block)")
     print("  - Comments ({# ... #})")
     print("  - Custom filter registration")
-    print("\nAll 7 sections passed. Template rendering mastered!")
+    print("\nAll 7 sections attempted. Template rendering skeleton ready!")
     print("Next up: Kata 73 -- health check!")
 
 

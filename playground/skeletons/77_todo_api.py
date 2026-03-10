@@ -429,215 +429,247 @@ def create_app(db_path: str = ":memory:") -> IgniteApp:
 
 def demo_create_todos():
     print("--- Section 1: Create Todos ---")
-    app = create_app()
-    client = TestClient(app)
 
-    resp = client.post("/todos", json_body={"title": "Buy groceries", "description": "Milk, eggs, bread"})
-    print(f"  POST /todos -> {resp.status_code}: {resp.json}")
-    assert resp.status_code == 201
-    assert resp.json["title"] == "Buy groceries"
-    assert resp.json["done"] is False
-    assert resp.json["id"] == 1
+    try:
+        app = create_app()
+        client = TestClient(app)
 
-    resp2 = client.post("/todos", json_body={"title": "Write tests"})
-    assert resp2.status_code == 201
-    assert resp2.json["id"] == 2
+        resp = client.post("/todos", json_body={"title": "Buy groceries", "description": "Milk, eggs, bread"})
+        print(f"  POST /todos -> {resp.status_code}: {resp.json}")
+        assert resp.status_code == 201
+        assert resp.json["title"] == "Buy groceries"
+        assert resp.json["done"] is False
+        assert resp.json["id"] == 1
 
-    resp3 = client.post("/todos", json_body={})
-    assert resp3.status_code == 422
-    print(f"  Missing title -> {resp3.status_code}: {resp3.json['error']['detail']}")
+        resp2 = client.post("/todos", json_body={"title": "Write tests"})
+        assert resp2.status_code == 201
+        assert resp2.json["id"] == 2
 
-    resp4 = client.post("/todos", json_body={"title": "  "})
-    assert resp4.status_code == 422
-    print(f"  Empty title -> {resp4.status_code}")
+        resp3 = client.post("/todos", json_body={})
+        assert resp3.status_code == 422
+        print(f"  Missing title -> {resp3.status_code}: {resp3.json['error']['detail']}")
 
-    print("  [PASS] Create todos works")
+        resp4 = client.post("/todos", json_body={"title": "  "})
+        assert resp4.status_code == 422
+        print(f"  Empty title -> {resp4.status_code}")
+
+        print("  [PASS] Create todos works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_list_todos():
     print("\n--- Section 2: List Todos ---")
-    app = create_app()
-    client = TestClient(app)
 
-    client.post("/todos", json_body={"title": "Task 1"})
-    client.post("/todos", json_body={"title": "Task 2"})
-    client.post("/todos", json_body={"title": "Task 3"})
-    client.put("/todos/2", json_body={"done": True})
+    try:
+        app = create_app()
+        client = TestClient(app)
 
-    resp = client.get("/todos")
-    assert resp.status_code == 200
-    assert resp.json["total"] == 3
-    print(f"  All todos: {resp.json['total']} items")
+        client.post("/todos", json_body={"title": "Task 1"})
+        client.post("/todos", json_body={"title": "Task 2"})
+        client.post("/todos", json_body={"title": "Task 3"})
+        client.put("/todos/2", json_body={"done": True})
 
-    resp2 = client.get("/todos", query_params={"done": "true"})
-    assert len(resp2.json["todos"]) == 1
-    assert resp2.json["todos"][0]["title"] == "Task 2"
-    print(f"  Done todos: {len(resp2.json['todos'])} items")
+        resp = client.get("/todos")
+        assert resp.status_code == 200
+        assert resp.json["total"] == 3
+        print(f"  All todos: {resp.json['total']} items")
 
-    resp3 = client.get("/todos", query_params={"done": "false"})
-    assert len(resp3.json["todos"]) == 2
-    print(f"  Pending todos: {len(resp3.json['todos'])} items")
+        resp2 = client.get("/todos", query_params={"done": "true"})
+        assert len(resp2.json["todos"]) == 1
+        assert resp2.json["todos"][0]["title"] == "Task 2"
+        print(f"  Done todos: {len(resp2.json['todos'])} items")
 
-    resp4 = client.get("/todos", query_params={"limit": "2", "offset": "0"})
-    assert len(resp4.json["todos"]) == 2
-    print(f"  Page 1 (limit=2): {len(resp4.json['todos'])} items")
+        resp3 = client.get("/todos", query_params={"done": "false"})
+        assert len(resp3.json["todos"]) == 2
+        print(f"  Pending todos: {len(resp3.json['todos'])} items")
 
-    resp5 = client.get("/todos", query_params={"limit": "2", "offset": "2"})
-    assert len(resp5.json["todos"]) == 1
-    print(f"  Page 2 (limit=2): {len(resp5.json['todos'])} items")
+        resp4 = client.get("/todos", query_params={"limit": "2", "offset": "0"})
+        assert len(resp4.json["todos"]) == 2
+        print(f"  Page 1 (limit=2): {len(resp4.json['todos'])} items")
 
-    print("  [PASS] List todos works")
+        resp5 = client.get("/todos", query_params={"limit": "2", "offset": "2"})
+        assert len(resp5.json["todos"]) == 1
+        print(f"  Page 2 (limit=2): {len(resp5.json['todos'])} items")
+
+        print("  [PASS] List todos works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_get_todo():
     print("\n--- Section 3: Get Todo ---")
-    app = create_app()
-    client = TestClient(app)
 
-    client.post("/todos", json_body={"title": "My Task", "description": "Details here"})
+    try:
+        app = create_app()
+        client = TestClient(app)
 
-    resp = client.get("/todos/1")
-    assert resp.status_code == 200
-    assert resp.json["title"] == "My Task"
-    print(f"  GET /todos/1 -> {resp.json['title']}")
+        client.post("/todos", json_body={"title": "My Task", "description": "Details here"})
 
-    resp2 = client.get("/todos/999")
-    assert resp2.status_code == 404
-    print(f"  GET /todos/999 -> {resp2.status_code}")
+        resp = client.get("/todos/1")
+        assert resp.status_code == 200
+        assert resp.json["title"] == "My Task"
+        print(f"  GET /todos/1 -> {resp.json['title']}")
 
-    print("  [PASS] Get todo works")
+        resp2 = client.get("/todos/999")
+        assert resp2.status_code == 404
+        print(f"  GET /todos/999 -> {resp2.status_code}")
+
+        print("  [PASS] Get todo works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_update_todo():
     print("\n--- Section 4: Update Todo ---")
-    app = create_app()
-    client = TestClient(app)
 
-    client.post("/todos", json_body={"title": "Original Title"})
+    try:
+        app = create_app()
+        client = TestClient(app)
 
-    resp = client.put("/todos/1", json_body={"title": "Updated Title"})
-    assert resp.status_code == 200
-    assert resp.json["title"] == "Updated Title"
-    print(f"  Update title: {resp.json['title']}")
+        client.post("/todos", json_body={"title": "Original Title"})
 
-    resp2 = client.put("/todos/1", json_body={"done": True})
-    assert resp2.json["done"] is True
-    print(f"  Mark done: {resp2.json['done']}")
+        resp = client.put("/todos/1", json_body={"title": "Updated Title"})
+        assert resp.status_code == 200
+        assert resp.json["title"] == "Updated Title"
+        print(f"  Update title: {resp.json['title']}")
 
-    resp3 = client.put("/todos/1", json_body={"description": "New description"})
-    assert resp3.json["description"] == "New description"
-    print(f"  Update description: {resp3.json['description']}")
+        resp2 = client.put("/todos/1", json_body={"done": True})
+        assert resp2.json["done"] is True
+        print(f"  Mark done: {resp2.json['done']}")
 
-    resp4 = client.put("/todos/999", json_body={"title": "X"})
-    assert resp4.status_code == 404
-    print(f"  PUT /todos/999 -> {resp4.status_code}")
+        resp3 = client.put("/todos/1", json_body={"description": "New description"})
+        assert resp3.json["description"] == "New description"
+        print(f"  Update description: {resp3.json['description']}")
 
-    print("  [PASS] Update todo works")
+        resp4 = client.put("/todos/999", json_body={"title": "X"})
+        assert resp4.status_code == 404
+        print(f"  PUT /todos/999 -> {resp4.status_code}")
+
+        print("  [PASS] Update todo works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_delete_todo():
     print("\n--- Section 5: Delete Todo ---")
-    app = create_app()
-    client = TestClient(app)
 
-    client.post("/todos", json_body={"title": "To Delete"})
+    try:
+        app = create_app()
+        client = TestClient(app)
 
-    resp = client.delete("/todos/1")
-    assert resp.status_code == 204
-    print(f"  DELETE /todos/1 -> {resp.status_code}")
+        client.post("/todos", json_body={"title": "To Delete"})
 
-    resp2 = client.get("/todos/1")
-    assert resp2.status_code == 404
-    print(f"  GET /todos/1 after delete -> {resp2.status_code}")
+        resp = client.delete("/todos/1")
+        assert resp.status_code == 204
+        print(f"  DELETE /todos/1 -> {resp.status_code}")
 
-    resp3 = client.delete("/todos/1")
-    assert resp3.status_code == 404
-    print(f"  DELETE /todos/1 again -> {resp3.status_code}")
+        resp2 = client.get("/todos/1")
+        assert resp2.status_code == 404
+        print(f"  GET /todos/1 after delete -> {resp2.status_code}")
 
-    print("  [PASS] Delete todo works")
+        resp3 = client.delete("/todos/1")
+        assert resp3.status_code == 404
+        print(f"  DELETE /todos/1 again -> {resp3.status_code}")
+
+        print("  [PASS] Delete todo works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_middleware():
     print("\n--- Section 6: Middleware ---")
-    app = IgniteApp()
-    log_mw, log = create_logging_middleware()
-    app.add_middleware(log_mw)
-    app.add_middleware(create_cors_middleware(["http://localhost:3000"]))
 
-    repo = TodoRepository(":memory:")
-    app.dependency("todo_repo", lambda: repo)
-    register_todo_routes(app)
+    try:
+        app = IgniteApp()
+        log_mw, log = create_logging_middleware()
+        app.add_middleware(log_mw)
+        app.add_middleware(create_cors_middleware(["http://localhost:3000"]))
 
-    client = TestClient(app)
+        repo = TodoRepository(":memory:")
+        app.dependency("todo_repo", lambda: repo)
+        register_todo_routes(app)
 
-    client.post("/todos", json_body={"title": "Test"})
-    client.get("/todos")
+        client = TestClient(app)
 
-    print(f"  Request log: {log}")
-    assert len(log) == 2
+        client.post("/todos", json_body={"title": "Test"})
+        client.get("/todos")
 
-    resp = client._request("OPTIONS", "/todos")
-    assert resp.status_code == 204
-    assert "Access-Control-Allow-Origin" in resp.headers
-    print(f"  OPTIONS /todos -> {resp.status_code} (CORS preflight)")
+        print(f"  Request log: {log}")
+        assert len(log) == 2
 
-    print("  [PASS] Middleware works")
+        resp = client._request("OPTIONS", "/todos")
+        assert resp.status_code == 204
+        assert "Access-Control-Allow-Origin" in resp.headers
+        print(f"  OPTIONS /todos -> {resp.status_code} (CORS preflight)")
+
+        print("  [PASS] Middleware works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_health_check():
     print("\n--- Section 7: Health Check ---")
-    app = create_app()
-    client = TestClient(app)
 
-    resp = client.get("/health")
-    assert resp.status_code == 200
-    assert resp.json["status"] == "healthy"
-    print(f"  GET /health -> {resp.json}")
+    try:
+        app = create_app()
+        client = TestClient(app)
 
-    print("  [PASS] Health check works")
+        resp = client.get("/health")
+        assert resp.status_code == 200
+        assert resp.json["status"] == "healthy"
+        print(f"  GET /health -> {resp.json}")
+
+        print("  [PASS] Health check works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_full_workflow():
     print("\n--- Section 8: Full Workflow ---")
-    app = create_app()
-    client = TestClient(app)
 
-    resp = client.get("/todos")
-    assert resp.json["total"] == 0
-    print("  1. Empty todo list")
+    try:
+        app = create_app()
+        client = TestClient(app)
 
-    client.post("/todos", json_body={"title": "Learn Python", "description": "Katas 1-78"})
-    client.post("/todos", json_body={"title": "Build Ignite", "description": "Web framework"})
-    client.post("/todos", json_body={"title": "Deploy App", "description": "To production"})
-    print("  2. Created 3 todos")
+        resp = client.get("/todos")
+        assert resp.json["total"] == 0
+        print("  1. Empty todo list")
 
-    resp = client.get("/todos")
-    assert resp.json["total"] == 3
-    print(f"  3. Listed {resp.json['total']} todos")
+        client.post("/todos", json_body={"title": "Learn Python", "description": "Katas 1-78"})
+        client.post("/todos", json_body={"title": "Build Ignite", "description": "Web framework"})
+        client.post("/todos", json_body={"title": "Deploy App", "description": "To production"})
+        print("  2. Created 3 todos")
 
-    resp = client.get("/todos/1")
-    assert resp.json["title"] == "Learn Python"
-    print(f"  4. Got todo: {resp.json['title']}")
+        resp = client.get("/todos")
+        assert resp.json["total"] == 3
+        print(f"  3. Listed {resp.json['total']} todos")
 
-    client.put("/todos/1", json_body={"done": True})
-    resp = client.get("/todos/1")
-    assert resp.json["done"] is True
-    print(f"  5. Marked todo 1 as done: {resp.json['done']}")
+        resp = client.get("/todos/1")
+        assert resp.json["title"] == "Learn Python"
+        print(f"  4. Got todo: {resp.json['title']}")
 
-    resp = client.get("/todos", query_params={"done": "true"})
-    assert len(resp.json["todos"]) == 1
-    print(f"  6. Completed todos: {len(resp.json['todos'])}")
+        client.put("/todos/1", json_body={"done": True})
+        resp = client.get("/todos/1")
+        assert resp.json["done"] is True
+        print(f"  5. Marked todo 1 as done: {resp.json['done']}")
 
-    client.delete("/todos/3")
-    resp = client.get("/todos")
-    assert resp.json["total"] == 2
-    print(f"  7. After delete: {resp.json['total']} todos")
+        resp = client.get("/todos", query_params={"done": "true"})
+        assert len(resp.json["todos"]) == 1
+        print(f"  6. Completed todos: {len(resp.json['todos'])}")
 
-    resp = client.get("/health")
-    assert resp.json["status"] == "healthy"
-    print(f"  8. Health: {resp.json['status']}")
+        client.delete("/todos/3")
+        resp = client.get("/todos")
+        assert resp.json["total"] == 2
+        print(f"  7. After delete: {resp.json['total']} todos")
 
-    print("  [PASS] Full workflow works")
+        resp = client.get("/health")
+        assert resp.json["status"] == "healthy"
+        print(f"  8. Health: {resp.json['status']}")
+
+        print("  [PASS] Full workflow works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 # ===========================================================================
@@ -666,7 +698,7 @@ def main():
     print("  - Dependency injection (todo_repo)")
     print("  - Health check endpoint")
     print("  - TestClient for comprehensive testing")
-    print("\nAll 8 sections passed. Todo API capstone complete!")
+    print("\nAll 8 sections attempted. Todo API skeleton ready!")
     print("Next up: Kata 78 -- real-time chat capstone!")
 
 

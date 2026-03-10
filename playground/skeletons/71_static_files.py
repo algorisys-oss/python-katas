@@ -248,221 +248,239 @@ def demo_mime_types():
     """Show MIME type detection."""
     print("--- Section 1: MIME Type Detection ---")
 
-    test_files = [
-        ("style.css", "text/css"),
-        ("app.js", "application/javascript"),
-        ("index.html", "text/html"),
-        ("logo.png", "image/png"),
-        ("photo.jpg", "image/jpeg"),
-        ("data.json", "application/json"),
-        ("icon.svg", "image/svg+xml"),
-        ("font.woff2", "font/woff2"),
-        ("readme.txt", "text/plain"),
-        ("unknown.qzx", "application/octet-stream"),
-    ]
+    try:
+        test_files = [
+            ("style.css", "text/css"),
+            ("app.js", "application/javascript"),
+            ("index.html", "text/html"),
+            ("logo.png", "image/png"),
+            ("photo.jpg", "image/jpeg"),
+            ("data.json", "application/json"),
+            ("icon.svg", "image/svg+xml"),
+            ("font.woff2", "font/woff2"),
+            ("readme.txt", "text/plain"),
+            ("unknown.qzx", "application/octet-stream"),
+        ]
 
-    for filename, expected in test_files:
-        detected = guess_content_type(filename)
-        status = "ok" if detected == expected else f"MISMATCH: got {detected}"
-        print(f"  {filename:<20} -> {detected:<30} [{status}]")
-        assert detected == expected
+        for filename, expected in test_files:
+            detected = guess_content_type(filename)
+            status = "ok" if detected == expected else f"MISMATCH: got {detected}"
+            print(f"  {filename:<20} -> {detected:<30} [{status}]")
+            assert detected == expected
 
-    print("  [PASS] MIME type detection works")
+        print("  [PASS] MIME type detection works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_path_security():
     """Show path traversal prevention."""
     print("\n--- Section 2: Path Traversal Security ---")
 
-    with tempfile.TemporaryDirectory() as tmpdir:
-        safe_file = os.path.join(tmpdir, "safe.txt")
-        with open(safe_file, "w") as f:
-            f.write("safe content")
+    try:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            safe_file = os.path.join(tmpdir, "safe.txt")
+            with open(safe_file, "w") as f:
+                f.write("safe content")
 
-        result = safe_join(tmpdir, "safe.txt")
-        assert result == os.path.realpath(safe_file)
-        print(f"  safe_join(base, 'safe.txt') -> OK")
+            result = safe_join(tmpdir, "safe.txt")
+            assert result == os.path.realpath(safe_file)
+            print(f"  safe_join(base, 'safe.txt') -> OK")
 
-        result2 = safe_join(tmpdir, "subdir", "file.txt")
-        print(f"  safe_join(base, 'subdir', 'file.txt') -> OK")
+            result2 = safe_join(tmpdir, "subdir", "file.txt")
+            print(f"  safe_join(base, 'subdir', 'file.txt') -> OK")
 
-        attack_paths = [
-            ("../../../etc/passwd",),
-            ("..", "..", "etc", "passwd"),
-            ("subdir", "..", "..", "secret.key"),
-        ]
+            attack_paths = [
+                ("../../../etc/passwd",),
+                ("..", "..", "etc", "passwd"),
+                ("subdir", "..", "..", "secret.key"),
+            ]
 
-        for parts in attack_paths:
-            try:
-                safe_join(tmpdir, *parts)
-                assert False, f"Should have raised for {parts}"
-            except PathTraversalError as e:
-                print(f"  safe_join(base, {parts!r}) -> BLOCKED: {e}")
+            for parts in attack_paths:
+                try:
+                    safe_join(tmpdir, *parts)
+                    assert False, f"Should have raised for {parts}"
+                except PathTraversalError as e:
+                    print(f"  safe_join(base, {parts!r}) -> BLOCKED: {e}")
 
-    print("  [PASS] Path traversal security works")
+        print("  [PASS] Path traversal security works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_cache_headers():
     """Show cache header generation."""
     print("\n--- Section 3: Cache Headers ---")
 
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".css",
-                                      delete=False) as f:
-        f.write("body { color: red; }\n")
-        temp_path = f.name
-
     try:
-        cache = CacheHeaders(max_age=86400, public=True)
-        headers = cache.build_headers(temp_path)
-        print(f"  Cache headers for {os.path.basename(temp_path)}:")
-        for key, value in headers.items():
-            print(f"    {key}: {value}")
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".css",
+                                          delete=False) as f:
+            f.write("body { color: red; }\n")
+            temp_path = f.name
 
-        assert "ETag" in headers
-        assert headers["ETag"].startswith('"') and headers["ETag"].endswith('"')
-        assert "Last-Modified" in headers
-        assert "Cache-Control" in headers
-        assert "max-age=86400" in headers["Cache-Control"]
-        assert "public" in headers["Cache-Control"]
+        try:
+            cache = CacheHeaders(max_age=86400, public=True)
+            headers = cache.build_headers(temp_path)
+            print(f"  Cache headers for {os.path.basename(temp_path)}:")
+            for key, value in headers.items():
+                print(f"    {key}: {value}")
 
-        immutable_cache = CacheHeaders(max_age=31536000, immutable=True)
-        cc = immutable_cache.get_cache_control()
-        print(f"\n  Immutable cache: {cc}")
-        assert "immutable" in cc
+            assert "ETag" in headers
+            assert headers["ETag"].startswith('"') and headers["ETag"].endswith('"')
+            assert "Last-Modified" in headers
+            assert "Cache-Control" in headers
+            assert "max-age=86400" in headers["Cache-Control"]
+            assert "public" in headers["Cache-Control"]
 
-        private_cache = CacheHeaders(max_age=0, public=False)
-        cc2 = private_cache.get_cache_control()
-        print(f"  Private cache: {cc2}")
-        assert "private" in cc2
+            immutable_cache = CacheHeaders(max_age=31536000, immutable=True)
+            cc = immutable_cache.get_cache_control()
+            print(f"\n  Immutable cache: {cc}")
+            assert "immutable" in cc
 
-    finally:
-        os.unlink(temp_path)
+            private_cache = CacheHeaders(max_age=0, public=False)
+            cc2 = private_cache.get_cache_control()
+            print(f"  Private cache: {cc2}")
+            assert "private" in cc2
 
-    print("  [PASS] Cache headers work")
+        finally:
+            os.unlink(temp_path)
+
+        print("  [PASS] Cache headers work")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_304_not_modified():
     """Show 304 Not Modified responses."""
     print("\n--- Section 4: 304 Not Modified ---")
 
-    tmpdir = create_test_static_dir()
     try:
-        handler = StaticFileHandler(tmpdir, url_prefix="/static")
+        tmpdir = create_test_static_dir()
+        try:
+            handler = StaticFileHandler(tmpdir, url_prefix="/static")
 
-        resp1 = handler.handle("/static/css/style.css")
-        assert resp1.status_code == 200
-        print(f"  First request: {resp1.status_code} "
-              f"({len(resp1.body)} bytes)")
+            resp1 = handler.handle("/static/css/style.css")
+            assert resp1.status_code == 200
+            print(f"  First request: {resp1.status_code} "
+                  f"({len(resp1.body)} bytes)")
 
-        etag = resp1.headers["ETag"]
-        resp2 = handler.handle(
-            "/static/css/style.css",
-            request_headers={"If-None-Match": etag},
-        )
-        assert resp2.status_code == 304
-        assert len(resp2.body) == 0
-        print(f"  With ETag ({etag}): {resp2.status_code} (not modified)")
+            etag = resp1.headers["ETag"]
+            resp2 = handler.handle(
+                "/static/css/style.css",
+                request_headers={"If-None-Match": etag},
+            )
+            assert resp2.status_code == 304
+            assert len(resp2.body) == 0
+            print(f"  With ETag ({etag}): {resp2.status_code} (not modified)")
 
-        last_modified = resp1.headers["Last-Modified"]
-        resp3 = handler.handle(
-            "/static/css/style.css",
-            request_headers={"If-Modified-Since": last_modified},
-        )
-        assert resp3.status_code == 304
-        print(f"  With If-Modified-Since: {resp3.status_code} (not modified)")
+            last_modified = resp1.headers["Last-Modified"]
+            resp3 = handler.handle(
+                "/static/css/style.css",
+                request_headers={"If-Modified-Since": last_modified},
+            )
+            assert resp3.status_code == 304
+            print(f"  With If-Modified-Since: {resp3.status_code} (not modified)")
 
-        resp4 = handler.handle(
-            "/static/css/style.css",
-            request_headers={"If-None-Match": '"stale-etag"'},
-        )
-        assert resp4.status_code == 200
-        print(f"  With stale ETag: {resp4.status_code} (full response)")
+            resp4 = handler.handle(
+                "/static/css/style.css",
+                request_headers={"If-None-Match": '"stale-etag"'},
+            )
+            assert resp4.status_code == 200
+            print(f"  With stale ETag: {resp4.status_code} (full response)")
 
-    finally:
-        import shutil
-        shutil.rmtree(tmpdir)
+        finally:
+            import shutil
+            shutil.rmtree(tmpdir)
 
-    print("  [PASS] 304 Not Modified works")
+        print("  [PASS] 304 Not Modified works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_static_handler():
     """Show the full static file handler."""
     print("\n--- Section 5: Static File Handler ---")
 
-    tmpdir = create_test_static_dir()
     try:
-        handler = StaticFileHandler(tmpdir, url_prefix="/static")
+        tmpdir = create_test_static_dir()
+        try:
+            handler = StaticFileHandler(tmpdir, url_prefix="/static")
 
-        resp = handler.handle("/static/css/style.css")
-        assert resp.status_code == 200
-        assert resp.headers["Content-Type"] == "text/css"
-        assert b"font-family" in resp.body
-        print(f"  GET /static/css/style.css -> {resp.status_code} "
-              f"({resp.headers['Content-Type']})")
+            resp = handler.handle("/static/css/style.css")
+            assert resp.status_code == 200
+            assert resp.headers["Content-Type"] == "text/css"
+            assert b"font-family" in resp.body
+            print(f"  GET /static/css/style.css -> {resp.status_code} "
+                  f"({resp.headers['Content-Type']})")
 
-        resp2 = handler.handle("/static/js/app.js")
-        assert resp2.status_code == 200
-        assert resp2.headers["Content-Type"] == "application/javascript"
-        print(f"  GET /static/js/app.js -> {resp2.status_code} "
-              f"({resp2.headers['Content-Type']})")
+            resp2 = handler.handle("/static/js/app.js")
+            assert resp2.status_code == 200
+            assert resp2.headers["Content-Type"] == "application/javascript"
+            print(f"  GET /static/js/app.js -> {resp2.status_code} "
+                  f"({resp2.headers['Content-Type']})")
 
-        resp3 = handler.handle("/static/images/logo.png")
-        assert resp3.status_code == 200
-        assert resp3.headers["Content-Type"] == "image/png"
-        print(f"  GET /static/images/logo.png -> {resp3.status_code} "
-              f"({resp3.headers['Content-Type']})")
+            resp3 = handler.handle("/static/images/logo.png")
+            assert resp3.status_code == 200
+            assert resp3.headers["Content-Type"] == "image/png"
+            print(f"  GET /static/images/logo.png -> {resp3.status_code} "
+                  f"({resp3.headers['Content-Type']})")
 
-        resp4 = handler.handle("/static/manifest.json")
-        assert resp4.status_code == 200
-        assert resp4.headers["Content-Type"] == "application/json"
-        print(f"  GET /static/manifest.json -> {resp4.status_code} "
-              f"({resp4.headers['Content-Type']})")
+            resp4 = handler.handle("/static/manifest.json")
+            assert resp4.status_code == 200
+            assert resp4.headers["Content-Type"] == "application/json"
+            print(f"  GET /static/manifest.json -> {resp4.status_code} "
+                  f"({resp4.headers['Content-Type']})")
 
-        resp5 = handler.handle("/static/")
-        assert resp5.status_code == 200
-        assert b"Welcome to Ignite" in resp5.body
-        print(f"  GET /static/ -> {resp5.status_code} (index.html)")
+            resp5 = handler.handle("/static/")
+            assert resp5.status_code == 200
+            assert b"Welcome to Ignite" in resp5.body
+            print(f"  GET /static/ -> {resp5.status_code} (index.html)")
 
-        resp6 = handler.handle("/static/missing.txt")
-        assert resp6.status_code == 404
-        print(f"  GET /static/missing.txt -> {resp6.status_code}")
+            resp6 = handler.handle("/static/missing.txt")
+            assert resp6.status_code == 404
+            print(f"  GET /static/missing.txt -> {resp6.status_code}")
 
-        resp7 = handler.handle("/static/../../../etc/passwd")
-        assert resp7.status_code == 403
-        print(f"  GET /static/../../../etc/passwd -> {resp7.status_code}")
+            resp7 = handler.handle("/static/../../../etc/passwd")
+            assert resp7.status_code == 403
+            print(f"  GET /static/../../../etc/passwd -> {resp7.status_code}")
 
-        resp8 = handler.handle("/assets/style.css")
-        assert resp8.status_code == 404
-        print(f"  GET /assets/style.css -> {resp8.status_code} (wrong prefix)")
+            resp8 = handler.handle("/assets/style.css")
+            assert resp8.status_code == 404
+            print(f"  GET /assets/style.css -> {resp8.status_code} (wrong prefix)")
 
-    finally:
-        import shutil
-        shutil.rmtree(tmpdir)
+        finally:
+            import shutil
+            shutil.rmtree(tmpdir)
 
-    print("  [PASS] Static file handler works")
+        print("  [PASS] Static file handler works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_cache_strategies():
     """Show different caching strategies."""
     print("\n--- Section 6: Cache Strategies ---")
 
-    print("  Strategy 1: Development (no caching)")
-    dev_cache = CacheHeaders(max_age=0, public=False)
-    print(f"    Cache-Control: {dev_cache.get_cache_control()}")
+    try:
+        print("  Strategy 1: Development (no caching)")
+        dev_cache = CacheHeaders(max_age=0, public=False)
+        print(f"    Cache-Control: {dev_cache.get_cache_control()}")
 
-    print("\n  Strategy 2: Standard (1 hour)")
-    std_cache = CacheHeaders(max_age=3600, public=True)
-    print(f"    Cache-Control: {std_cache.get_cache_control()}")
+        print("\n  Strategy 2: Standard (1 hour)")
+        std_cache = CacheHeaders(max_age=3600, public=True)
+        print(f"    Cache-Control: {std_cache.get_cache_control()}")
 
-    print("\n  Strategy 3: Aggressive (1 year, immutable)")
-    agg_cache = CacheHeaders(max_age=31536000, immutable=True)
-    print(f"    Cache-Control: {agg_cache.get_cache_control()}")
+        print("\n  Strategy 3: Aggressive (1 year, immutable)")
+        agg_cache = CacheHeaders(max_age=31536000, immutable=True)
+        print(f"    Cache-Control: {agg_cache.get_cache_control()}")
 
-    print("\n  Strategy 4: Private (user-specific)")
-    priv_cache = CacheHeaders(max_age=300, public=False)
-    print(f"    Cache-Control: {priv_cache.get_cache_control()}")
+        print("\n  Strategy 4: Private (user-specific)")
+        priv_cache = CacheHeaders(max_age=300, public=False)
+        print(f"    Cache-Control: {priv_cache.get_cache_control()}")
 
-    print("  [PASS] Cache strategies demonstrated")
+        print("  [PASS] Cache strategies demonstrated")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 # ===========================================================================
@@ -485,7 +503,7 @@ def main():
     print("  - 304 Not Modified for bandwidth savings")
     print("  - Index file support for directories")
     print("  - Multiple caching strategies (dev/standard/aggressive)")
-    print("\nAll 6 sections passed. Static files mastered!")
+    print("\nAll 6 sections attempted. Static files skeleton ready!")
     print("Next up: Kata 72 -- template rendering!")
 
 

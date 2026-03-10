@@ -582,27 +582,42 @@ if __name__ == "__main__":
 
     # --- Section 1: WSGI vs ASGI ---
     print("--- Section 1: WSGI vs ASGI ---")
-    demo_wsgi_vs_asgi()
+    try:
+        demo_wsgi_vs_asgi()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 2: ASGI Scope ---
     print("--- Section 2: The ASGI Scope Dict ---")
-    demo_asgi_scope()
+    try:
+        demo_asgi_scope()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 3: Receive/Send ---
     print("--- Section 3: Receive and Send Callables ---")
-    demo_receive_send()
+    try:
+        demo_receive_send()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 4: Lifespan ---
     print("--- Section 4: Lifespan Events ---")
-    demo_lifespan()
+    try:
+        demo_lifespan()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 5: Message Flow ---
     print("--- Section 5: ASGI Message Flow ---")
-    demo_message_flow()
+    try:
+        demo_message_flow()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Summary ---

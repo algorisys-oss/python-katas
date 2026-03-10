@@ -671,12 +671,35 @@ def demo_validation_errors_schema():
 # ===========================================================================
 
 def main():
-    demo_basic_schema()
-    demo_query_params()
-    demo_request_body()
-    demo_response_model()
-    demo_full_api()
-    demo_validation_errors_schema()
+    try:
+        demo_basic_schema()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_query_params()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_request_body()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_response_model()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_full_api()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_validation_errors_schema()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print("\n--- Summary ---")
     print("OpenAPI schema generation gives our Ignite framework:")
@@ -687,7 +710,7 @@ def main():
     print("  - Response model schemas with $ref references")
     print("  - Shared component schemas (no duplication)")
     print("  - Automatic 422 error responses for write operations")
-    print("\nAll 6 sections passed. OpenAPI schema generation mastered!")
+    print("\nImplement the TODOs above to make all 6 sections pass!")
     print("Next up: Kata 53 -- Swagger UI integration!")
 
 

@@ -762,7 +762,7 @@ def main():
     print("  - Message isolation between rooms")
     print("  - History replay for new joiners")
     print("\nAll 8 sections passed. Real-time chat capstone complete!")
-    print("\nCongratulations! You've completed all 78 Python Katas")
+    print("\nCongratulations! You've completed all 81 Python Katas")
     print("and built the Ignite framework from scratch!")
 
 

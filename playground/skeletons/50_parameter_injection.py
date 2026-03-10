@@ -461,12 +461,35 @@ def demo_request_passthrough():
 # ===========================================================================
 
 def main():
-    demo_path_params()
-    demo_query_params()
-    demo_body_injection()
-    demo_depends()
-    demo_mixed_params()
-    demo_request_passthrough()
+    try:
+        demo_path_params()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_query_params()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_body_injection()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_depends()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_mixed_params()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_request_passthrough()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print("\n--- Summary ---")
     print("Automatic parameter injection gives our Ignite framework:")
@@ -476,7 +499,7 @@ def main():
     print("  - Dependencies resolved via Depends() markers")
     print("  - Mixed parameter types in a single handler")
     print("  - Raw Request passthrough when needed")
-    print("\nAll 6 sections passed. Parameter injection mastered!")
+    print("\nImplement the TODOs above to make all 6 sections pass!")
     print("Next up: Kata 51 -- type-driven validation!")
 
 

@@ -369,66 +369,84 @@ def main() -> None:
     print("=" * 60)
 
     # --- Setup ---
-    db = Database(":memory:")
-    user_repo = UserRepository(db)
-    post_repo = PostRepository(db)
-    service = BlogService(user_repo, post_repo)
+    try:
+        db = Database(":memory:")
+        user_repo = UserRepository(db)
+        post_repo = PostRepository(db)
+        service = BlogService(user_repo, post_repo)
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Setup failed: {e}")
+        return
 
     # --- User CRUD ---
     print("\n--- User CRUD via Repository ---")
-    alice = service.register_user("Alice", "alice@example.com", 30)
-    bob = service.register_user("Bob", "bob@example.com", 25)
-    charlie = service.register_user("Charlie", "charlie@example.com", 35)
-    print(f"  Created: {alice}")
-    print(f"  Created: {bob}")
-    print(f"  Created: {charlie}")
+    alice = bob = charlie = None
+    try:
+        alice = service.register_user("Alice", "alice@example.com", 30)
+        bob = service.register_user("Bob", "bob@example.com", 25)
+        charlie = service.register_user("Charlie", "charlie@example.com", 35)
+        print(f"  Created: {alice}")
+        print(f"  Created: {bob}")
+        print(f"  Created: {charlie}")
 
-    found = user_repo.find_by_email("bob@example.com")
-    print(f"  Find by email: {found}")
+        found = user_repo.find_by_email("bob@example.com")
+        print(f"  Find by email: {found}")
 
-    all_users = user_repo.find_all()
-    print(f"  All users: {len(all_users)} total")
+        all_users = user_repo.find_all()
+        print(f"  All users: {len(all_users)} total")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- Post CRUD ---
     print("\n--- Post CRUD via Repository ---")
-    post1 = service.create_post(alice.id, "Hello World", "My first post!")
-    post2 = service.create_post(alice.id, "Python Tips", "Use type hints.")
-    post3 = service.create_post(bob.id, "Bob's Post", "Hello from Bob.")
-    print(f"  Created: {post1}")
-    print(f"  Created: {post2}")
+    post1 = None
+    try:
+        post1 = service.create_post(alice.id, "Hello World", "My first post!")
+        post2 = service.create_post(alice.id, "Python Tips", "Use type hints.")
+        post3 = service.create_post(bob.id, "Bob's Post", "Hello from Bob.")
+        print(f"  Created: {post1}")
+        print(f"  Created: {post2}")
 
-    published = service.publish_post(post1.id)
-    print(f"  Published: {published}")
+        published = service.publish_post(post1.id)
+        print(f"  Published: {published}")
 
-    alice_posts = service.get_user_posts(alice.id)
-    print(f"  Alice's posts: {len(alice_posts)}")
+        alice_posts = service.get_user_posts(alice.id)
+        print(f"  Alice's posts: {len(alice_posts)}")
 
-    pub_posts = post_repo.find_published()
-    print(f"  Published posts: {len(pub_posts)}")
+        pub_posts = post_repo.find_published()
+        print(f"  Published posts: {len(pub_posts)}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- Update & Delete ---
     print("\n--- Update & Delete ---")
-    alice.name = "Alice Updated"
-    alice.age = 31
-    updated = user_repo.update(alice)
-    print(f"  Updated: {updated}")
+    try:
+        alice.name = "Alice Updated"
+        alice.age = 31
+        updated = user_repo.update(alice)
+        print(f"  Updated: {updated}")
 
-    deactivated = service.deactivate_user(bob.id)
-    print(f"  Deactivated: {deactivated}")
+        deactivated = service.deactivate_user(bob.id)
+        print(f"  Deactivated: {deactivated}")
 
-    active_users = user_repo.find_active()
-    print(f"  Active users: {[u.name for u in active_users]}")
+        active_users = user_repo.find_active()
+        print(f"  Active users: {[u.name for u in active_users]}")
 
-    deleted = user_repo.delete(charlie.id)
-    print(f"  Deleted Charlie: {deleted}")
-    print(f"  Total users now: {user_repo.count()}")
+        deleted = user_repo.delete(charlie.id)
+        print(f"  Deleted Charlie: {deleted}")
+        print(f"  Total users now: {user_repo.count()}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- Counts ---
     print("\n--- Counts ---")
-    print(f"  Total users: {user_repo.count()}")
-    print(f"  Active users: {user_repo.count(active=1)}")
-    print(f"  Total posts: {post_repo.count()}")
-    print(f"  Published posts: {post_repo.count(published=1)}")
+    try:
+        print(f"  Total users: {user_repo.count()}")
+        print(f"  Active users: {user_repo.count(active=1)}")
+        print(f"  Total posts: {post_repo.count()}")
+        print(f"  Published posts: {post_repo.count(published=1)}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- Error handling ---
     print("\n--- Error Handling ---")
@@ -436,16 +454,20 @@ def main() -> None:
         service.create_post(999, "Bad Post", "No such user")
     except ValueError as e:
         print(f"  Expected error: {e}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     try:
         service.publish_post(999)
     except ValueError as e:
         print(f"  Expected error: {e}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     db.close()
 
     print("\n" + "=" * 60)
-    print("All repository pattern demos passed!")
+    print("Implement the TODOs above to make all sections pass!")
     print("=" * 60)
 
 

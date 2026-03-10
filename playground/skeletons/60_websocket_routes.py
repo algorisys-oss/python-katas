@@ -619,13 +619,23 @@ async def demo_chat_room():
     print("  [PASS] Chat room simulation works")
 
 
+async def _run_with_timeout(coro, label):
+    """Run a coroutine with a 3-second timeout; print friendly message on failure."""
+    try:
+        await asyncio.wait_for(coro, timeout=3.0)
+    except asyncio.TimeoutError:
+        print(f"  ❌ Not yet implemented: {label} timed out (stubs not returning data)")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+
 async def async_main():
-    await demo_connection_manager()
-    await demo_websocket_router()
-    await demo_ignite_app()
-    await demo_rejected_connection()
-    await demo_broadcast_json()
-    await demo_chat_room()
+    await _run_with_timeout(demo_connection_manager(), "demo_connection_manager")
+    await _run_with_timeout(demo_websocket_router(), "demo_websocket_router")
+    await _run_with_timeout(demo_ignite_app(), "demo_ignite_app")
+    await _run_with_timeout(demo_rejected_connection(), "demo_rejected_connection")
+    await _run_with_timeout(demo_broadcast_json(), "demo_broadcast_json")
+    await _run_with_timeout(demo_chat_room(), "demo_chat_room")
 
 
 def main():
@@ -640,7 +650,7 @@ def main():
     print("  - JSON message broadcasting")
     print("  - Rejected connections for unregistered paths")
     print("  - Chat room simulation with join/leave notifications")
-    print("\nAll 6 sections passed. WebSocket routes & handlers mastered!")
+    print("\nImplement the TODOs above to make all 6 sections pass!")
     print("Next up: Kata 61 -- PubSub system!")
 
 

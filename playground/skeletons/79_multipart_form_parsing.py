@@ -326,163 +326,181 @@ def make_asgi_receiver(body: bytes, chunk_size: int = 128):
 def demo_boundary_extraction():
     print("--- Section 1: Boundary Extraction ---")
 
-    content_type = "multipart/form-data; boundary=----FormBoundary7MA4YWxkTrZu0gW"
-    boundary = extract_boundary(content_type)
-    print(f"  Content-Type: {content_type}")
-    print(f"  Boundary: {boundary}")
-    assert boundary == "----FormBoundary7MA4YWxkTrZu0gW"
-
-    ct2 = "multipart/form-data; boundary=simple123"
-    assert extract_boundary(ct2) == "simple123"
-
     try:
-        extract_boundary("text/plain")
-        assert False, "Should have raised"
-    except ValueError as e:
-        assert "No boundary" in str(e)
+        content_type = "multipart/form-data; boundary=----FormBoundary7MA4YWxkTrZu0gW"
+        boundary = extract_boundary(content_type)
+        print(f"  Content-Type: {content_type}")
+        print(f"  Boundary: {boundary}")
+        assert boundary == "----FormBoundary7MA4YWxkTrZu0gW"
 
-    print("  [PASS] Boundary extraction works")
+        ct2 = "multipart/form-data; boundary=simple123"
+        assert extract_boundary(ct2) == "simple123"
+
+        try:
+            extract_boundary("text/plain")
+            assert False, "Should have raised"
+        except ValueError as e:
+            assert "No boundary" in str(e)
+
+        print("  [PASS] Boundary extraction works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_body_construction():
     print("\n--- Section 2: Multipart Body Construction ---")
 
-    boundary = "TestBoundaryABC"
-    fields = {"username": "alice", "bio": "Python developer"}
-    files = {
-        "avatar": ("photo.png", "image/png", b"\x89PNG\r\n\x1a\n" + b"\x00" * 60),
-    }
+    try:
+        boundary = "TestBoundaryABC"
+        fields = {"username": "alice", "bio": "Python developer"}
+        files = {
+            "avatar": ("photo.png", "image/png", b"\x89PNG\r\n\x1a\n" + b"\x00" * 60),
+        }
 
-    body = build_multipart_body(fields, files, boundary)
-    assert isinstance(body, bytes)
-    assert b"--TestBoundaryABC" in body
-    assert b'name="username"' in body
-    assert b"alice" in body
-    assert b'filename="photo.png"' in body
-    assert b"image/png" in body
+        body = build_multipart_body(fields, files, boundary)
+        assert isinstance(body, bytes)
+        assert b"--TestBoundaryABC" in body
+        assert b'name="username"' in body
+        assert b"alice" in body
+        assert b'filename="photo.png"' in body
+        assert b"image/png" in body
 
-    print(f"  Built multipart body: {len(body)} bytes")
-    part_count = body.count(b"\r\nContent-Disposition")
-    print(f"  Parts in body: {part_count} (username, bio, avatar)")
-    assert part_count == 3
+        print(f"  Built multipart body: {len(body)} bytes")
+        part_count = body.count(b"\r\nContent-Disposition")
+        print(f"  Parts in body: {part_count} (username, bio, avatar)")
+        assert part_count == 3
 
-    print("  [PASS] Body construction works")
+        print("  [PASS] Body construction works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_raw_splitting():
     print("\n--- Section 3: Raw Part Splitting ---")
 
-    boundary = "SplitBoundary"
-    fields = {"f1": "value1", "f2": "value2"}
-    files = {"doc": ("report.pdf", "application/pdf", b"%PDF-1.4 fake content")}
-    body = build_multipart_body(fields, files, boundary)
+    try:
+        boundary = "SplitBoundary"
+        fields = {"f1": "value1", "f2": "value2"}
+        files = {"doc": ("report.pdf", "application/pdf", b"%PDF-1.4 fake content")}
+        body = build_multipart_body(fields, files, boundary)
 
-    raw_parts = split_parts(body, boundary)
-    print(f"  Found {len(raw_parts)} raw parts")
-    assert len(raw_parts) == 3
+        raw_parts = split_parts(body, boundary)
+        print(f"  Found {len(raw_parts)} raw parts")
+        assert len(raw_parts) == 3
 
-    for i, raw in enumerate(raw_parts):
-        assert b"Content-Disposition" in raw
-        header_block = raw.split(b"\r\n\r\n")[0].decode()
-        header_names = [line.split(":")[0].lower()
-                        for line in header_block.split("\r\n") if ":" in line]
-        print(f"  Part {i} headers: {', '.join(header_names)}")
+        for i, raw in enumerate(raw_parts):
+            assert b"Content-Disposition" in raw
+            header_block = raw.split(b"\r\n\r\n")[0].decode()
+            header_names = [line.split(":")[0].lower()
+                            for line in header_block.split("\r\n") if ":" in line]
+            print(f"  Part {i} headers: {', '.join(header_names)}")
 
-    print("  [PASS] Part splitting works")
+        print("  [PASS] Part splitting works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_content_disposition_parsing():
     print("\n--- Section 4: Content-Disposition Parsing ---")
 
-    cases = [
-        ('form-data; name="username"',
-         {"name": "username"}),
-        ('form-data; name="avatar"; filename="photo.png"',
-         {"name": "avatar", "filename": "photo.png"}),
-        ('form-data; name="file"; filename="résumé.pdf"',
-         {"name": "file", "filename": "résumé.pdf"}),
-        ('form-data; name="empty"; filename=""',
-         {"name": "empty", "filename": ""}),
-    ]
+    try:
+        cases = [
+            ('form-data; name="username"',
+             {"name": "username"}),
+            ('form-data; name="avatar"; filename="photo.png"',
+             {"name": "avatar", "filename": "photo.png"}),
+            ('form-data; name="file"; filename="résumé.pdf"',
+             {"name": "file", "filename": "résumé.pdf"}),
+            ('form-data; name="empty"; filename=""',
+             {"name": "empty", "filename": ""}),
+        ]
 
-    for header_value, expected in cases:
-        result = parse_content_disposition(header_value)
-        for key, val in expected.items():
-            assert result.get(key) == val, f"Expected {key}={val!r}, got {result.get(key)!r}"
-        display = f"'{header_value}'"
-        if len(display) > 52:
-            display = display[:50] + "...'"
-        print(f"  {display:<55} -> {result}")
+        for header_value, expected in cases:
+            result = parse_content_disposition(header_value)
+            for key, val in expected.items():
+                assert result.get(key) == val, f"Expected {key}={val!r}, got {result.get(key)!r}"
+            display = f"'{header_value}'"
+            if len(display) > 52:
+                display = display[:50] + "...'"
+            print(f"  {display:<55} -> {result}")
 
-    print("  [PASS] Content-Disposition parsing works")
+        print("  [PASS] Content-Disposition parsing works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_full_parse():
     print("\n--- Section 5: Full Parse (Fields + Files) ---")
 
-    boundary = "FullParseBoundary"
-    png_header = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01"
-    fields = {
-        "username": "alice",
-        "bio": "Python developer and open-source contributor",
-    }
-    files = {
-        "avatar": ("photo.png", "image/png", png_header + b"\x00" * 52),
-    }
+    try:
+        boundary = "FullParseBoundary"
+        png_header = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01"
+        fields = {
+            "username": "alice",
+            "bio": "Python developer and open-source contributor",
+        }
+        files = {
+            "avatar": ("photo.png", "image/png", png_header + b"\x00" * 52),
+        }
 
-    body = build_multipart_body(fields, files, boundary)
-    parser = MultipartParser(body, boundary)
-    parsed_fields, parsed_files = parser.get_fields_and_files()
+        body = build_multipart_body(fields, files, boundary)
+        parser = MultipartParser(body, boundary)
+        parsed_fields, parsed_files = parser.get_fields_and_files()
 
-    print("  Text fields:")
-    assert parsed_fields.get("username") == "alice"
-    assert parsed_fields.get("bio") == "Python developer and open-source contributor"
-    for name, value in parsed_fields.items():
-        print(f"    {name:<8} = {value}")
+        print("  Text fields:")
+        assert parsed_fields.get("username") == "alice"
+        assert parsed_fields.get("bio") == "Python developer and open-source contributor"
+        for name, value in parsed_fields.items():
+            print(f"    {name:<8} = {value}")
 
-    print("  File uploads:")
-    assert "avatar" in parsed_files
-    avatar = parsed_files["avatar"]
-    assert isinstance(avatar, FormFile)
-    assert avatar.filename == "photo.png"
-    assert avatar.content_type == "image/png"
-    assert avatar.size == len(png_header) + 52
-    print(f"    {avatar.name}: {avatar.filename} ({avatar.content_type}), {avatar.size} bytes")
+        print("  File uploads:")
+        assert "avatar" in parsed_files
+        avatar = parsed_files["avatar"]
+        assert isinstance(avatar, FormFile)
+        assert avatar.filename == "photo.png"
+        assert avatar.content_type == "image/png"
+        assert avatar.size == len(png_header) + 52
+        print(f"    {avatar.name}: {avatar.filename} ({avatar.content_type}), {avatar.size} bytes")
 
-    print("  [PASS] Full parse works")
+        print("  [PASS] Full parse works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_multiple_files():
     print("\n--- Section 6: Multiple Files ---")
 
-    boundary = "MultiFileBoundary"
-    CRLF = b"\r\n"
+    try:
+        boundary = "MultiFileBoundary"
+        CRLF = b"\r\n"
 
-    # Start with CRLF so that split_parts() sees an empty preamble at index 0.
-    body = CRLF + b"--" + boundary.encode()
-    body += CRLF + b'Content-Disposition: form-data; name="photo"; filename="sunset.jpg"' + CRLF
-    body += b"Content-Type: image/jpeg" + CRLF + CRLF
-    body += b"JPEG data #1" + CRLF
-    body += b"--" + boundary.encode()
-    body += CRLF + b'Content-Disposition: form-data; name="photo"; filename="profile.jpg"' + CRLF
-    body += b"Content-Type: image/jpeg" + CRLF + CRLF
-    body += b"JPEG data #2  " + CRLF
-    body += b"--" + boundary.encode() + b"--" + CRLF
+        # Start with CRLF so that split_parts() sees an empty preamble at index 0.
+        body = CRLF + b"--" + boundary.encode()
+        body += CRLF + b'Content-Disposition: form-data; name="photo"; filename="sunset.jpg"' + CRLF
+        body += b"Content-Type: image/jpeg" + CRLF + CRLF
+        body += b"JPEG data #1" + CRLF
+        body += b"--" + boundary.encode()
+        body += CRLF + b'Content-Disposition: form-data; name="photo"; filename="profile.jpg"' + CRLF
+        body += b"Content-Type: image/jpeg" + CRLF + CRLF
+        body += b"JPEG data #2  " + CRLF
+        body += b"--" + boundary.encode() + b"--" + CRLF
 
-    parser = MultipartParser(body, boundary)
-    parsed_fields, parsed_files = parser.get_fields_and_files()
+        parser = MultipartParser(body, boundary)
+        parsed_fields, parsed_files = parser.get_fields_and_files()
 
-    photo = parsed_files.get("photo")
-    assert photo is not None, "Expected 'photo' in files"
-    assert isinstance(photo, list), f"Expected list, got {type(photo)}"
-    assert len(photo) == 2
-    print(f"  Uploaded {len(photo)} files under field 'photo':")
-    for i, f in enumerate(photo):
-        print(f"    photo[{i}]: {f.filename} ({f.content_type}), {f.size} bytes")
+        photo = parsed_files.get("photo")
+        assert photo is not None, "Expected 'photo' in files"
+        assert isinstance(photo, list), f"Expected list, got {type(photo)}"
+        assert len(photo) == 2
+        print(f"  Uploaded {len(photo)} files under field 'photo':")
+        for i, f in enumerate(photo):
+            print(f"    photo[{i}]: {f.filename} ({f.content_type}), {f.size} bytes")
 
-    assert photo[0].filename == "sunset.jpg"
-    assert photo[1].filename == "profile.jpg"
-    print("  [PASS] Multiple files work")
+        assert photo[0].filename == "sunset.jpg"
+        assert photo[1].filename == "profile.jpg"
+        print("  [PASS] Multiple files work")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_asgi_body_reader():
@@ -490,33 +508,36 @@ def demo_asgi_body_reader():
 
     print("\n--- Section 7: ASGI Body Reader (simulated) ---")
 
-    boundary = "ASGIBoundary"
-    fields = {"username": "bob"}
-    files = {"data": ("data.csv", "text/csv", b"id,name\r\n1,Bob\r\n2,Alice\r\n")}
-    body = build_multipart_body(fields, files, boundary)
+    try:
+        boundary = "ASGIBoundary"
+        fields = {"username": "bob"}
+        files = {"data": ("data.csv", "text/csv", b"id,name\r\n1,Bob\r\n2,Alice\r\n")}
+        body = build_multipart_body(fields, files, boundary)
 
-    chunk_size = len(body) // 3 or 1
-    receive, original_chunk_count = make_asgi_receiver(body, chunk_size=chunk_size)
+        chunk_size = len(body) // 3 or 1
+        receive, original_chunk_count = make_asgi_receiver(body, chunk_size=chunk_size)
 
-    async def run():
-        collected = await read_body_from_receive(receive)
-        return collected
+        async def run():
+            collected = await read_body_from_receive(receive)
+            return collected
 
-    collected = asyncio.run(run())
-    assert collected == body
-    print(f"  Received {original_chunk_count} chunks totaling {len(collected)} bytes")
+        collected = asyncio.run(run())
+        assert collected == body
+        print(f"  Received {original_chunk_count} chunks totaling {len(collected)} bytes")
 
-    parser = MultipartParser(collected, boundary)
-    parsed_fields, parsed_files = parser.get_fields_and_files()
-    assert parsed_fields.get("username") == "bob"
-    assert "data" in parsed_files
-    csv_file = parsed_files["data"]
-    assert isinstance(csv_file, FormFile)
-    assert csv_file.filename == "data.csv"
-    print(f"  Parsed from simulated ASGI: username={parsed_fields['username']}, "
-          f"file={csv_file.filename}")
+        parser = MultipartParser(collected, boundary)
+        parsed_fields, parsed_files = parser.get_fields_and_files()
+        assert parsed_fields.get("username") == "bob"
+        assert "data" in parsed_files
+        csv_file = parsed_files["data"]
+        assert isinstance(csv_file, FormFile)
+        assert csv_file.filename == "data.csv"
+        print(f"  Parsed from simulated ASGI: username={parsed_fields['username']}, "
+              f"file={csv_file.filename}")
 
-    print("  [PASS] ASGI body reader works")
+        print("  [PASS] ASGI body reader works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 # ===========================================================================
@@ -541,7 +562,7 @@ def main():
     print("  - Separating text fields from file uploads")
     print("  - Collecting multiple files under the same field name")
     print("  - Reading chunked ASGI body with receive()")
-    print("\nAll 7 sections passed. Multipart parser complete!")
+    print("\nAll 7 sections attempted. Multipart parser skeleton ready!")
 
 
 if __name__ == "__main__":

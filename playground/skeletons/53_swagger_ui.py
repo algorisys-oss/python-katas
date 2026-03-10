@@ -587,12 +587,35 @@ def demo_html_structure():
 # ===========================================================================
 
 def main():
-    demo_swagger_html()
-    demo_redoc_html()
-    demo_custom_urls()
-    demo_app_docs_routes()
-    demo_custom_docs_config()
-    demo_html_structure()
+    try:
+        demo_swagger_html()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_redoc_html()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_custom_urls()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_app_docs_routes()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_custom_docs_config()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_html_structure()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print("\n--- Summary ---")
     print("Swagger UI integration gives our Ignite framework:")
@@ -603,7 +626,7 @@ def main():
     print("  - /docs endpoint serving interactive Swagger UI")
     print("  - /redoc endpoint serving clean ReDoc documentation")
     print("  - Proper HTML structure with responsive layout")
-    print("\nAll 6 sections passed. Swagger UI integration mastered!")
+    print("\nImplement the TODOs above to make all 6 sections pass!")
     print("Next up: Kata 54 -- SQLite integration!")
 
 

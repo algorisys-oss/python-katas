@@ -139,6 +139,40 @@ Open **`playground/57_query_builder.py`** and run:
 python playground/57_query_builder.py
 ```
 
+### Expected Output (excerpt)
+
+```
+============================================================
+Kata 57 -- Query Builder
+============================================================
+
+--- Basic SELECT ---
+  SQL: SELECT * FROM users
+  Params: []
+  Results: 5 rows
+
+--- WHERE clause ---
+  SQL: SELECT * FROM users WHERE age > ?
+  Params: [25]
+  Matches: ['Alice', 'Charlie', 'Diana']
+
+--- Multiple WHERE (AND) ---
+  SQL: SELECT * FROM users WHERE age > ? AND active = ?
+  Params: [24, 1]
+
+--- ORDER BY ---
+  SQL: SELECT name, age FROM users ORDER BY age DESC
+  Ordered: [('Charlie', 35), ('Alice', 30), ('Diana', 28), ('Bob', 25), ('Eve', 22)]
+
+--- INSERT ---
+  SQL: INSERT INTO users (name, email, age, active, role) VALUES (?, ?, ?, ?, ?)
+  Inserted: lastrowid=6
+
+--- UPDATE ---
+  SQL: UPDATE users SET age = ?, role = ? WHERE name = ?
+  Updated: rowcount=1
+```
+
 Or work through the skeleton at **`playground/skeletons/57_query_builder.py`** to build it yourself.
 
 ## How It Works

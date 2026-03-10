@@ -413,12 +413,35 @@ def demo_route_integration():
 # ===========================================================================
 
 def main():
-    demo_basic_parsing()
-    demo_type_coercion()
-    demo_signature_extraction()
-    demo_list_parameters()
-    demo_error_handling()
-    demo_route_integration()
+    try:
+        demo_basic_parsing()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_type_coercion()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_signature_extraction()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_list_parameters()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_error_handling()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_route_integration()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print("\n--- Summary ---")
     print("Query parameter parsing gives our Ignite framework:")
@@ -429,7 +452,7 @@ def main():
     print("  - list[T] for repeated query params (?tag=a&tag=b)")
     print("  - Signature inspection to auto-bind params to handlers")
     print("  - Clear error messages for missing/invalid params")
-    print("\nAll 6 sections passed. Query parameter parsing mastered!")
+    print("\nImplement the TODOs above to make all 6 sections pass!")
     print("Next up: Kata 47 -- response models!")
 
 

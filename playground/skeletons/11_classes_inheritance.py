@@ -51,23 +51,26 @@ if __name__ == "__main__":
             # TODO: return f"{self.name} purrs contentedly."
             pass
 
-    dog = Dog("Rex", breed="German Shepherd")
-    cat = Cat("Whiskers")
+    try:
+        dog = Dog("Rex", breed="German Shepherd")
+        cat = Cat("Whiskers")
 
-    print(f"  {dog.speak()}")
-    assert dog.speak() == "Rex says Woof!"
-    print(f"  {cat.speak()}")
-    assert cat.speak() == "Whiskers says Meow!"
-    print(f"  {dog.fetch('ball')}")
-    assert dog.fetch("ball") == "Rex fetches the ball!"
-    print(f"  {cat.purr()}")
-    assert cat.purr() == "Whiskers purrs contentedly."
-    print(f"  {repr(dog)}")
-    assert repr(dog) == "Dog(name='Rex')"
-    assert dog.breed == "German Shepherd"
-    assert cat.indoor is True
-    assert isinstance(dog, Animal)
-    assert isinstance(cat, Animal)
+        print(f"  {dog.speak()}")
+        assert dog.speak() == "Rex says Woof!"
+        print(f"  {cat.speak()}")
+        assert cat.speak() == "Whiskers says Meow!"
+        print(f"  {dog.fetch('ball')}")
+        assert dog.fetch("ball") == "Rex fetches the ball!"
+        print(f"  {cat.purr()}")
+        assert cat.purr() == "Whiskers purrs contentedly."
+        print(f"  {repr(dog)}")
+        assert repr(dog) == "Dog(name='Rex')"
+        assert dog.breed == "German Shepherd"
+        assert cat.indoor is True
+        assert isinstance(dog, Animal)
+        assert isinstance(cat, Animal)
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -91,15 +94,18 @@ if __name__ == "__main__":
     class D:
         pass
 
-    d = D()
-    print(f"  D().greet() = {d.greet()!r}")
-    assert d.greet() == "B"  # B comes before C in MRO
+    try:
+        d = D()
+        print(f"  D().greet() = {d.greet()!r}")
+        assert d.greet() == "B"  # B comes before C in MRO
 
-    # TODO: get the MRO as a list of class names
-    # HINT: [cls.__name__ for cls in D.__mro__]
-    mro_names = []  # replace this
-    print(f"  D.__mro__ = {mro_names}")
-    assert mro_names == ["D", "B", "C", "A", "object"]
+        # TODO: get the MRO as a list of class names
+        # HINT: [cls.__name__ for cls in D.__mro__]
+        mro_names = []  # replace this
+        print(f"  D.__mro__ = {mro_names}")
+        assert mro_names == ["D", "B", "C", "A", "object"]
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -129,19 +135,22 @@ if __name__ == "__main__":
             # TODO: call super().__init__() to start the MRO chain
             self.diamond_initialized = True
 
-    # MRO: Diamond -> Left -> Right -> Base -> object
-    diamond_mro = [cls.__name__ for cls in Diamond.__mro__]
-    print(f"  Diamond MRO: {diamond_mro}")
-    assert diamond_mro == ["Diamond", "Left", "Right", "Base", "object"]
+    try:
+        # MRO: Diamond -> Left -> Right -> Base -> object
+        diamond_mro = [cls.__name__ for cls in Diamond.__mro__]
+        print(f"  Diamond MRO: {diamond_mro}")
+        assert diamond_mro == ["Diamond", "Left", "Right", "Base", "object"]
 
-    print("  Creating Diamond instance:")
-    diamond = Diamond()
-    # Output order: Diamond, Left, Right, Base -- each called exactly once
-    assert diamond.base_initialized is True
-    assert diamond.left_initialized is True
-    assert diamond.right_initialized is True
-    assert diamond.diamond_initialized is True
-    print("  All four __init__ methods called exactly once!")
+        print("  Creating Diamond instance:")
+        diamond = Diamond()
+        # Output order: Diamond, Left, Right, Base -- each called exactly once
+        assert diamond.base_initialized is True
+        assert diamond.left_initialized is True
+        assert diamond.right_initialized is True
+        assert diamond.diamond_initialized is True
+        print("  All four __init__ methods called exactly once!")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -168,17 +177,20 @@ if __name__ == "__main__":
             # TODO: call super().method() and prepend "D -> "
             pass
 
-    # MRO: D2 -> B2 -> C2 -> A2 -> object
-    result = D2().method()
-    print(f"  D2().method() = {result!r}")
-    assert result == "D -> B -> C -> A"
+    try:
+        # MRO: D2 -> B2 -> C2 -> A2 -> object
+        result = D2().method()
+        print(f"  D2().method() = {result!r}")
+        assert result == "D -> B -> C -> A"
 
-    # Demonstrate: same B2 class, different behavior based on instance type
-    result_b = B2().method()
-    print(f"  B2().method() = {result_b!r}")
-    assert result_b == "B -> A"
+        # Demonstrate: same B2 class, different behavior based on instance type
+        result_b = B2().method()
+        print(f"  B2().method() = {result_b!r}")
+        assert result_b == "B -> A"
 
-    print("  super() is instance-aware: same class, different MRO paths!")
+        print("  super() is instance-aware: same class, different MRO paths!")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -216,23 +228,26 @@ if __name__ == "__main__":
         def describe(self) -> str:
             return f"{self.name}: can swim and fly!"
 
-    duck = Duck("Donald", swim_speed=8, max_altitude=500)
-    print(f"  {duck.swim()}")
-    assert duck.swim() == "Donald swims at speed 8"
-    print(f"  {duck.fly()}")
-    assert duck.fly() == "Donald flies up to 500m"
-    print(f"  {duck.describe()}")
-    assert duck.describe() == "Donald: can swim and fly!"
+    try:
+        duck = Duck("Donald", swim_speed=8, max_altitude=500)
+        print(f"  {duck.swim()}")
+        assert duck.swim() == "Donald swims at speed 8"
+        print(f"  {duck.fly()}")
+        assert duck.fly() == "Donald flies up to 500m"
+        print(f"  {duck.describe()}")
+        assert duck.describe() == "Donald: can swim and fly!"
 
-    # MRO: Duck -> Animal2 -> Swimmer -> Flyer -> object
-    duck_mro = [cls.__name__ for cls in Duck.__mro__]
-    print(f"  Duck MRO: {duck_mro}")
-    assert duck_mro == ["Duck", "Animal2", "Swimmer", "Flyer", "object"]
+        # MRO: Duck -> Animal2 -> Swimmer -> Flyer -> object
+        duck_mro = [cls.__name__ for cls in Duck.__mro__]
+        print(f"  Duck MRO: {duck_mro}")
+        assert duck_mro == ["Duck", "Animal2", "Swimmer", "Flyer", "object"]
 
-    # Default values work too
-    default_duck = Duck("Daisy")
-    assert default_duck.swim_speed == 5
-    assert default_duck.max_altitude == 1000
+        # Default values work too
+        default_duck = Duck("Daisy")
+        assert default_duck.swim_speed == 5
+        assert default_duck.max_altitude == 1000
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -267,19 +282,22 @@ if __name__ == "__main__":
         def __repr__(self):
             return f"Product({self.name!r}, {self.price})"
 
-    p = Product("Widget", 9.99)
-    d = p.to_dict()
-    print(f"  to_dict: {d}")
-    assert d == {"name": "Widget", "price": 9.99}
+    try:
+        p = Product("Widget", 9.99)
+        d = p.to_dict()
+        print(f"  to_dict: {d}")
+        assert d == {"name": "Widget", "price": 9.99}
 
-    j = p.to_json()
-    print(f"  to_json: {j}")
-    assert json.loads(j) == {"name": "Widget", "price": 9.99}
+        j = p.to_json()
+        print(f"  to_json: {j}")
+        assert json.loads(j) == {"name": "Widget", "price": 9.99}
 
-    p2 = Product.from_dict({"name": "Gadget", "price": 24.99})
-    print(f"  from_dict: {p2}")
-    assert p2.name == "Gadget"
-    assert p2.price == 24.99
+        p2 = Product.from_dict({"name": "Gadget", "price": 24.99})
+        print(f"  from_dict: {p2}")
+        assert p2.name == "Gadget"
+        assert p2.price == 24.99
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -308,50 +326,53 @@ if __name__ == "__main__":
         def clear_log(cls):
             cls._log.clear()
 
-    class User(SerializableMixin, LoggableMixin):
-        def __init__(self, username: str, email: str):
-            self.username = username
-            self.email = email
+    try:
+        class User(SerializableMixin, LoggableMixin):
+            def __init__(self, username: str, email: str):
+                self.username = username
+                self.email = email
 
-        def update_email(self, new_email: str):
-            old = self.email
-            self.email = new_email
-            self.log(f"Email changed: {old} -> {new_email}")
+            def update_email(self, new_email: str):
+                old = self.email
+                self.email = new_email
+                self.log(f"Email changed: {old} -> {new_email}")
 
-        def __repr__(self):
-            return f"User({self.username!r}, {self.email!r})"
+            def __repr__(self):
+                return f"User({self.username!r}, {self.email!r})"
 
-    user = User("alice", "alice@example.com")
-    print(f"  {user.to_json()}")
-    assert json.loads(user.to_json()) == {"username": "alice", "email": "alice@example.com"}
+        user = User("alice", "alice@example.com")
+        print(f"  {user.to_json()}")
+        assert json.loads(user.to_json()) == {"username": "alice", "email": "alice@example.com"}
 
-    user.update_email("alice@newdomain.com")
-    log = User.get_log()
-    print(f"  Log: {log}")
-    assert log == ["[User] Email changed: alice@example.com -> alice@newdomain.com"]
+        user.update_email("alice@newdomain.com")
+        log = User.get_log()
+        print(f"  Log: {log}")
+        assert log == ["[User] Email changed: alice@example.com -> alice@newdomain.com"]
 
-    user2 = User.from_dict({"username": "bob", "email": "bob@example.com"})
-    print(f"  from_dict: {user2}")
-    assert user2.username == "bob"
+        user2 = User.from_dict({"username": "bob", "email": "bob@example.com"})
+        print(f"  from_dict: {user2}")
+        assert user2.username == "bob"
 
-    # Verify separate logs per class
-    class Admin(SerializableMixin, LoggableMixin):
-        def __init__(self, username: str, level: int):
-            self.username = username
-            self.level = level
+        # Verify separate logs per class
+        class Admin(SerializableMixin, LoggableMixin):
+            def __init__(self, username: str, level: int):
+                self.username = username
+                self.level = level
 
-        def promote(self):
-            self.level += 1
-            self.log(f"Promoted to level {self.level}")
+            def promote(self):
+                self.level += 1
+                self.log(f"Promoted to level {self.level}")
 
-    admin = Admin("superuser", 1)
-    admin.promote()
-    print(f"  Admin log: {Admin.get_log()}")
-    assert Admin.get_log() == ["[Admin] Promoted to level 2"]
-    assert len(User.get_log()) == 1
+        admin = Admin("superuser", 1)
+        admin.promote()
+        print(f"  Admin log: {Admin.get_log()}")
+        assert Admin.get_log() == ["[Admin] Promoted to level 2"]
+        assert len(User.get_log()) == 1
 
-    User.clear_log()
-    Admin.clear_log()
+        User.clear_log()
+        Admin.clear_log()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -390,34 +411,37 @@ if __name__ == "__main__":
         def process(self, data):
             return f"Processing as CSV: {data}"
 
-    plugins = Plugin.list_plugins()
-    print(f"  Registered plugins: {plugins}")
-    assert "json" in plugins
-    assert "xml" in plugins
-    assert "csvplugin" in plugins
-
-    jp = Plugin.create("json")
-    result = jp.process({"key": "value"})
-    print(f"  {result}")
-    assert result == "Processing as JSON: {'key': 'value'}"
-
-    xp = Plugin.create("xml")
-    result = xp.process("<root/>")
-    print(f"  {result}")
-    assert result == "Processing as XML: <root/>"
-
-    cp = Plugin.create("csvplugin")
-    result = cp.process("a,b,c")
-    print(f"  {result}")
-    assert result == "Processing as CSV: a,b,c"
-
-    # Test error for unknown plugin
     try:
-        Plugin.create("yaml")
-        assert False, "Should have raised ValueError"
-    except ValueError as e:
-        print(f"  Expected error: {e}")
-        assert "yaml" in str(e)
+        plugins = Plugin.list_plugins()
+        print(f"  Registered plugins: {plugins}")
+        assert "json" in plugins
+        assert "xml" in plugins
+        assert "csvplugin" in plugins
+
+        jp = Plugin.create("json")
+        result = jp.process({"key": "value"})
+        print(f"  {result}")
+        assert result == "Processing as JSON: {'key': 'value'}"
+
+        xp = Plugin.create("xml")
+        result = xp.process("<root/>")
+        print(f"  {result}")
+        assert result == "Processing as XML: <root/>"
+
+        cp = Plugin.create("csvplugin")
+        result = cp.process("a,b,c")
+        print(f"  {result}")
+        assert result == "Processing as CSV: a,b,c"
+
+        # Test error for unknown plugin
+        try:
+            Plugin.create("yaml")
+            assert False, "Should have raised ValueError"
+        except ValueError as e:
+            print(f"  Expected error: {e}")
+            assert "yaml" in str(e)
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -474,25 +498,28 @@ if __name__ == "__main__":
         def send(self, message: str) -> str:
             pass
 
-    # Factory usage
-    email_n = Notifier.for_channel("email", "alice@example.com")
-    result = email_n.send("Hello!")
-    print(f"  {result}")
-    assert result == "Email to alice@example.com: Hello!"
+    try:
+        # Factory usage
+        email_n = Notifier.for_channel("email", "alice@example.com")
+        result = email_n.send("Hello!")
+        print(f"  {result}")
+        assert result == "Email to alice@example.com: Hello!"
 
-    email_json = email_n.to_json()
-    print(f"  {email_json}")
-    assert json.loads(email_json) == {"type": "EmailNotifier", "recipient": "alice@example.com"}
+        email_json = email_n.to_json()
+        print(f"  {email_json}")
+        assert json.loads(email_json) == {"type": "EmailNotifier", "recipient": "alice@example.com"}
 
-    # Send to multiple channels
-    channels = [("email", "bob@test.com"), ("sms", "+1234"), ("slack", "general")]
-    for channel, recipient in channels:
-        n = Notifier.for_channel(channel, recipient)
-        msg = n.send("Server deployed!")
-        print(f"  {msg}")
+        # Send to multiple channels
+        channels = [("email", "bob@test.com"), ("sms", "+1234"), ("slack", "general")]
+        for channel, recipient in channels:
+            n = Notifier.for_channel(channel, recipient)
+            msg = n.send("Server deployed!")
+            print(f"  {msg}")
 
-    assert SMSNotifier("x").send("hi") == "SMS to x: hi"
-    assert SlackNotifier("ch").send("yo") == "Slack to #ch: yo"
+        assert SMSNotifier("x").send("hi") == "SMS to x: hi"
+        assert SlackNotifier("ch").send("yo") == "Slack to #ch: yo"
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -540,25 +567,28 @@ if __name__ == "__main__":
         def __init__(self, side: float):
             pass
 
-    c = Circle(radius=5)
-    r = Rectangle(width=4, height=6)
-    s = Square(side=3)
+    try:
+        c = Circle(radius=5)
+        r = Rectangle(width=4, height=6)
+        s = Square(side=3)
 
-    print(f"  {c.describe()}")
-    assert abs(c.area() - 78.54) < 0.01
-    assert abs(c.perimeter() - 31.42) < 0.01
+        print(f"  {c.describe()}")
+        assert abs(c.area() - 78.54) < 0.01
+        assert abs(c.perimeter() - 31.42) < 0.01
 
-    print(f"  {r.describe()}")
-    assert r.area() == 24.0
-    assert r.perimeter() == 20.0
+        print(f"  {r.describe()}")
+        assert r.area() == 24.0
+        assert r.perimeter() == 20.0
 
-    print(f"  {s.describe()}")
-    assert s.area() == 9.0
-    assert s.perimeter() == 12.0
+        print(f"  {s.describe()}")
+        assert s.area() == 9.0
+        assert s.perimeter() == 12.0
 
-    # Square is a Rectangle
-    assert isinstance(s, Rectangle)
-    assert isinstance(s, Shape)
+        # Square is a Rectangle
+        assert isinstance(s, Rectangle)
+        assert isinstance(s, Shape)
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -606,32 +636,35 @@ if __name__ == "__main__":
         def _compare_key(self):
             return self.price
 
-    p1 = SortableProduct("Widget", 9.99)
-    p2 = SortableProduct("Gadget", 24.99)
-    p3 = SortableProduct("Doohickey", 9.99)
+    try:
+        p1 = SortableProduct("Widget", 9.99)
+        p2 = SortableProduct("Gadget", 24.99)
+        p3 = SortableProduct("Doohickey", 9.99)
 
-    print(f"  p1 < p2: {p1 < p2}")
-    assert p1 < p2
-    print(f"  p2 > p1: {p2 > p1}")
-    assert p2 > p1
-    print(f"  p1 == p3: {p1 == p3}")
-    assert p1 == p3  # Same price
-    print(f"  p1 <= p3: {p1 <= p3}")
-    assert p1 <= p3
-    print(f"  p2 >= p1: {p2 >= p1}")
-    assert p2 >= p1
+        print(f"  p1 < p2: {p1 < p2}")
+        assert p1 < p2
+        print(f"  p2 > p1: {p2 > p1}")
+        assert p2 > p1
+        print(f"  p1 == p3: {p1 == p3}")
+        assert p1 == p3  # Same price
+        print(f"  p1 <= p3: {p1 <= p3}")
+        assert p1 <= p3
+        print(f"  p2 >= p1: {p2 >= p1}")
+        assert p2 >= p1
 
-    print(f"  str(p1): {p1}")
-    assert str(p1) == "SortableProduct(name='Widget', price=9.99)"
-    print(f"  str(p2): {p2}")
-    assert str(p2) == "SortableProduct(name='Gadget', price=24.99)"
+        print(f"  str(p1): {p1}")
+        assert str(p1) == "SortableProduct(name='Widget', price=9.99)"
+        print(f"  str(p2): {p2}")
+        assert str(p2) == "SortableProduct(name='Gadget', price=24.99)"
 
-    # Sorting works because __lt__ is defined
-    products = [p2, p1, p3]
-    sorted_products = sorted(products)
-    print(f"  Sorted: {[str(p) for p in sorted_products]}")
-    assert sorted_products[0].name in ("Widget", "Doohickey")
-    assert sorted_products[-1].name == "Gadget"
+        # Sorting works because __lt__ is defined
+        products = [p2, p1, p3]
+        sorted_products = sorted(products)
+        print(f"  Sorted: {[str(p) for p in sorted_products]}")
+        assert sorted_products[0].name in ("Widget", "Doohickey")
+        assert sorted_products[-1].name == "Gadget"
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 

@@ -134,6 +134,34 @@ Open **`playground/55_repository_pattern.py`** and run:
 python playground/55_repository_pattern.py
 ```
 
+### Expected Output (excerpt)
+
+```
+============================================================
+Kata 55 -- Repository Pattern
+============================================================
+
+--- User CRUD via Repository ---
+  Created: User(name='Alice', email='alice@example.com', age=30, active=True, id=1)
+  Created: User(name='Bob', email='bob@example.com', age=25, active=True, id=2)
+  Find by email: User(name='Bob', email='bob@example.com', age=25, active=True, id=2)
+  All users: 3 total
+
+--- Post CRUD via Repository ---
+  Created: Post(title='Hello World', body='My first post!', user_id=1, published=False, id=1)
+  Published: Post(title='Hello World', body='My first post!', user_id=1, published=True, id=1)
+  Alice's posts: 2
+  Published posts: 1
+
+--- Error Handling ---
+  Expected error: User 999 not found
+  Expected error: Post 999 not found
+
+============================================================
+All repository pattern demos passed!
+============================================================
+```
+
 Or work through the skeleton at **`playground/skeletons/55_repository_pattern.py`** to build it yourself.
 
 ## How It Works

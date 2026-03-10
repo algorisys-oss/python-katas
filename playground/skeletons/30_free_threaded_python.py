@@ -313,27 +313,42 @@ if __name__ == "__main__":
 
     # --- Section 1: GIL Detection ---
     print("--- Section 1: GIL Detection ---")
-    demo_gil_detection()
+    try:
+        demo_gil_detection()
+    except (AssertionError, TypeError, AttributeError, KeyError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 2: Thread Safety ---
     print("--- Section 2: Thread Safety Demonstration ---")
-    demo_thread_safety()
+    try:
+        demo_thread_safety()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 3: CPU-Bound Comparison ---
     print("--- Section 3: CPU-Bound Threading vs Sequential ---")
-    demo_cpu_bound_comparison()
+    try:
+        demo_cpu_bound_comparison()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 4: Thread-Safe Data Structures ---
     print("--- Section 4: Thread-Safe Data Structures ---")
-    demo_thread_safe_structures()
+    try:
+        demo_thread_safe_structures()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 5: Migration Readiness ---
     print("--- Section 5: Migration Readiness Check ---")
-    demo_migration_check()
+    try:
+        demo_migration_check()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Summary ---
@@ -346,4 +361,4 @@ if __name__ == "__main__":
     print("  - I/O-bound threads see minimal change")
     print("  - Write code that works on both builds: proper locks, queues, immutables")
     print()
-    print("All 5 sections passed. Free-threaded Python concepts mastered!")
+    print("Skeleton run complete. Implement the TODOs above to make all sections pass!")

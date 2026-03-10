@@ -236,198 +236,219 @@ def demo_background_tasks():
     """Show BackgroundTasks collector."""
     print("--- Section 1: BackgroundTasks Collector ---")
 
-    log = []
+    try:
+        log = []
 
-    def send_email(to: str, subject: str):
-        log.append(f"Email sent to {to}: {subject}")
-        return "sent"
+        def send_email(to: str, subject: str):
+            log.append(f"Email sent to {to}: {subject}")
+            return "sent"
 
-    def update_analytics(event: str):
-        log.append(f"Analytics: {event}")
-        return "recorded"
+        def update_analytics(event: str):
+            log.append(f"Analytics: {event}")
+            return "recorded"
 
-    tasks = BackgroundTasks()
-    tasks.add_task(send_email, "alice@example.com", "Welcome!")
-    tasks.add_task(update_analytics, "user_signup")
-    print(f"  Tasks queued: {len(tasks)}")
-    assert len(tasks) == 2
+        tasks = BackgroundTasks()
+        tasks.add_task(send_email, "alice@example.com", "Welcome!")
+        tasks.add_task(update_analytics, "user_signup")
+        print(f"  Tasks queued: {len(tasks)}")
+        assert len(tasks) == 2
 
-    results = asyncio.run(tasks.run())
-    print(f"  Results: {len(results)} tasks completed")
-    for r in results:
-        print(f"    {r['task']}: {r['status']} ({r['elapsed_ms']:.2f}ms)")
-    assert all(r["status"] == "success" for r in results)
-    assert len(log) == 2
-    print(f"  Side effects: {log}")
+        results = asyncio.run(tasks.run())
+        print(f"  Results: {len(results)} tasks completed")
+        for r in results:
+            print(f"    {r['task']}: {r['status']} ({r['elapsed_ms']:.2f}ms)")
+        assert all(r["status"] == "success" for r in results)
+        assert len(log) == 2
+        print(f"  Side effects: {log}")
 
-    print("  [PASS] BackgroundTasks collector works")
+        print("  [PASS] BackgroundTasks collector works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_async_background_tasks():
     """Show async background tasks."""
     print("\n--- Section 2: Async Background Tasks ---")
 
-    log = []
+    try:
+        log = []
 
-    async def async_notify(channel: str, message: str):
-        await asyncio.sleep(0.01)
-        log.append(f"{channel}: {message}")
-        return "notified"
+        async def async_notify(channel: str, message: str):
+            await asyncio.sleep(0.01)
+            log.append(f"{channel}: {message}")
+            return "notified"
 
-    tasks = BackgroundTasks()
-    tasks.add_task(async_notify, "slack", "Deploy complete")
-    tasks.add_task(async_notify, "webhook", "Build passed")
+        tasks = BackgroundTasks()
+        tasks.add_task(async_notify, "slack", "Deploy complete")
+        tasks.add_task(async_notify, "webhook", "Build passed")
 
-    results = asyncio.run(tasks.run())
-    assert len(results) == 2
-    assert all(r["status"] == "success" for r in results)
-    print(f"  Async tasks: {log}")
+        results = asyncio.run(tasks.run())
+        assert len(results) == 2
+        assert all(r["status"] == "success" for r in results)
+        print(f"  Async tasks: {log}")
 
-    print("  [PASS] Async background tasks work")
+        print("  [PASS] Async background tasks work")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_task_error_handling():
     """Show error handling in background tasks."""
     print("\n--- Section 3: Task Error Handling ---")
 
-    def succeed():
-        return "ok"
+    try:
+        def succeed():
+            return "ok"
 
-    def fail():
-        raise ValueError("Something went wrong")
+        def fail():
+            raise ValueError("Something went wrong")
 
-    tasks = BackgroundTasks()
-    tasks.add_task(succeed)
-    tasks.add_task(fail)
-    tasks.add_task(succeed)
+        tasks = BackgroundTasks()
+        tasks.add_task(succeed)
+        tasks.add_task(fail)
+        tasks.add_task(succeed)
 
-    results = asyncio.run(tasks.run())
-    print(f"  Task 1: {results[0]['status']}")
-    print(f"  Task 2: {results[1]['status']} - {results[1]['error']}")
-    print(f"  Task 3: {results[2]['status']}")
+        results = asyncio.run(tasks.run())
+        print(f"  Task 1: {results[0]['status']}")
+        print(f"  Task 2: {results[1]['status']} - {results[1]['error']}")
+        print(f"  Task 3: {results[2]['status']}")
 
-    assert results[0]["status"] == "success"
-    assert results[1]["status"] == "error"
-    assert results[2]["status"] == "success"
+        assert results[0]["status"] == "success"
+        assert results[1]["status"] == "error"
+        assert results[2]["status"] == "success"
 
-    print("  [PASS] Task error handling works")
+        print("  [PASS] Task error handling works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_request_pipeline():
     """Show background tasks in the request pipeline."""
     print("\n--- Section 4: Request Pipeline ---")
 
-    side_effects = []
+    try:
+        side_effects = []
 
-    def create_user_handler(request: Request) -> Response:
-        user_id = 42
-        request.background.add_task(
-            lambda: side_effects.append("welcome_email_sent")
+        def create_user_handler(request: Request) -> Response:
+            user_id = 42
+            request.background.add_task(
+                lambda: side_effects.append("welcome_email_sent")
+            )
+            request.background.add_task(
+                lambda: side_effects.append("analytics_updated")
+            )
+            return Response(body={"id": user_id, "name": "Alice"}, status_code=201)
+
+        request = Request(method="POST", path="/users")
+        response, task_results = asyncio.run(
+            simulate_request_pipeline(create_user_handler, request)
         )
-        request.background.add_task(
-            lambda: side_effects.append("analytics_updated")
-        )
-        return Response(body={"id": user_id, "name": "Alice"}, status_code=201)
 
-    request = Request(method="POST", path="/users")
-    response, task_results = asyncio.run(
-        simulate_request_pipeline(create_user_handler, request)
-    )
+        print(f"  Response: {response.status_code} {response.body}")
+        print(f"  Background tasks: {len(task_results)} completed")
+        print(f"  Side effects: {side_effects}")
 
-    print(f"  Response: {response.status_code} {response.body}")
-    print(f"  Background tasks: {len(task_results)} completed")
-    print(f"  Side effects: {side_effects}")
+        assert response.status_code == 201
+        assert len(side_effects) == 2
 
-    assert response.status_code == 201
-    assert len(side_effects) == 2
-
-    print("  [PASS] Request pipeline with background tasks works")
+        print("  [PASS] Request pipeline with background tasks works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_task_queue():
     """Show the in-memory task queue."""
     print("\n--- Section 5: Task Queue ---")
 
-    queue = TaskQueue()
-    results = []
+    try:
+        queue = TaskQueue()
+        results = []
 
-    def process_order(order_id: int):
-        results.append(f"order-{order_id}-processed")
-        return f"processed-{order_id}"
+        def process_order(order_id: int):
+            results.append(f"order-{order_id}-processed")
+            return f"processed-{order_id}"
 
-    id1 = queue.enqueue(process_order, 101)
-    id2 = queue.enqueue(process_order, 102)
-    id3 = queue.enqueue(process_order, 103)
-    print(f"  Enqueued: {id1}, {id2}, {id3}")
-    print(f"  Pending: {queue.pending_count}")
-    assert queue.pending_count == 3
+        id1 = queue.enqueue(process_order, 101)
+        id2 = queue.enqueue(process_order, 102)
+        id3 = queue.enqueue(process_order, 103)
+        print(f"  Enqueued: {id1}, {id2}, {id3}")
+        print(f"  Pending: {queue.pending_count}")
+        assert queue.pending_count == 3
 
-    completed = asyncio.run(queue.process_all())
-    print(f"  Completed: {completed}")
-    assert len(completed) == 3
+        completed = asyncio.run(queue.process_all())
+        print(f"  Completed: {completed}")
+        assert len(completed) == 3
 
-    task1 = queue.get_task(id1)
-    print(f"  Task {id1}: status={task1.status.value}, result={task1.result}")
-    assert task1.status == TaskStatus.SUCCESS
-    assert task1.result == "processed-101"
+        task1 = queue.get_task(id1)
+        print(f"  Task {id1}: status={task1.status.value}, result={task1.result}")
+        assert task1.status == TaskStatus.SUCCESS
+        assert task1.result == "processed-101"
 
-    print(f"  Stats: {queue.stats}")
-    print("  [PASS] Task queue works")
+        print(f"  Stats: {queue.stats}")
+        print("  [PASS] Task queue works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_task_retry():
     """Show task retry logic."""
     print("\n--- Section 6: Task Retry ---")
 
-    attempt_count = 0
+    try:
+        attempt_count = 0
 
-    def flaky_task():
-        nonlocal attempt_count
-        attempt_count += 1
-        if attempt_count < 3:
-            raise ConnectionError(f"Attempt {attempt_count} failed")
-        return "success on attempt 3"
+        def flaky_task():
+            nonlocal attempt_count
+            attempt_count += 1
+            if attempt_count < 3:
+                raise ConnectionError(f"Attempt {attempt_count} failed")
+            return "success on attempt 3"
 
-    queue = TaskQueue()
-    task_id = queue.enqueue(flaky_task, max_retries=3)
+        queue = TaskQueue()
+        task_id = queue.enqueue(flaky_task, max_retries=3)
 
-    asyncio.run(queue.run_worker())
+        asyncio.run(queue.run_worker())
 
-    task = queue.get_task(task_id)
-    print(f"  Attempts: {attempt_count}")
-    print(f"  Status: {task.status.value}")
-    print(f"  Result: {task.result}")
-    print(f"  Retries: {task.retry_count}")
+        task = queue.get_task(task_id)
+        print(f"  Attempts: {attempt_count}")
+        print(f"  Status: {task.status.value}")
+        print(f"  Result: {task.result}")
+        print(f"  Retries: {task.retry_count}")
 
-    assert task.status == TaskStatus.SUCCESS
-    assert attempt_count == 3
-    assert task.retry_count == 2
+        assert task.status == TaskStatus.SUCCESS
+        assert attempt_count == 3
+        assert task.retry_count == 2
 
-    print("  [PASS] Task retry works")
+        print("  [PASS] Task retry works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_task_retry_exhausted():
     """Show what happens when retries are exhausted."""
     print("\n--- Section 7: Retry Exhausted ---")
 
-    def always_fails():
-        raise RuntimeError("Permanent failure")
+    try:
+        def always_fails():
+            raise RuntimeError("Permanent failure")
 
-    queue = TaskQueue()
-    task_id = queue.enqueue(always_fails, max_retries=2)
+        queue = TaskQueue()
+        task_id = queue.enqueue(always_fails, max_retries=2)
 
-    asyncio.run(queue.run_worker())
+        asyncio.run(queue.run_worker())
 
-    task = queue.get_task(task_id)
-    print(f"  Status: {task.status.value}")
-    print(f"  Retries: {task.retry_count}/{task.max_retries}")
-    print(f"  Error: {task.error}")
+        task = queue.get_task(task_id)
+        print(f"  Status: {task.status.value}")
+        print(f"  Retries: {task.retry_count}/{task.max_retries}")
+        print(f"  Error: {task.error}")
 
-    assert task.status == TaskStatus.FAILED
-    assert task.retry_count == 2
-    assert "Permanent failure" in task.error
+        assert task.status == TaskStatus.FAILED
+        assert task.retry_count == 2
+        assert "Permanent failure" in task.error
 
-    print("  [PASS] Retry exhaustion works")
+        print("  [PASS] Retry exhaustion works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 # ===========================================================================
@@ -452,7 +473,7 @@ def main():
     print("  - In-memory task queue with worker processing")
     print("  - Task retry logic with configurable max retries")
     print("  - Task status tracking (pending, running, success, failed)")
-    print("\nAll 7 sections passed. Background tasks mastered!")
+    print("\nAll 7 sections attempted. Background tasks skeleton ready!")
     print("Next up: Kata 76 -- testing utilities!")
 
 

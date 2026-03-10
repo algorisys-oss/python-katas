@@ -195,201 +195,222 @@ def demo_rate_limit_result():
     """Show rate limit result and headers."""
     print("--- Section 1: Rate Limit Result ---")
 
-    result = RateLimitResult(
-        allowed=True, limit=100, remaining=95, reset_at=1700000060.0
-    )
-    headers = result.headers()
-    print(f"  Allowed: {result.allowed}")
-    print(f"  Headers: {headers}")
-    assert headers["X-RateLimit-Limit"] == "100"
-    assert headers["X-RateLimit-Remaining"] == "95"
-    assert "Retry-After" not in headers
+    try:
+        result = RateLimitResult(
+            allowed=True, limit=100, remaining=95, reset_at=1700000060.0
+        )
+        headers = result.headers()
+        print(f"  Allowed: {result.allowed}")
+        print(f"  Headers: {headers}")
+        assert headers["X-RateLimit-Limit"] == "100"
+        assert headers["X-RateLimit-Remaining"] == "95"
+        assert "Retry-After" not in headers
 
-    blocked = RateLimitResult(
-        allowed=False, limit=10, remaining=0,
-        reset_at=1700000060.0, retry_after=30.5,
-    )
-    headers2 = blocked.headers()
-    print(f"  Blocked headers: {headers2}")
-    assert "Retry-After" in headers2
+        blocked = RateLimitResult(
+            allowed=False, limit=10, remaining=0,
+            reset_at=1700000060.0, retry_after=30.5,
+        )
+        headers2 = blocked.headers()
+        print(f"  Blocked headers: {headers2}")
+        assert "Retry-After" in headers2
 
-    print("  [PASS] Rate limit result works")
+        print("  [PASS] Rate limit result works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_sliding_window():
     """Show sliding window algorithm."""
     print("\n--- Section 2: Sliding Window ---")
 
-    limiter = SlidingWindowLimiter(max_requests=3, window_seconds=10.0)
+    try:
+        limiter = SlidingWindowLimiter(max_requests=3, window_seconds=10.0)
 
-    base_time = 1000.0
+        base_time = 1000.0
 
-    for i in range(3):
-        result = limiter.check("client-1", now=base_time + i)
-        print(f"  Request {i + 1}: allowed={result.allowed}, remaining={result.remaining}")
-        assert result.allowed is True
+        for i in range(3):
+            result = limiter.check("client-1", now=base_time + i)
+            print(f"  Request {i + 1}: allowed={result.allowed}, remaining={result.remaining}")
+            assert result.allowed is True
 
-    result4 = limiter.check("client-1", now=base_time + 3)
-    print(f"  Request 4: allowed={result4.allowed}, remaining={result4.remaining}")
-    assert result4.allowed is False
-    assert result4.remaining == 0
+        result4 = limiter.check("client-1", now=base_time + 3)
+        print(f"  Request 4: allowed={result4.allowed}, remaining={result4.remaining}")
+        assert result4.allowed is False
+        assert result4.remaining == 0
 
-    result5 = limiter.check("client-1", now=base_time + 11)
-    print(f"  Request 5 (after window): allowed={result5.allowed}")
-    assert result5.allowed is True
+        result5 = limiter.check("client-1", now=base_time + 11)
+        print(f"  Request 5 (after window): allowed={result5.allowed}")
+        assert result5.allowed is True
 
-    result_c2 = limiter.check("client-2", now=base_time)
-    print(f"  Client-2 first request: allowed={result_c2.allowed}")
-    assert result_c2.allowed is True
+        result_c2 = limiter.check("client-2", now=base_time)
+        print(f"  Client-2 first request: allowed={result_c2.allowed}")
+        assert result_c2.allowed is True
 
-    print("  [PASS] Sliding window works")
+        print("  [PASS] Sliding window works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_sliding_window_precision():
     """Show that sliding window avoids fixed-window boundary bursts."""
     print("\n--- Section 3: Sliding Window Precision ---")
 
-    limiter = SlidingWindowLimiter(max_requests=5, window_seconds=10.0)
-    base_time = 1000.0
+    try:
+        limiter = SlidingWindowLimiter(max_requests=5, window_seconds=10.0)
+        base_time = 1000.0
 
-    for i in range(5):
-        t = base_time + 8 + (i * 0.1)
-        limiter.check("client", now=t)
+        for i in range(5):
+            t = base_time + 8 + (i * 0.1)
+            limiter.check("client", now=t)
 
-    result = limiter.check("client", now=base_time + 10)
-    print(f"  At t=10 (1s after last burst): allowed={result.allowed}")
-    assert result.allowed is False
+        result = limiter.check("client", now=base_time + 10)
+        print(f"  At t=10 (1s after last burst): allowed={result.allowed}")
+        assert result.allowed is False
 
-    result2 = limiter.check("client", now=base_time + 19)
-    print(f"  At t=19 (window expired): allowed={result2.allowed}")
-    assert result2.allowed is True
+        result2 = limiter.check("client", now=base_time + 19)
+        print(f"  At t=19 (window expired): allowed={result2.allowed}")
+        assert result2.allowed is True
 
-    print("  [PASS] Sliding window prevents boundary bursts")
+        print("  [PASS] Sliding window prevents boundary bursts")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_per_route_limits():
     """Show per-route rate limiting."""
     print("\n--- Section 4: Per-Route Rate Limits ---")
 
-    manager = RateLimitManager(
-        default_max_requests=100,
-        default_window_seconds=60.0,
-    )
+    try:
+        manager = RateLimitManager(
+            default_max_requests=100,
+            default_window_seconds=60.0,
+        )
 
-    manager.add_route_limit("/auth/login", max_requests=3, window_seconds=60.0)
-    manager.add_route_limit("/search", max_requests=10, window_seconds=60.0)
+        manager.add_route_limit("/auth/login", max_requests=3, window_seconds=60.0)
+        manager.add_route_limit("/search", max_requests=10, window_seconds=60.0)
 
-    base_time = 1000.0
+        base_time = 1000.0
 
-    for i in range(3):
-        r = manager.check("192.168.1.1", "/auth/login", now=base_time + i)
-        assert r.allowed is True
+        for i in range(3):
+            r = manager.check("192.168.1.1", "/auth/login", now=base_time + i)
+            assert r.allowed is True
 
-    r_blocked = manager.check("192.168.1.1", "/auth/login", now=base_time + 4)
-    print(f"  /auth/login after 3 requests: allowed={r_blocked.allowed}")
-    assert r_blocked.allowed is False
+        r_blocked = manager.check("192.168.1.1", "/auth/login", now=base_time + 4)
+        print(f"  /auth/login after 3 requests: allowed={r_blocked.allowed}")
+        assert r_blocked.allowed is False
 
-    r_search = manager.check("192.168.1.1", "/search", now=base_time)
-    print(f"  /search (separate limit): allowed={r_search.allowed}")
-    assert r_search.allowed is True
+        r_search = manager.check("192.168.1.1", "/search", now=base_time)
+        print(f"  /search (separate limit): allowed={r_search.allowed}")
+        assert r_search.allowed is True
 
-    r_default = manager.check("192.168.1.1", "/api/users", now=base_time)
-    print(f"  /api/users (default limit): allowed={r_default.allowed}")
-    assert r_default.allowed is True
+        r_default = manager.check("192.168.1.1", "/api/users", now=base_time)
+        print(f"  /api/users (default limit): allowed={r_default.allowed}")
+        assert r_default.allowed is True
 
-    print("  [PASS] Per-route rate limits work")
+        print("  [PASS] Per-route rate limits work")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_middleware():
     """Show rate limiting middleware in action."""
     print("\n--- Section 5: Rate Limit Middleware ---")
 
-    manager = RateLimitManager(default_max_requests=3, default_window_seconds=60.0)
-    middleware = RateLimitMiddleware(manager)
+    try:
+        manager = RateLimitManager(default_max_requests=3, default_window_seconds=60.0)
+        middleware = RateLimitMiddleware(manager)
 
-    def handler(request: Request) -> Response:
-        return Response(body={"message": "OK"}, status_code=200)
+        def handler(request: Request) -> Response:
+            return Response(body={"message": "OK"}, status_code=200)
 
-    base_time = 1000.0
+        base_time = 1000.0
 
-    for i in range(4):
-        req = Request("GET", "/api/data", client_ip="10.0.0.1")
-        result = manager.check("10.0.0.1", "/api/data", now=base_time + i)
-        if result.allowed:
-            resp = Response(body={"message": "OK"}, status_code=200)
-            resp.headers.update(result.headers())
-        else:
-            resp = Response(
-                body={"error": {"status_code": 429, "detail": "Too Many Requests"}},
-                status_code=429,
-            )
-            resp.headers.update(result.headers())
+        for i in range(4):
+            req = Request("GET", "/api/data", client_ip="10.0.0.1")
+            result = manager.check("10.0.0.1", "/api/data", now=base_time + i)
+            if result.allowed:
+                resp = Response(body={"message": "OK"}, status_code=200)
+                resp.headers.update(result.headers())
+            else:
+                resp = Response(
+                    body={"error": {"status_code": 429, "detail": "Too Many Requests"}},
+                    status_code=429,
+                )
+                resp.headers.update(result.headers())
 
-        if i < 3:
-            print(f"  Request {i + 1}: status={resp.status_code}, "
-                  f"remaining={resp.headers.get('X-RateLimit-Remaining')}")
-            assert resp.status_code == 200
-        else:
-            print(f"  Request {i + 1}: status={resp.status_code} "
-                  f"(Retry-After={resp.headers.get('Retry-After')})")
-            assert resp.status_code == 429
+            if i < 3:
+                print(f"  Request {i + 1}: status={resp.status_code}, "
+                      f"remaining={resp.headers.get('X-RateLimit-Remaining')}")
+                assert resp.status_code == 200
+            else:
+                print(f"  Request {i + 1}: status={resp.status_code} "
+                      f"(Retry-After={resp.headers.get('Retry-After')})")
+                assert resp.status_code == 429
 
-    print("  [PASS] Rate limit middleware works")
+        print("  [PASS] Rate limit middleware works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_middleware_integration():
     """Show full middleware integration with handler chain."""
     print("\n--- Section 6: Full Middleware Integration ---")
 
-    manager = RateLimitManager(default_max_requests=2, default_window_seconds=10.0)
-    middleware = RateLimitMiddleware(manager)
+    try:
+        manager = RateLimitManager(default_max_requests=2, default_window_seconds=10.0)
+        middleware = RateLimitMiddleware(manager)
 
-    call_count = 0
+        call_count = 0
 
-    def handler(request: Request) -> Response:
-        nonlocal call_count
-        call_count += 1
-        return Response(body={"data": "hello"}, status_code=200)
+        def handler(request: Request) -> Response:
+            nonlocal call_count
+            call_count += 1
+            return Response(body={"data": "hello"}, status_code=200)
 
-    resp1 = middleware.process(Request("GET", "/api", "1.2.3.4"), handler)
-    resp2 = middleware.process(Request("GET", "/api", "1.2.3.4"), handler)
-    assert resp1.status_code == 200
-    assert resp2.status_code == 200
-    assert "X-RateLimit-Remaining" in resp1.headers
-    print(f"  Request 1: {resp1.status_code}, remaining={resp1.headers['X-RateLimit-Remaining']}")
-    print(f"  Request 2: {resp2.status_code}, remaining={resp2.headers['X-RateLimit-Remaining']}")
+        resp1 = middleware.process(Request("GET", "/api", "1.2.3.4"), handler)
+        resp2 = middleware.process(Request("GET", "/api", "1.2.3.4"), handler)
+        assert resp1.status_code == 200
+        assert resp2.status_code == 200
+        assert "X-RateLimit-Remaining" in resp1.headers
+        print(f"  Request 1: {resp1.status_code}, remaining={resp1.headers['X-RateLimit-Remaining']}")
+        print(f"  Request 2: {resp2.status_code}, remaining={resp2.headers['X-RateLimit-Remaining']}")
 
-    resp3 = middleware.process(Request("GET", "/api", "1.2.3.4"), handler)
-    assert resp3.status_code == 429
-    assert call_count == 2
-    print(f"  Request 3: {resp3.status_code} (handler not called, call_count={call_count})")
-    print(f"  429 body: {resp3.body}")
+        resp3 = middleware.process(Request("GET", "/api", "1.2.3.4"), handler)
+        assert resp3.status_code == 429
+        assert call_count == 2
+        print(f"  Request 3: {resp3.status_code} (handler not called, call_count={call_count})")
+        print(f"  429 body: {resp3.body}")
 
-    resp4 = middleware.process(Request("GET", "/api", "5.6.7.8"), handler)
-    assert resp4.status_code == 200
-    print(f"  Request from 5.6.7.8: {resp4.status_code} (different client)")
+        resp4 = middleware.process(Request("GET", "/api", "5.6.7.8"), handler)
+        assert resp4.status_code == 200
+        print(f"  Request from 5.6.7.8: {resp4.status_code} (different client)")
 
-    print("  [PASS] Full middleware integration works")
+        print("  [PASS] Full middleware integration works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_reset():
     """Show resetting rate limits."""
     print("\n--- Section 7: Reset ---")
 
-    limiter = SlidingWindowLimiter(max_requests=2, window_seconds=60.0)
+    try:
+        limiter = SlidingWindowLimiter(max_requests=2, window_seconds=60.0)
 
-    limiter.check("client-1")
-    limiter.check("client-1")
-    result = limiter.check("client-1")
-    assert result.allowed is False
-    print(f"  After 2 requests: allowed={result.allowed}")
+        limiter.check("client-1")
+        limiter.check("client-1")
+        result = limiter.check("client-1")
+        assert result.allowed is False
+        print(f"  After 2 requests: allowed={result.allowed}")
 
-    limiter.reset("client-1")
-    result2 = limiter.check("client-1")
-    assert result2.allowed is True
-    print(f"  After reset: allowed={result2.allowed}")
+        limiter.reset("client-1")
+        result2 = limiter.check("client-1")
+        assert result2.allowed is True
+        print(f"  After reset: allowed={result2.allowed}")
 
-    print("  [PASS] Reset works")
+        print("  [PASS] Reset works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 # ===========================================================================
@@ -413,7 +434,7 @@ def main():
     print("  - Per-route rate limit configuration")
     print("  - Rate limit middleware in the request pipeline")
     print("  - Reset capability for testing and admin")
-    print("\nAll 7 sections passed. Rate limiting mastered!")
+    print("\nAll 7 sections attempted. Rate limiting skeleton ready!")
     print("Next up: Kata 75 -- background tasks!")
 
 

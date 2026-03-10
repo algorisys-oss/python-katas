@@ -344,147 +344,150 @@ if __name__ == "__main__":
 
     # --- Section 4: TypeVar -- generic functions ---
     print("--- Section 4: TypeVar -- Generic Functions ---")
+    try:
+        int_first = first([10, 20, 30])
+        str_first = first(["alpha", "beta", "gamma"])
+        print(f"first([10, 20, 30]) = {int_first}")
+        print(f"first(['alpha', 'beta', 'gamma']) = {str_first!r}")
+        assert int_first == 10
+        assert str_first == "alpha"
 
-    int_first = first([10, 20, 30])
-    str_first = first(["alpha", "beta", "gamma"])
-    print(f"first([10, 20, 30]) = {int_first}")
-    print(f"first(['alpha', 'beta', 'gamma']) = {str_first!r}")
-    assert int_first == 10
-    assert str_first == "alpha"
-
-    int_pair = pair(1, 2)
-    str_pair = pair("a", "b")
-    print(f"pair(1, 2) = {int_pair}")
-    print(f"pair('a', 'b') = {str_pair}")
-    assert int_pair == (1, 2)
-    assert str_pair == ("a", "b")
+        int_pair = pair(1, 2)
+        str_pair = pair("a", "b")
+        print(f"pair(1, 2) = {int_pair}")
+        print(f"pair('a', 'b') = {str_pair}")
+        assert int_pair == (1, 2)
+        assert str_pair == ("a", "b")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 5: Generic classes -- Stack[T] ---
     print("--- Section 5: Generic Classes -- Stack[T] ---")
+    try:
+        int_stack: Stack[int] = Stack()
+        int_stack.push(10)
+        int_stack.push(20)
+        int_stack.push(30)
+        print(f"Stack after pushes: {int_stack}")
+        assert len(int_stack) == 3
 
-    int_stack: Stack[int] = Stack()
-    int_stack.push(10)
-    int_stack.push(20)
-    int_stack.push(30)
-    print(f"Stack after pushes: {int_stack}")
-    assert len(int_stack) == 3
+        top = int_stack.pop()
+        print(f"Popped: {top}")
+        assert top == 30
+        assert len(int_stack) == 2
 
-    top = int_stack.pop()
-    print(f"Popped: {top}")
-    assert top == 30
-    assert len(int_stack) == 2
+        peeked = int_stack.peek()
+        print(f"Peek: {peeked}")
+        assert peeked == 20
+        assert len(int_stack) == 2  # peek doesn't remove
 
-    peeked = int_stack.peek()
-    print(f"Peek: {peeked}")
-    assert peeked == 20
-    assert len(int_stack) == 2  # peek doesn't remove
+        items = list(int_stack)
+        print(f"Items (LIFO): {items}")
+        assert items == [20, 10]
 
-    # Iterate (LIFO order)
-    items = list(int_stack)
-    print(f"Items (LIFO): {items}")
-    assert items == [20, 10]
-
-    # String stack
-    str_stack: Stack[str] = Stack()
-    str_stack.push("hello")
-    str_stack.push("world")
-    assert str_stack.pop() == "world"
-    assert str_stack.pop() == "hello"
-    assert str_stack.is_empty()
-    print(f"String stack works too (now empty: {str_stack.is_empty()})")
+        str_stack: Stack[str] = Stack()
+        str_stack.push("hello")
+        str_stack.push("world")
+        assert str_stack.pop() == "world"
+        assert str_stack.pop() == "hello"
+        assert str_stack.is_empty()
+        print(f"String stack works too (now empty: {str_stack.is_empty()})")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 6: Protocol -- structural subtyping ---
     print("--- Section 6: Protocol -- Structural Subtyping ---")
+    try:
+        circle = Circle(5.0)
+        square = Square(3.0)
 
-    circle = Circle(5.0)
-    square = Square(3.0)
+        print(f"render(circle) = {render(circle)!r}")
+        print(f"render(square) = {render(square)!r}")
+        assert render(circle) == "Circle(r=5.0)"
+        assert render(square) == "Square(s=3.0)"
 
-    # Neither Circle nor Square inherits from Drawable -- but both match
-    print(f"render(circle) = {render(circle)!r}")
-    print(f"render(square) = {render(square)!r}")
-    assert render(circle) == "Circle(r=5.0)"
-    assert render(square) == "Square(s=3.0)"
+        shapes: list[Drawable] = [Circle(1.0), Square(2.0), Circle(3.0)]
+        rendered = [render(s) for s in shapes]
+        print(f"Rendered shapes: {rendered}")
+        assert rendered == ["Circle(r=1.0)", "Square(s=2.0)", "Circle(r=3.0)"]
 
-    # Render a list of shapes
-    shapes: list[Drawable] = [Circle(1.0), Square(2.0), Circle(3.0)]
-    rendered = [render(s) for s in shapes]
-    print(f"Rendered shapes: {rendered}")
-    assert rendered == ["Circle(r=1.0)", "Square(s=2.0)", "Circle(r=3.0)"]
-
-    # runtime_checkable protocol: isinstance works
-    print(f"isinstance([1,2,3], Sortable) = {isinstance([1, 2, 3], Sortable)}")
-    print(f"isinstance(42, Sortable) = {isinstance(42, Sortable)}")
-    assert isinstance([1, 2, 3], Sortable)
-    assert isinstance(42, Sortable)
-    assert isinstance("hello", Sortable)
+        print(f"isinstance([1,2,3], Sortable) = {isinstance([1, 2, 3], Sortable)}")
+        print(f"isinstance(42, Sortable) = {isinstance(42, Sortable)}")
+        assert isinstance([1, 2, 3], Sortable)
+        assert isinstance(42, Sortable)
+        assert isinstance("hello", Sortable)
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 7: Sortable protocol + sort_items ---
     print("--- Section 7: Sortable Protocol + sort_items ---")
+    try:
+        sorted_ints = sort_items([3, 1, 4, 1, 5, 9, 2, 6])
+        print(f"sort_items([3,1,4,1,5,9,2,6]) = {sorted_ints}")
+        assert sorted_ints == [1, 1, 2, 3, 4, 5, 6, 9]
 
-    sorted_ints = sort_items([3, 1, 4, 1, 5, 9, 2, 6])
-    print(f"sort_items([3,1,4,1,5,9,2,6]) = {sorted_ints}")
-    assert sorted_ints == [1, 1, 2, 3, 4, 5, 6, 9]
+        sorted_strs = sort_items(["banana", "apple", "cherry"])
+        print(f"sort_items(['banana','apple','cherry']) = {sorted_strs}")
+        assert sorted_strs == ["apple", "banana", "cherry"]
 
-    sorted_strs = sort_items(["banana", "apple", "cherry"])
-    print(f"sort_items(['banana','apple','cherry']) = {sorted_strs}")
-    assert sorted_strs == ["apple", "banana", "cherry"]
-
-    sorted_floats = sort_items([3.14, 1.41, 2.72])
-    print(f"sort_items([3.14, 1.41, 2.72]) = {sorted_floats}")
-    assert sorted_floats == [1.41, 2.72, 3.14]
+        sorted_floats = sort_items([3.14, 1.41, 2.72])
+        print(f"sort_items([3.14, 1.41, 2.72]) = {sorted_floats}")
+        assert sorted_floats == [1.41, 2.72, 3.14]
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 8: ParamSpec -- type-safe decorators ---
     print("--- Section 8: ParamSpec -- Type-Safe Decorators ---")
+    try:
+        result = add(3, 4)
+        assert result == 7
 
-    # add and greet are decorated with @log_call
-    result = add(3, 4)
-    assert result == 7
+        result = greet("Alice", excited=True)
+        assert result == "Hello, Alice!!!"
 
-    result = greet("Alice", excited=True)
-    assert result == "Hello, Alice!!!"
-
-    # The decorated functions preserve their names
-    assert add.__name__ == "add"
-    assert greet.__name__ == "greet"
-    print(f"add.__name__ = {add.__name__!r}")
-    print(f"greet.__name__ = {greet.__name__!r}")
+        assert add.__name__ == "add"
+        assert greet.__name__ == "greet"
+        print(f"add.__name__ = {add.__name__!r}")
+        print(f"greet.__name__ = {greet.__name__!r}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 9: Callable types ---
     print("--- Section 9: Callable Types ---")
+    try:
+        result_add = apply_op(lambda a, b: a + b, 10, 20)
+        result_mul = apply_op(lambda a, b: a * b, 10, 20)
+        print(f"apply_op(add, 10, 20) = {result_add}")
+        print(f"apply_op(mul, 10, 20) = {result_mul}")
+        assert result_add == 30
+        assert result_mul == 200
 
-    result_add = apply_op(lambda a, b: a + b, 10, 20)
-    result_mul = apply_op(lambda a, b: a * b, 10, 20)
-    print(f"apply_op(add, 10, 20) = {result_add}")
-    print(f"apply_op(mul, 10, 20) = {result_mul}")
-    assert result_add == 30
-    assert result_mul == 200
+        Factory: TypeAlias = Callable[[], str]
 
-    # Callable with no args
-    Factory: TypeAlias = Callable[[], str]
+        def make_greeter(name: str) -> Factory:
+            return lambda: f"Hello, {name}!"
 
-    def make_greeter(name: str) -> Factory:
-        return lambda: f"Hello, {name}!"
-
-    greeter = make_greeter("World")
-    print(f"greeter() = {greeter()!r}")
-    assert greeter() == "Hello, World!"
+        greeter = make_greeter("World")
+        print(f"greeter() = {greeter()!r}")
+        assert greeter() == "Hello, World!"
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 10: TypeAlias ---
     print("--- Section 10: TypeAlias ---")
 
-    # Complex types become readable with aliases
     sample_table: Table = {
         "sensor_a": [(1, 23.5), (2, 24.1)],
         "sensor_b": [(1, 18.3), (2, 19.0)],
@@ -493,7 +496,6 @@ if __name__ == "__main__":
     assert len(sample_table) == 2
     assert sample_table["sensor_a"][0] == (1, 23.5)
 
-    # Row alias makes individual entries clear
     row: Row = (3, 25.0)
     sample_table["sensor_a"].append(row)
     assert len(sample_table["sensor_a"]) == 3
@@ -513,7 +515,6 @@ if __name__ == "__main__":
     assert hints["age"] is int
     assert hints["return"] is dict
 
-    # Inspect generic type structure
     print(f"get_origin(list[int]) = {get_origin(list[int])}")
     print(f"get_args(list[int]) = {get_args(list[int])}")
     assert get_origin(list[int]) is list
@@ -524,7 +525,6 @@ if __name__ == "__main__":
     assert get_origin(dict[str, int]) is dict
     assert get_args(dict[str, int]) == (str, int)
 
-    # Optional is Union[X, None]
     print(f"get_origin(Optional[str]) = {get_origin(Optional[str])}")
     print(f"get_args(Optional[str]) = {get_args(Optional[str])}")
     assert get_origin(Optional[str]) is Union
@@ -538,20 +538,16 @@ if __name__ == "__main__":
     def add_ints(a: int, b: int) -> int:
         return a + b
 
-    # Python happily runs this -- no TypeError!
     wrong_result = add_ints("hello", " world")
     print(f"add_ints('hello', ' world') = {wrong_result!r}")
-    assert wrong_result == "hello world"  # str + str works fine at runtime
+    assert wrong_result == "hello world"
 
-    # Annotations are just metadata
     print(f"add_ints.__annotations__ = {add_ints.__annotations__}")
 
-    # You can even annotate with nonsense strings
     x: "this is not a real type" = 42
     print(f"x = {x} (annotation is nonsense, Python doesn't care)")
     assert x == 42
 
-    # Variable annotations don't create variables
     class Demo:
         declared: int  # this does NOT create Demo.declared
 
@@ -563,38 +559,38 @@ if __name__ == "__main__":
 
     # --- Section 13: Exercise -- Result[T, E] ---
     print("--- Section 13: Exercise -- Result[T, E] ---")
-
-    ok_result = divide(10, 3)
-    err_result = divide(10, 0)
-
-    print(f"divide(10, 3) = {ok_result}")
-    print(f"divide(10, 0) = {err_result}")
-
-    assert ok_result.is_ok()
-    assert not ok_result.is_err()
-    assert abs(ok_result.unwrap() - 10 / 3) < 1e-10
-    print(f"  ok_result.is_ok() = {ok_result.is_ok()}")
-    print(f"  ok_result.unwrap() = {ok_result.unwrap()}")
-
-    assert err_result.is_err()
-    assert not err_result.is_ok()
-    assert err_result.unwrap_err() == "division by zero"
-    print(f"  err_result.is_err() = {err_result.is_err()}")
-    print(f"  err_result.unwrap_err() = {err_result.unwrap_err()!r}")
-
-    # unwrap on Err should raise
     try:
-        err_result.unwrap()
-        assert False, "Should have raised ValueError"
-    except ValueError as e:
-        print(f"  err_result.unwrap() raised ValueError: {e}")
+        ok_result = divide(10, 3)
+        err_result = divide(10, 0)
 
-    # unwrap_err on Ok should raise
-    try:
-        ok_result.unwrap_err()
-        assert False, "Should have raised ValueError"
-    except ValueError as e:
-        print(f"  ok_result.unwrap_err() raised ValueError: {e}")
+        print(f"divide(10, 3) = {ok_result}")
+        print(f"divide(10, 0) = {err_result}")
+
+        assert ok_result.is_ok()
+        assert not ok_result.is_err()
+        assert abs(ok_result.unwrap() - 10 / 3) < 1e-10
+        print(f"  ok_result.is_ok() = {ok_result.is_ok()}")
+        print(f"  ok_result.unwrap() = {ok_result.unwrap()}")
+
+        assert err_result.is_err()
+        assert not err_result.is_ok()
+        assert err_result.unwrap_err() == "division by zero"
+        print(f"  err_result.is_err() = {err_result.is_err()}")
+        print(f"  err_result.unwrap_err() = {err_result.unwrap_err()!r}")
+
+        try:
+            err_result.unwrap()
+            assert False, "Should have raised ValueError"
+        except ValueError as e:
+            print(f"  err_result.unwrap() raised ValueError: {e}")
+
+        try:
+            ok_result.unwrap_err()
+            assert False, "Should have raised ValueError"
+        except ValueError as e:
+            print(f"  ok_result.unwrap_err() raised ValueError: {e}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 

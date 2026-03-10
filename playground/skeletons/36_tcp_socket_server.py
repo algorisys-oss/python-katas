@@ -457,17 +457,26 @@ if __name__ == "__main__":
 
     # --- Section 1: HTTP Parsing ---
     print("--- Section 1: HTTP Message Parsing ---")
-    demo_http_parsing()
+    try:
+        demo_http_parsing()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 2: TCP Server ---
     print("--- Section 2: Raw TCP Server ---")
-    demo_tcp_server()
+    try:
+        demo_tcp_server()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 3: Layers ---
     print("--- Section 3: Understanding the Layers ---")
-    demo_layers()
+    try:
+        demo_layers()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Summary ---

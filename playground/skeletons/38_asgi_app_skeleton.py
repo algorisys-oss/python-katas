@@ -528,27 +528,42 @@ if __name__ == "__main__":
 
     # --- Section 1: Basic Routing ---
     print("--- Section 1: Basic Routing ---")
-    demo_basic_routing()
+    try:
+        demo_basic_routing()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 2: Shorthand Decorators ---
     print("--- Section 2: Shorthand Decorators ---")
-    demo_shorthand_decorators()
+    try:
+        demo_shorthand_decorators()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 3: Lifespan Events ---
     print("--- Section 3: Lifespan Events ---")
-    demo_lifespan()
+    try:
+        demo_lifespan()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 4: Error Handling ---
     print("--- Section 4: Error Handling ---")
-    demo_error_handling()
+    try:
+        demo_error_handling()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 5: uvicorn Usage ---
     print("--- Section 5: Using Ignite with uvicorn ---")
-    demo_uvicorn_usage()
+    try:
+        demo_uvicorn_usage()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Summary ---

@@ -58,9 +58,6 @@ if __name__ == "__main__":
     # --- Section 1: Exception hierarchy ---
     print("--- Section 1: Exception Hierarchy ---")
 
-    # TODO: verify the hierarchy using issubclass()
-    # HINT: issubclass(ValueError, Exception) should be True
-    # HINT: issubclass(KeyboardInterrupt, Exception) should be False
     assert issubclass(ValueError, Exception)
     assert issubclass(Exception, BaseException)
     assert issubclass(KeyboardInterrupt, BaseException)
@@ -92,10 +89,15 @@ if __name__ == "__main__":
     except ValidationError as e:
         print(f"Field: {e.field}, Value: {e.value}")
         print(f"Message: {e}")
-        assert e.field == "age"
-        assert e.value == -5
-        assert e.message == "must be non-negative"
-        assert "age: must be non-negative (got -5)" in str(e)
+        try:
+            assert e.field == "age"
+            assert e.value == -5
+            assert e.message == "must be non-negative"
+            assert "age: must be non-negative (got -5)" in str(e)
+        except (AssertionError, AttributeError, Exception) as ae:
+            print(f"  ❌ Not yet implemented: {ae}")
+    except Exception:
+        print("  ❌ TODO: raise ValidationError('age', -5, 'must be non-negative')")
 
     # TODO: raise a NotFoundError and catch it
     # HINT: raise NotFoundError("User", 42)
@@ -104,9 +106,14 @@ if __name__ == "__main__":
     except NotFoundError as e:
         print(f"Resource: {e.resource_type} {e.resource_id}")
         print(f"Message: {e}")
-        assert e.resource_type == "User"
-        assert e.resource_id == 42
-        assert "User 42 not found" in str(e)
+        try:
+            assert e.resource_type == "User"
+            assert e.resource_id == 42
+            assert "User 42 not found" in str(e)
+        except (AssertionError, AttributeError, Exception) as ae:
+            print(f"  ❌ Not yet implemented: {ae}")
+    except Exception:
+        print("  ❌ TODO: raise NotFoundError('User', 42)")
 
     print()
 
@@ -121,18 +128,21 @@ if __name__ == "__main__":
         except ConnectionError as e:
             pass  # TODO: raise DatabaseError from e here
 
-    # TODO: call get_user(42) and verify __cause__ is set
     try:
         get_user(42)
     except DatabaseError as e:
         print(f"Caught: {e}")
         print(f"Original cause: {e.__cause__}")
-        assert str(e) == "failed to fetch user 42"
-        assert isinstance(e.__cause__, ConnectionError)
-        assert str(e.__cause__) == "connection refused"
+        try:
+            assert str(e) == "failed to fetch user 42"
+            assert isinstance(e.__cause__, ConnectionError)
+            assert str(e.__cause__) == "connection refused"
+        except (AssertionError, Exception) as ae:
+            print(f"  ❌ Not yet implemented: {ae}")
+    except Exception:
+        print("  ❌ TODO: raise DatabaseError from the ConnectionError")
 
     # TODO: demonstrate implicit chaining (__context__)
-    # HINT: raise a new exception inside an except block WITHOUT using 'from'
     def implicit_chaining():
         try:
             raise ValueError("original")
@@ -144,7 +154,12 @@ if __name__ == "__main__":
     except RuntimeError as e:
         print(f"Implicit chaining -- caught: {e}")
         print(f"Context: {e.__context__}")
-        assert isinstance(e.__context__, ValueError)
+        try:
+            assert isinstance(e.__context__, ValueError)
+        except (AssertionError, Exception) as ae:
+            print(f"  ❌ Not yet implemented: {ae}")
+    except Exception:
+        print("  ❌ TODO: raise RuntimeError inside implicit_chaining")
 
     # TODO: demonstrate suppressed chaining (raise from None)
     def suppressed_chaining():
@@ -159,8 +174,13 @@ if __name__ == "__main__":
         print(f"Suppressed chaining -- caught: {e}")
         print(f"Cause: {e.__cause__}")
         print(f"Suppress context: {e.__suppress_context__}")
-        assert e.__cause__ is None
-        assert e.__suppress_context__ is True
+        try:
+            assert e.__cause__ is None
+            assert e.__suppress_context__ is True
+        except (AssertionError, Exception) as ae:
+            print(f"  ❌ Not yet implemented: {ae}")
+    except Exception:
+        print("  ❌ TODO: raise RuntimeError from None inside suppressed_chaining")
 
     print()
 
@@ -179,14 +199,17 @@ if __name__ == "__main__":
         # HINT: try: return d[key] except KeyError: return default
         pass
 
-    assert get_value_lbyl(data, "name") == "Alice"
-    assert get_value_lbyl(data, "email") == "N/A"
-    assert get_value_eafp(data, "name") == "Alice"
-    assert get_value_eafp(data, "email") == "N/A"
-    print(f"LBYL get 'name': {get_value_lbyl(data, 'name')}")
-    print(f"EAFP get 'name': {get_value_eafp(data, 'name')}")
-    print(f"LBYL get 'email': {get_value_lbyl(data, 'email')}")
-    print(f"EAFP get 'email': {get_value_eafp(data, 'email')}")
+    try:
+        assert get_value_lbyl(data, "name") == "Alice"
+        assert get_value_lbyl(data, "email") == "N/A"
+        assert get_value_eafp(data, "name") == "Alice"
+        assert get_value_eafp(data, "email") == "N/A"
+        print(f"LBYL get 'name': {get_value_lbyl(data, 'name')}")
+        print(f"EAFP get 'name': {get_value_eafp(data, 'name')}")
+        print(f"LBYL get 'email': {get_value_lbyl(data, 'email')}")
+        print(f"EAFP get 'email': {get_value_eafp(data, 'email')}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
     print("LBYL: check before acting (good when failure is common)")
@@ -208,13 +231,16 @@ if __name__ == "__main__":
         #       finally: log "finally"
         return " -> ".join(log)
 
-    success_flow = demonstrate_try_flow(False)
-    print(f"Success: {success_flow}")
-    assert success_flow == "try -> else -> finally"
+    try:
+        success_flow = demonstrate_try_flow(False)
+        print(f"Success: {success_flow}")
+        assert success_flow == "try -> else -> finally"
 
-    failure_flow = demonstrate_try_flow(True)
-    print(f"Failure: {failure_flow}")
-    assert failure_flow == "try -> except -> finally"
+        failure_flow = demonstrate_try_flow(True)
+        print(f"Failure: {failure_flow}")
+        assert failure_flow == "try -> except -> finally"
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # Demonstrate why else matters
     def parse_safe(text: str) -> dict | None:
@@ -225,11 +251,14 @@ if __name__ == "__main__":
         #       else: return data
         pass
 
-    result = parse_safe('{"key": "value"}')
-    assert result == {"key": "value"}
+    try:
+        result = parse_safe('{"key": "value"}')
+        assert result == {"key": "value"}
 
-    result = parse_safe('not json')
-    assert result is None
+        result = parse_safe('not json')
+        assert result is None
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (parse_safe): {e}")
 
     print()
 
@@ -245,7 +274,12 @@ if __name__ == "__main__":
         print(f"Number of exceptions: {len(eg.exceptions)}")
         for i, exc in enumerate(eg.exceptions):
             print(f"  [{i}] {type(exc).__name__}: {exc}")
-        assert len(eg.exceptions) == 3
+        try:
+            assert len(eg.exceptions) == 3
+        except (AssertionError, Exception) as ae:
+            print(f"  ❌ Not yet implemented: {ae}")
+    except Exception:
+        print("  ❌ TODO: raise ExceptionGroup with 3 exceptions")
 
     print()
 
@@ -258,23 +292,26 @@ if __name__ == "__main__":
         KeyError("k1"),
     ])
 
-    val_group = None  # TODO: eg.subgroup(ValueError)
-    print(f"ValueError subgroup: {val_group}")
-    assert val_group is not None
-    assert len(val_group.exceptions) == 2
+    try:
+        val_group = None  # TODO: eg.subgroup(ValueError)
+        print(f"ValueError subgroup: {val_group}")
+        assert val_group is not None
+        assert len(val_group.exceptions) == 2
 
-    type_group = None  # TODO: eg.subgroup(TypeError)
-    print(f"TypeError subgroup: {type_group}")
-    assert type_group is not None
-    assert len(type_group.exceptions) == 1
+        type_group = None  # TODO: eg.subgroup(TypeError)
+        print(f"TypeError subgroup: {type_group}")
+        assert type_group is not None
+        assert len(type_group.exceptions) == 1
 
-    # TODO: use split() to partition into (match, rest)
-    # HINT: match, rest = eg.split(ValueError)
-    match, rest = None, None  # TODO: eg.split(ValueError)
-    print(f"Split match (ValueError): {match}")
-    print(f"Split rest (non-ValueError): {rest}")
-    assert match is not None and len(match.exceptions) == 2
-    assert rest is not None and len(rest.exceptions) == 2
+        # TODO: use split() to partition into (match, rest)
+        # HINT: match, rest = eg.split(ValueError)
+        match, rest = None, None  # TODO: eg.split(ValueError)
+        print(f"Split match (ValueError): {match}")
+        print(f"Split rest (non-ValueError): {rest}")
+        assert match is not None and len(match.exceptions) == 2
+        assert rest is not None and len(rest.exceptions) == 2
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -284,10 +321,6 @@ if __name__ == "__main__":
     value_errors_caught = []
     type_errors_caught = []
 
-    # TODO: use except* to handle ValueError and TypeError separately
-    # HINT: try: raise ExceptionGroup(...)
-    #       except* ValueError as eg: ...
-    #       except* TypeError as eg: ...
     try:
         raise ExceptionGroup("errors", [
             ValueError("bad value 1"),
@@ -335,10 +368,13 @@ if __name__ == "__main__":
     except* ValueError as eg:
         for e in eg.exceptions:
             print(f"Error: {e}")
-            print(f"Notes: {e.__notes__}")
-        assert len(eg.exceptions) == 2
-        assert "occurred at index 1" in eg.exceptions[0].__notes__
-        assert "occurred at index 3" in eg.exceptions[1].__notes__
+            print(f"Notes: {getattr(e, '__notes__', [])}")
+        try:
+            assert len(eg.exceptions) == 2
+            assert "occurred at index 1" in eg.exceptions[0].__notes__
+            assert "occurred at index 3" in eg.exceptions[1].__notes__
+        except (AssertionError, AttributeError, Exception) as ae:
+            print(f"  ❌ Not yet implemented (add_note): {ae}")
 
     # TODO: create a simple exception with add_note
     # HINT: err = ValueError("something"); err.add_note("context"); raise err
@@ -348,10 +384,13 @@ if __name__ == "__main__":
         raise err
     except ValueError as e:
         print(f"\nSimple add_note: {e}")
-        print(f"Notes: {e.__notes__}")
-        assert len(e.__notes__) == 2
-        assert e.__notes__[0] == "additional context here"
-        assert e.__notes__[1] == "more details"
+        print(f"Notes: {getattr(e, '__notes__', [])}")
+        try:
+            assert len(e.__notes__) == 2
+            assert e.__notes__[0] == "additional context here"
+            assert e.__notes__[1] == "more details"
+        except (AssertionError, AttributeError, Exception) as ae:
+            print(f"  ❌ Not yet implemented: {ae}")
 
     print()
 
@@ -372,13 +411,16 @@ if __name__ == "__main__":
         """Only catch the specific error we expect."""
         pass
 
-    assert divide_safe(10, 2) == 5.0
-    assert divide_safe(10, 0) is None
-
     try:
-        divide_safe("10", 2)  # type error -- should NOT be caught
-    except TypeError:
-        print("Correctly propagated TypeError (not caught by divide_safe)")
+        assert divide_safe(10, 2) == 5.0
+        assert divide_safe(10, 0) is None
+
+        try:
+            divide_safe("10", 2)  # type error -- should NOT be caught
+        except TypeError:
+            print("Correctly propagated TypeError (not caught by divide_safe)")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -401,29 +443,32 @@ if __name__ == "__main__":
 
         return data
 
-    # Valid data -- no errors
-    valid = validate_user({"name": "Alice", "age": 30, "email": "alice@example.com"})
-    print(f"Valid: {valid}")
-    assert valid["name"] == "Alice"
-
-    # Invalid data -- collects ALL errors
     try:
-        validate_user({"name": "", "age": -5, "email": "bad"})
-    except ExceptionGroup as eg:
-        print(f"Validation errors ({len(eg.exceptions)}):")
-        for e in eg.exceptions:
-            print(f"  - {e}")
-        assert len(eg.exceptions) == 3
+        # Valid data -- no errors
+        valid = validate_user({"name": "Alice", "age": 30, "email": "alice@example.com"})
+        print(f"Valid: {valid}")
+        assert valid["name"] == "Alice"
 
-    # Partially invalid
-    try:
-        validate_user({"name": "Bob", "age": 200, "email": "bob@test.com"})
-    except ExceptionGroup as eg:
-        print(f"Validation errors ({len(eg.exceptions)}):")
-        for e in eg.exceptions:
-            print(f"  - {e}")
-        assert len(eg.exceptions) == 1
-        assert eg.exceptions[0].field == "age"
+        # Invalid data -- collects ALL errors
+        try:
+            validate_user({"name": "", "age": -5, "email": "bad"})
+        except ExceptionGroup as eg:
+            print(f"Validation errors ({len(eg.exceptions)}):")
+            for e in eg.exceptions:
+                print(f"  - {e}")
+            assert len(eg.exceptions) == 3
+
+        # Partially invalid
+        try:
+            validate_user({"name": "Bob", "age": 200, "email": "bob@test.com"})
+        except ExceptionGroup as eg:
+            print(f"Validation errors ({len(eg.exceptions)}):")
+            for e in eg.exceptions:
+                print(f"  - {e}")
+            assert len(eg.exceptions) == 1
+            assert eg.exceptions[0].field == "age"
+    except (AssertionError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -439,7 +484,9 @@ if __name__ == "__main__":
         # HINT: for attempt in range(1, max_attempts + 1):
         #           try: return fn()
         #           except Exception as e: e.add_note(...); errors.append(e)
-        raise ExceptionGroup(f"all {max_attempts} attempts failed", errors)
+        if errors:
+            raise ExceptionGroup(f"all {max_attempts} attempts failed", errors)
+        raise RuntimeError("retry: not yet implemented")
 
     call_count = [0]
 
@@ -452,10 +499,15 @@ if __name__ == "__main__":
     except ExceptionGroup as eg:
         print(f"Retry failed after {len(eg.exceptions)} attempts:")
         for e in eg.exceptions:
-            print(f"  - {e} (notes: {e.__notes__})")
-        assert len(eg.exceptions) == 3
-        assert "attempt 1 of 3" in eg.exceptions[0].__notes__
-        assert "attempt 3 of 3" in eg.exceptions[2].__notes__
+            print(f"  - {e} (notes: {getattr(e, '__notes__', [])})")
+        try:
+            assert len(eg.exceptions) == 3
+            assert "attempt 1 of 3" in eg.exceptions[0].__notes__
+            assert "attempt 3 of 3" in eg.exceptions[2].__notes__
+        except (AssertionError, AttributeError, Exception) as ae:
+            print(f"  ❌ Not yet implemented (retry): {ae}")
+    except Exception as e:
+        print(f"  ❌ Not yet implemented (retry): {e}")
 
     # Simulate a function that succeeds on attempt 2
     attempt_counter = [0]
@@ -466,9 +518,12 @@ if __name__ == "__main__":
             raise ConnectionError("not yet")
         return "success!"
 
-    result = retry(succeeds_eventually, max_attempts=3, delay=0.01)
-    print(f"Retry succeeded: {result}")
-    assert result == "success!"
+    try:
+        result = retry(succeeds_eventually, max_attempts=3, delay=0.01)
+        print(f"Retry succeeded: {result}")
+        assert result == "success!"
+    except (AssertionError, ExceptionGroup, Exception) as e:
+        print(f"  ❌ Not yet implemented (retry success): {e}")
 
     print()
 
@@ -490,28 +545,28 @@ if __name__ == "__main__":
 
         return data
 
-    # Valid product
-    valid_product = validate_product({"name": "Widget", "price": 9.99, "quantity": 100})
-    print(f"Valid product: {valid_product}")
-    assert valid_product["name"] == "Widget"
-
-    # All fields invalid
     try:
-        validate_product({"name": "", "price": -10, "quantity": "five"})
-    except ExceptionGroup as eg:
-        print(f"Product validation errors ({len(eg.exceptions)}):")
-        for e in eg.exceptions:
-            print(f"  - {e}")
-        assert len(eg.exceptions) == 3
+        valid_product = validate_product({"name": "Widget", "price": 9.99, "quantity": 100})
+        print(f"Valid product: {valid_product}")
+        assert valid_product["name"] == "Widget"
 
-    # Edge case: missing fields
-    try:
-        validate_product({})
-    except ExceptionGroup as eg:
-        print(f"Missing fields errors ({len(eg.exceptions)}):")
-        for e in eg.exceptions:
-            print(f"  - {e}")
-        assert len(eg.exceptions) == 3
+        try:
+            validate_product({"name": "", "price": -10, "quantity": "five"})
+        except ExceptionGroup as eg:
+            print(f"Product validation errors ({len(eg.exceptions)}):")
+            for e in eg.exceptions:
+                print(f"  - {e}")
+            assert len(eg.exceptions) == 3
+
+        try:
+            validate_product({})
+        except ExceptionGroup as eg:
+            print(f"Missing fields errors ({len(eg.exceptions)}):")
+            for e in eg.exceptions:
+                print(f"  - {e}")
+            assert len(eg.exceptions) == 3
+    except (AssertionError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -526,9 +581,11 @@ if __name__ == "__main__":
                 errors: list[Exception] = []
                 # TODO: loop, try fn(*args, **kwargs), catch, add_note, append
                 # HINT: same logic as the retry() function above, but as a decorator
-                raise ExceptionGroup(
-                    f"{fn.__name__}: all {max_attempts} attempts failed", errors
-                )
+                if errors:
+                    raise ExceptionGroup(
+                        f"{fn.__name__}: all {max_attempts} attempts failed", errors
+                    )
+                raise RuntimeError("with_retry: not yet implemented")
             return wrapper
         return decorator
 
@@ -541,22 +598,27 @@ if __name__ == "__main__":
             raise ConnectionError(f"failed (attempt {retry_count[0]})")
         return "finally worked"
 
-    result = unstable_operation()
-    print(f"Retry decorator result: {result}")
-    assert result == "finally worked"
-
-    # Test total failure
-    @with_retry(max_attempts=2, delay=0.01)
-    def always_broken():
-        raise RuntimeError("permanently broken")
+    try:
+        result = unstable_operation()
+        print(f"Retry decorator result: {result}")
+        assert result == "finally worked"
+    except (AssertionError, ExceptionGroup, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     try:
-        always_broken()
-    except ExceptionGroup as eg:
-        print(f"Total failure after {len(eg.exceptions)} attempts:")
-        for e in eg.exceptions:
-            print(f"  - {e}")
-        assert len(eg.exceptions) == 2
+        @with_retry(max_attempts=2, delay=0.01)
+        def always_broken():
+            raise RuntimeError("permanently broken")
+
+        try:
+            always_broken()
+        except ExceptionGroup as eg:
+            print(f"Total failure after {len(eg.exceptions)} attempts:")
+            for e in eg.exceptions:
+                print(f"  - {e}")
+            assert len(eg.exceptions) == 2
+    except (AssertionError, Exception) as e:
+        print(f"  ❌ Not yet implemented (always_broken): {e}")
 
     print()
 
@@ -567,9 +629,6 @@ if __name__ == "__main__":
     type_summary = []
     key_summary = []
 
-    # TODO: use except* to handle each exception type separately
-    # HINT: the ExceptionGroup and except* clauses are provided;
-    #       just fill in the logic to append to the summary lists
     try:
         raise ExceptionGroup("mixed errors", [
             ValueError("invalid age"),

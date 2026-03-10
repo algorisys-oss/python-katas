@@ -256,32 +256,50 @@ async def demo_error_handling():
 async def main():
     # --- Section 1: Async Hello World ---
     print("--- Section 1: Async Hello World ---")
-    await demo_hello_world()
+    try:
+        await demo_hello_world()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 2: asyncio.gather() ---
     print("--- Section 2: asyncio.gather() (Concurrent Coroutines) ---")
-    await demo_gather()
+    try:
+        await demo_gather()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 3: asyncio.create_task() ---
     print("--- Section 3: asyncio.create_task() (Background Tasks) ---")
-    await demo_create_task()
+    try:
+        await demo_create_task()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 4: asyncio.Queue ---
     print("--- Section 4: asyncio.Queue (Producer/Consumer) ---")
-    await demo_queue()
+    try:
+        await demo_queue()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 5: asyncio.Semaphore ---
     print("--- Section 5: asyncio.Semaphore (Throttled Concurrency) ---")
-    await demo_semaphore()
+    try:
+        await demo_semaphore()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 6: Error Handling ---
     print("--- Section 6: Error Handling with gather() ---")
-    await demo_error_handling()
+    try:
+        await demo_error_handling()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Summary ---
@@ -295,7 +313,7 @@ async def main():
     print("  - asyncio.Semaphore: throttle concurrency (rate limiting)")
     print("  - Event loop: schedules coroutines at await points")
     print()
-    print("All 6 sections passed. async/await fundamentals mastered!")
+    print("Skeleton run complete. Implement the TODOs above to make all sections pass!")
 
 
 if __name__ == "__main__":

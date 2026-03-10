@@ -370,23 +370,38 @@ async def demo_scope_access():
 
 async def main():
     print("--- Section 1: Basic Properties ---")
-    await demo_basic_properties()
+    try:
+        await demo_basic_properties()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 2: Query Parameters ---")
-    await demo_query_params()
+    try:
+        await demo_query_params()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 3: Body Reading ---")
-    await demo_body_reading()
+    try:
+        await demo_body_reading()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 4: Chunked Body ---")
-    await demo_chunked_body()
+    try:
+        await demo_chunked_body()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 5: Scope Access ---")
-    await demo_scope_access()
+    try:
+        await demo_scope_access()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Summary ---")

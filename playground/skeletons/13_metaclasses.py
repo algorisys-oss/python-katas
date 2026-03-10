@@ -33,31 +33,34 @@ if __name__ == "__main__":
 
     Dog2 = None  # replace this with type() call
 
-    d1 = Dog()
-    d2 = Dog2()
-    print(f"  Dog().speak() = {d1.speak()!r}")
-    assert d1.speak() == "woof"
-    print(f"  Dog2().speak() = {d2.speak()!r}")
-    assert d2.speak() == "woof"
+    try:
+        d1 = Dog()
+        d2 = Dog2()
+        print(f"  Dog().speak() = {d1.speak()!r}")
+        assert d1.speak() == "woof"
+        print(f"  Dog2().speak() = {d2.speak()!r}")
+        assert d2.speak() == "woof"
 
-    # Every class is an instance of type
-    print(f"  type(Dog) = {type(Dog)}")
-    assert type(Dog) is type
-    print(f"  type(Dog2) = {type(Dog2)}")
-    assert type(Dog2) is type
-    print(f"  type(type) = {type(type)}")
-    assert type(type) is type
+        # Every class is an instance of type
+        print(f"  type(Dog) = {type(Dog)}")
+        assert type(Dog) is type
+        print(f"  type(Dog2) = {type(Dog2)}")
+        assert type(Dog2) is type
+        print(f"  type(type) = {type(type)}")
+        assert type(type) is type
 
-    # TODO: create a Cat class dynamically with type()
-    # It should have sound="meow", speak method, and __repr__
-    # HINT: Cat = type("Cat", (), {"sound": "meow", "speak": speak, "__repr__": lambda self: ...})
-    Cat = None  # replace this
+        # TODO: create a Cat class dynamically with type()
+        # It should have sound="meow", speak method, and __repr__
+        # HINT: Cat = type("Cat", (), {"sound": "meow", "speak": speak, "__repr__": lambda self: ...})
+        Cat = None  # replace this
 
-    c = Cat()
-    print(f"  Cat().speak() = {c.speak()!r}")
-    assert c.speak() == "meow"
-    print(f"  repr(Cat()) = {c!r}")
-    assert repr(c) == "Cat(sound='meow')"
+        c = Cat()
+        print(f"  Cat().speak() = {c.speak()!r}")
+        assert c.speak() == "meow"
+        print(f"  repr(Cat()) = {c!r}")
+        assert repr(c) == "Cat(sound='meow')"
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -75,43 +78,46 @@ if __name__ == "__main__":
             # HINT: if bases: RegistryMeta._registry[name] = cls
             pass
 
-    class Serializer(metaclass=RegistryMeta):
-        """Base class -- subclasses are auto-registered."""
-        def serialize(self, data):
-            raise NotImplementedError
+    try:
+        class Serializer(metaclass=RegistryMeta):
+            """Base class -- subclasses are auto-registered."""
+            def serialize(self, data):
+                raise NotImplementedError
 
-    class JSONSerializer(Serializer):
-        def serialize(self, data):
-            return f"JSON: {data}"
+        class JSONSerializer(Serializer):
+            def serialize(self, data):
+                return f"JSON: {data}"
 
-    class XMLSerializer(Serializer):
-        def serialize(self, data):
-            return f"XML: {data}"
+        class XMLSerializer(Serializer):
+            def serialize(self, data):
+                return f"XML: {data}"
 
-    class YAMLSerializer(Serializer):
-        def serialize(self, data):
-            return f"YAML: {data}"
+        class YAMLSerializer(Serializer):
+            def serialize(self, data):
+                return f"YAML: {data}"
 
-    print(f"  Registry keys: {list(RegistryMeta._registry.keys())}")
-    assert "JSONSerializer" in RegistryMeta._registry
-    assert "XMLSerializer" in RegistryMeta._registry
-    assert "YAMLSerializer" in RegistryMeta._registry
-    assert "Serializer" not in RegistryMeta._registry
+        print(f"  Registry keys: {list(RegistryMeta._registry.keys())}")
+        assert "JSONSerializer" in RegistryMeta._registry
+        assert "XMLSerializer" in RegistryMeta._registry
+        assert "YAMLSerializer" in RegistryMeta._registry
+        assert "Serializer" not in RegistryMeta._registry
 
-    # Factory function using the registry
-    def get_serializer(name):
-        cls = RegistryMeta._registry[name]
-        return cls()
+        # Factory function using the registry
+        def get_serializer(name):
+            cls = RegistryMeta._registry[name]
+            return cls()
 
-    s = get_serializer("JSONSerializer")
-    result = s.serialize({"key": "value"})
-    print(f"  JSONSerializer.serialize(...) = {result!r}")
-    assert result == "JSON: {'key': 'value'}"
+        s = get_serializer("JSONSerializer")
+        result = s.serialize({"key": "value"})
+        print(f"  JSONSerializer.serialize(...) = {result!r}")
+        assert result == "JSON: {'key': 'value'}"
 
-    s = get_serializer("XMLSerializer")
-    result = s.serialize("<data/>")
-    print(f"  XMLSerializer.serialize(...) = {result!r}")
-    assert result == "XML: <data/>"
+        s = get_serializer("XMLSerializer")
+        result = s.serialize("<data/>")
+        print(f"  XMLSerializer.serialize(...) = {result!r}")
+        assert result == "XML: <data/>"
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -130,70 +136,73 @@ if __name__ == "__main__":
             # HINT: if bases: check namespace for 'validate' and '__annotations__'
             pass
 
-    class ValidatedModel(metaclass=ValidatedMeta):
-        """Base for models that are validated at class-creation time."""
-        _fields: dict = {}
-
-        def __init__(self, **kwargs):
-            for field_name, field_type in self._fields.items():
-                if field_name not in kwargs:
-                    raise ValueError(f"Missing required field: {field_name!r}")
-                value = kwargs[field_name]
-                if not isinstance(value, field_type):
-                    raise TypeError(
-                        f"Field {field_name!r} expected {field_type.__name__}, "
-                        f"got {type(value).__name__}"
-                    )
-                setattr(self, field_name, value)
-            self.validate()
-
-        def validate(self):
-            pass
-
-    class User(ValidatedModel):
-        name: str
-        age: int
-
-        def validate(self):
-            if self.age < 0:
-                raise ValueError("Age cannot be negative")
-
-    u = User(name="Alice", age=30)
-    print(f"  User: {u.name}, age {u.age}")
-    assert u.name == "Alice"
-    assert u.age == 30
-    print(f"  User._fields = {User._fields}")
-    assert User._fields == {"name": str, "age": int}
-
-    # Test type checking
     try:
-        User(name="Bob", age="thirty")
-    except TypeError as e:
-        print(f"  Type error caught: {e}")
-        assert "expected int" in str(e)
+        class ValidatedModel(metaclass=ValidatedMeta):
+            """Base for models that are validated at class-creation time."""
+            _fields: dict = {}
 
-    # Test missing field
-    try:
-        User(name="Charlie")
-    except ValueError as e:
-        print(f"  Missing field caught: {e}")
-        assert "age" in str(e)
+            def __init__(self, **kwargs):
+                for field_name, field_type in self._fields.items():
+                    if field_name not in kwargs:
+                        raise ValueError(f"Missing required field: {field_name!r}")
+                    value = kwargs[field_name]
+                    if not isinstance(value, field_type):
+                        raise TypeError(
+                            f"Field {field_name!r} expected {field_type.__name__}, "
+                            f"got {type(value).__name__}"
+                        )
+                    setattr(self, field_name, value)
+                self.validate()
 
-    # Test custom validation
-    try:
-        User(name="Dave", age=-5)
-    except ValueError as e:
-        print(f"  Validation error caught: {e}")
-        assert "negative" in str(e)
+            def validate(self):
+                pass
 
-    # Test that class without validate() is rejected
-    try:
-        class BadModel(ValidatedModel):
+        class User(ValidatedModel):
             name: str
-            # No validate method!
-    except TypeError as e:
-        print(f"  Missing validate caught: {e}")
-        assert "must define" in str(e)
+            age: int
+
+            def validate(self):
+                if self.age < 0:
+                    raise ValueError("Age cannot be negative")
+
+        u = User(name="Alice", age=30)
+        print(f"  User: {u.name}, age {u.age}")
+        assert u.name == "Alice"
+        assert u.age == 30
+        print(f"  User._fields = {User._fields}")
+        assert User._fields == {"name": str, "age": int}
+
+        # Test type checking
+        try:
+            User(name="Bob", age="thirty")
+        except TypeError as e:
+            print(f"  Type error caught: {e}")
+            assert "expected int" in str(e)
+
+        # Test missing field
+        try:
+            User(name="Charlie")
+        except ValueError as e:
+            print(f"  Missing field caught: {e}")
+            assert "age" in str(e)
+
+        # Test custom validation
+        try:
+            User(name="Dave", age=-5)
+        except ValueError as e:
+            print(f"  Validation error caught: {e}")
+            assert "negative" in str(e)
+
+        # Test that class without validate() is rejected
+        try:
+            class BadModel(ValidatedModel):
+                name: str
+                # No validate method!
+        except TypeError as e:
+            print(f"  Missing validate caught: {e}")
+            assert "must define" in str(e)
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -213,14 +222,17 @@ if __name__ == "__main__":
             # HINT: cls._field_order = [k for k in namespace if not k.startswith("_") and not callable(namespace[k])]
             pass
 
-    class Schema(metaclass=OrderedMeta):
-        first_name = "str"
-        last_name = "str"
-        email = "str"
-        age = "int"
+    try:
+        class Schema(metaclass=OrderedMeta):
+            first_name = "str"
+            last_name = "str"
+            email = "str"
+            age = "int"
 
-    print(f"  Schema._field_order = {Schema._field_order}")
-    assert Schema._field_order == ["first_name", "last_name", "email", "age"]
+        print(f"  Schema._field_order = {Schema._field_order}")
+        assert Schema._field_order == ["first_name", "last_name", "email", "age"]
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -256,25 +268,28 @@ if __name__ == "__main__":
         def process(self):
             return "Processing image..."
 
-    print(f"  Plugin._plugins keys: {list(Plugin._plugins.keys())}")
-    assert "audio" in Plugin._plugins
-    assert "video" in Plugin._plugins
-    assert "ImagePlugin" in Plugin._plugins
+    try:
+        print(f"  Plugin._plugins keys: {list(Plugin._plugins.keys())}")
+        assert "audio" in Plugin._plugins
+        assert "video" in Plugin._plugins
+        assert "ImagePlugin" in Plugin._plugins
 
-    p = Plugin.create("audio")
-    result = p.process()
-    print(f"  Plugin.create('audio').process() = {result!r}")
-    assert result == "Processing audio..."
+        p = Plugin.create("audio")
+        result = p.process()
+        print(f"  Plugin.create('audio').process() = {result!r}")
+        assert result == "Processing audio..."
 
-    p = Plugin.create("video")
-    result = p.process()
-    print(f"  Plugin.create('video').process() = {result!r}")
-    assert result == "Processing video..."
+        p = Plugin.create("video")
+        result = p.process()
+        print(f"  Plugin.create('video').process() = {result!r}")
+        assert result == "Processing video..."
 
-    p = Plugin.create("ImagePlugin")
-    result = p.process()
-    print(f"  Plugin.create('ImagePlugin').process() = {result!r}")
-    assert result == "Processing image..."
+        p = Plugin.create("ImagePlugin")
+        result = p.process()
+        print(f"  Plugin.create('ImagePlugin').process() = {result!r}")
+        assert result == "Processing image..."
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -294,25 +309,28 @@ if __name__ == "__main__":
             # HINT: raise TypeError if a required field is not in annotations
             pass
 
-    class DatabaseConfig(Configurable, required=["host", "port", "dbname"]):
-        host: str
-        port: int
-        dbname: str
-
-    print(f"  DatabaseConfig.required_fields = {DatabaseConfig.required_fields}")
-    assert DatabaseConfig.required_fields == ["host", "port", "dbname"]
-    print(f"  DatabaseConfig.__annotations__ = {DatabaseConfig.__annotations__}")
-    assert "host" in DatabaseConfig.__annotations__
-    assert "port" in DatabaseConfig.__annotations__
-    assert "dbname" in DatabaseConfig.__annotations__
-
-    # Test that missing annotation raises TypeError
     try:
-        class BadConfig(Configurable, required=["host"]):
-            pass  # No host annotation!
-    except TypeError as e:
-        print(f"  Missing annotation caught: {e}")
-        assert "must annotate" in str(e)
+        class DatabaseConfig(Configurable, required=["host", "port", "dbname"]):
+            host: str
+            port: int
+            dbname: str
+
+        print(f"  DatabaseConfig.required_fields = {DatabaseConfig.required_fields}")
+        assert DatabaseConfig.required_fields == ["host", "port", "dbname"]
+        print(f"  DatabaseConfig.__annotations__ = {DatabaseConfig.__annotations__}")
+        assert "host" in DatabaseConfig.__annotations__
+        assert "port" in DatabaseConfig.__annotations__
+        assert "dbname" in DatabaseConfig.__annotations__
+
+        # Test that missing annotation raises TypeError
+        try:
+            class BadConfig(Configurable, required=["host"]):
+                pass  # No host annotation!
+        except TypeError as e:
+            print(f"  Missing annotation caught: {e}")
+            assert "must annotate" in str(e)
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -336,43 +354,46 @@ if __name__ == "__main__":
         # HINT: original_init = cls.__init__
         pass
 
-    @add_repr
-    @frozen
-    class Point:
-        x: float
-        y: float
-
-        def __init__(self, x, y):
-            self.x = x
-            self.y = y
-
-    p = Point(1.0, 2.0)
-    print(f"  Point(1.0, 2.0) = {p!r}")
-    assert repr(p) == "Point(x=1.0, y=2.0)"
-
-    # Test frozen behavior
     try:
-        p.x = 99
-    except AttributeError as e:
-        print(f"  Frozen: {e}")
-        assert "Cannot modify" in str(e)
+        @add_repr
+        @frozen
+        class Point:
+            x: float
+            y: float
 
-    # Decorators compose -- both add_repr and frozen work together
-    @add_repr
-    class MutablePoint:
-        x: float
-        y: float
+            def __init__(self, x, y):
+                self.x = x
+                self.y = y
 
-        def __init__(self, x, y):
-            self.x = x
-            self.y = y
+        p = Point(1.0, 2.0)
+        print(f"  Point(1.0, 2.0) = {p!r}")
+        assert repr(p) == "Point(x=1.0, y=2.0)"
 
-    mp = MutablePoint(3.0, 4.0)
-    print(f"  MutablePoint(3.0, 4.0) = {mp!r}")
-    assert repr(mp) == "MutablePoint(x=3.0, y=4.0)"
-    mp.x = 5.0  # Mutable -- no frozen decorator
-    print(f"  After mp.x = 5.0: {mp!r}")
-    assert mp.x == 5.0
+        # Test frozen behavior
+        try:
+            p.x = 99
+        except AttributeError as e:
+            print(f"  Frozen: {e}")
+            assert "Cannot modify" in str(e)
+
+        # Decorators compose -- both add_repr and frozen work together
+        @add_repr
+        class MutablePoint:
+            x: float
+            y: float
+
+            def __init__(self, x, y):
+                self.x = x
+                self.y = y
+
+        mp = MutablePoint(3.0, 4.0)
+        print(f"  MutablePoint(3.0, 4.0) = {mp!r}")
+        assert repr(mp) == "MutablePoint(x=3.0, y=4.0)"
+        mp.x = 5.0  # Mutable -- no frozen decorator
+        print(f"  After mp.x = 5.0: {mp!r}")
+        assert mp.x == 5.0
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -390,27 +411,30 @@ if __name__ == "__main__":
             # HINT: if cls not in SingletonMeta._instances: ...
             pass
 
-    class Database(metaclass=SingletonMeta):
-        def __init__(self, url="sqlite://"):
-            self.url = url
+    try:
+        class Database(metaclass=SingletonMeta):
+            def __init__(self, url="sqlite://"):
+                self.url = url
 
-    db1 = Database("postgres://localhost")
-    db2 = Database("mysql://localhost")
-    print(f"  db1 is db2: {db1 is db2}")
-    assert db1 is db2
-    print(f"  db1.url = {db1.url!r}")
-    assert db1.url == "postgres://localhost"
+        db1 = Database("postgres://localhost")
+        db2 = Database("mysql://localhost")
+        print(f"  db1 is db2: {db1 is db2}")
+        assert db1 is db2
+        print(f"  db1.url = {db1.url!r}")
+        assert db1.url == "postgres://localhost"
 
-    class Cache(metaclass=SingletonMeta):
-        def __init__(self):
-            self.data = {}
+        class Cache(metaclass=SingletonMeta):
+            def __init__(self):
+                self.data = {}
 
-    c1 = Cache()
-    c2 = Cache()
-    assert c1 is c2
-    c1.data["key"] = "value"
-    print(f"  c2.data = {c2.data}")
-    assert c2.data == {"key": "value"}
+        c1 = Cache()
+        c2 = Cache()
+        assert c1 is c2
+        c1.data["key"] = "value"
+        print(f"  c2.data = {c2.data}")
+        assert c2.data == {"key": "value"}
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -426,25 +450,28 @@ if __name__ == "__main__":
             # HINT:     if not key.startswith("_") and isinstance(value, str): ...
             pass
 
-    class Color(AutoEnum):
-        RED = "red"
-        GREEN = "green"
-        BLUE = "blue"
+    try:
+        class Color(AutoEnum):
+            RED = "red"
+            GREEN = "green"
+            BLUE = "blue"
 
-    print(f"  Color._members = {Color._members}")
-    assert Color._members == {"RED": "red", "GREEN": "green", "BLUE": "blue"}
-    print(f"  Color.RED = {Color.RED!r}")
-    assert Color.RED == "red"
+        print(f"  Color._members = {Color._members}")
+        assert Color._members == {"RED": "red", "GREEN": "green", "BLUE": "blue"}
+        print(f"  Color.RED = {Color.RED!r}")
+        assert Color.RED == "red"
 
-    class Status(AutoEnum):
-        ACTIVE = "active"
-        INACTIVE = "inactive"
-        PENDING = "pending"
+        class Status(AutoEnum):
+            ACTIVE = "active"
+            INACTIVE = "inactive"
+            PENDING = "pending"
 
-    print(f"  Status._members = {Status._members}")
-    assert Status._members == {
-        "ACTIVE": "active", "INACTIVE": "inactive", "PENDING": "pending"
-    }
+        print(f"  Status._members = {Status._members}")
+        assert Status._members == {
+            "ACTIVE": "active", "INACTIVE": "inactive", "PENDING": "pending"
+        }
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -460,23 +487,26 @@ if __name__ == "__main__":
         # HINT: setattr(cls, name, make_timed(method))
         pass
 
-    @timed_methods
-    class Calculator:
-        def add(self, a, b):
-            return a + b
+    try:
+        @timed_methods
+        class Calculator:
+            def add(self, a, b):
+                return a + b
 
-        def slow_multiply(self, a, b):
-            time.sleep(0.01)
-            return a * b
+            def slow_multiply(self, a, b):
+                time.sleep(0.01)
+                return a * b
 
-    calc = Calculator()
-    result = calc.add(2, 3)
-    print(f"  calc.add(2, 3) = {result}")
-    assert result == 5
+        calc = Calculator()
+        result = calc.add(2, 3)
+        print(f"  calc.add(2, 3) = {result}")
+        assert result == 5
 
-    result = calc.slow_multiply(4, 5)
-    print(f"  calc.slow_multiply(4, 5) = {result}")
-    assert result == 20
+        result = calc.slow_multiply(4, 5)
+        print(f"  calc.slow_multiply(4, 5) = {result}")
+        assert result == 20
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 

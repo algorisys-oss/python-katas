@@ -325,67 +325,79 @@ def main() -> None:
 
     # --- Parameterized Queries ---
     print("\n--- Parameterized Queries ---")
-    db = Database(":memory:")
-    result = demonstrate_parameterized_queries(db)
-    print(f"  Injection attempt found rows: {result['injection_result']}")
-    print(f"  Users safe after injection attempt: {result['total_users_after_injection_attempt']}")
+    try:
+        db = Database(":memory:")
+        result = demonstrate_parameterized_queries(db)
+        print(f"  Injection attempt found rows: {result['injection_result']}")
+        print(f"  Users safe after injection attempt: {result['total_users_after_injection_attempt']}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- CRUD Operations ---
     print("\n--- CRUD Operations ---")
-    db = Database(":memory:")
-    store = UserStore(db)
+    try:
+        db = Database(":memory:")
+        store = UserStore(db)
 
-    with db.get_cursor() as cursor:
-        store.create_table(cursor)
+        with db.get_cursor() as cursor:
+            store.create_table(cursor)
 
-        # Create
-        id1 = store.insert(cursor, "Alice", "alice@example.com", 30)
-        id2 = store.insert(cursor, "Bob", "bob@example.com", 25)
-        id3 = store.insert(cursor, "Charlie", "charlie@example.com", 35)
-        print(f"  Created users with IDs: {id1}, {id2}, {id3}")
+            # Create
+            id1 = store.insert(cursor, "Alice", "alice@example.com", 30)
+            id2 = store.insert(cursor, "Bob", "bob@example.com", 25)
+            id3 = store.insert(cursor, "Charlie", "charlie@example.com", 35)
+            print(f"  Created users with IDs: {id1}, {id2}, {id3}")
 
-        # Read
-        user = store.find_by_id(cursor, id1)
-        print(f"  Find by ID {id1}: {user}")
+            # Read
+            user = store.find_by_id(cursor, id1)
+            print(f"  Find by ID {id1}: {user}")
 
-        found = store.find_by_email(cursor, "bob@example.com")
-        print(f"  Find by email: {found}")
+            found = store.find_by_email(cursor, "bob@example.com")
+            print(f"  Find by email: {found}")
 
-        all_users = store.find_all(cursor, order_by="age", limit=2)
-        print(f"  Find all (order by age, limit 2): {all_users}")
+            all_users = store.find_all(cursor, order_by="age", limit=2)
+            print(f"  Find all (order by age, limit 2): {all_users}")
 
-        # Update
-        updated = store.update(cursor, id1, name="Alice Updated", age=31)
-        print(f"  Updated user {id1}: {updated}")
-        print(f"  After update: {store.find_by_id(cursor, id1)}")
+            # Update
+            updated = store.update(cursor, id1, name="Alice Updated", age=31)
+            print(f"  Updated user {id1}: {updated}")
+            print(f"  After update: {store.find_by_id(cursor, id1)}")
 
-        # Delete
-        deleted = store.delete(cursor, id3)
-        print(f"  Deleted user {id3}: {deleted}")
-        print(f"  After delete: {store.find_all(cursor)}")
+            # Delete
+            deleted = store.delete(cursor, id3)
+            print(f"  Deleted user {id3}: {deleted}")
+            print(f"  After delete: {store.find_all(cursor)}")
 
-        # Soft delete
-        store.insert(cursor, "Diana", "diana@example.com", 28)
-        store.soft_delete(cursor, id2)
-        active = store.find_all(cursor, active_only=True)
-        print(f"  Active users after soft-delete: {active}")
+            # Soft delete
+            store.insert(cursor, "Diana", "diana@example.com", 28)
+            store.soft_delete(cursor, id2)
+            active = store.find_all(cursor, active_only=True)
+            print(f"  Active users after soft-delete: {active}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- Row Factories ---
     print("\n--- Row Factories ---")
-    db = Database(":memory:")
-    row_results = demonstrate_row_factories(db)
-    for key, value in row_results.items():
-        print(f"  {key}: {value}")
+    try:
+        db = Database(":memory:")
+        row_results = demonstrate_row_factories(db)
+        for key, value in row_results.items():
+            print(f"  {key}: {value}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- Transactions ---
     print("\n--- Transactions ---")
-    db = Database(":memory:")
-    tx_results = demonstrate_transactions(db)
-    print(f"  After successful transfer: {tx_results['after_transfer']}")
-    print(f"  After failed transfer (rolled back): {tx_results['after_failed_transfer']}")
+    try:
+        db = Database(":memory:")
+        tx_results = demonstrate_transactions(db)
+        print(f"  After successful transfer: {tx_results['after_transfer']}")
+        print(f"  After failed transfer (rolled back): {tx_results['after_failed_transfer']}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print("\n" + "=" * 60)
-    print("All SQLite integration demos passed!")
+    print("Implement the TODOs above to make all sections pass!")
     print("=" * 60)
 
 

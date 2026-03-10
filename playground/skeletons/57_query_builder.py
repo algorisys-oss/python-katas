@@ -346,134 +346,170 @@ def main() -> None:
 
     # --- Basic SELECT ---
     print("\n--- Basic SELECT ---")
-    q = Query("users")
-    sql, params = q.build()
-    print(f"  SQL: {sql}")
-    print(f"  Params: {params}")
-    results = q.execute(db)
-    print(f"  Results: {len(results)} rows")
+    try:
+        q = Query("users")
+        sql, params = q.build()
+        print(f"  SQL: {sql}")
+        print(f"  Params: {params}")
+        results = q.execute(db)
+        print(f"  Results: {len(results)} rows")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- SELECT with columns ---
     print("\n--- SELECT specific columns ---")
-    q = Query("users").select("name", "email")
-    sql, params = q.build()
-    print(f"  SQL: {sql}")
-    results = q.execute(db)
-    print(f"  First row: {results[0]}")
+    try:
+        q = Query("users").select("name", "email")
+        sql, params = q.build()
+        print(f"  SQL: {sql}")
+        results = q.execute(db)
+        print(f"  First row: {results[0]}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- WHERE ---
     print("\n--- WHERE clause ---")
-    q = Query("users").where("age >", 25)
-    sql, params = q.build()
-    print(f"  SQL: {sql}")
-    print(f"  Params: {params}")
-    results = q.execute(db)
-    print(f"  Matches: {[r['name'] for r in results]}")
+    try:
+        q = Query("users").where("age >", 25)
+        sql, params = q.build()
+        print(f"  SQL: {sql}")
+        print(f"  Params: {params}")
+        results = q.execute(db)
+        print(f"  Matches: {[r['name'] for r in results]}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- Multiple WHERE (AND) ---
     print("\n--- Multiple WHERE (AND) ---")
-    q = (Query("users")
-         .where("age >", 24)
-         .where("active =", 1))
-    sql, params = q.build()
-    print(f"  SQL: {sql}")
-    print(f"  Params: {params}")
-    results = q.execute(db)
-    print(f"  Matches: {[r['name'] for r in results]}")
+    try:
+        q = (Query("users")
+             .where("age >", 24)
+             .where("active =", 1))
+        sql, params = q.build()
+        print(f"  SQL: {sql}")
+        print(f"  Params: {params}")
+        results = q.execute(db)
+        print(f"  Matches: {[r['name'] for r in results]}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- WHERE IN ---
     print("\n--- WHERE IN ---")
-    q = Query("users").where_in("role", ["admin", "moderator"])
-    sql, params = q.build()
-    print(f"  SQL: {sql}")
-    print(f"  Params: {params}")
-    results = q.execute(db)
-    print(f"  Matches: {[r['name'] for r in results]}")
+    try:
+        q = Query("users").where_in("role", ["admin", "moderator"])
+        sql, params = q.build()
+        print(f"  SQL: {sql}")
+        print(f"  Params: {params}")
+        results = q.execute(db)
+        print(f"  Matches: {[r['name'] for r in results]}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- ORDER BY ---
     print("\n--- ORDER BY ---")
-    q = Query("users").select("name", "age").order_by("age", "DESC")
-    sql, params = q.build()
-    print(f"  SQL: {sql}")
-    results = q.execute(db)
-    print(f"  Ordered: {[(r['name'], r['age']) for r in results]}")
+    try:
+        q = Query("users").select("name", "age").order_by("age", "DESC")
+        sql, params = q.build()
+        print(f"  SQL: {sql}")
+        results = q.execute(db)
+        print(f"  Ordered: {[(r['name'], r['age']) for r in results]}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- LIMIT and OFFSET ---
     print("\n--- LIMIT and OFFSET ---")
-    q = (Query("users")
-         .select("name")
-         .order_by("name")
-         .limit(3)
-         .offset(1))
-    sql, params = q.build()
-    print(f"  SQL: {sql}")
-    print(f"  Params: {params}")
-    results = q.execute(db)
-    print(f"  Page: {[r['name'] for r in results]}")
+    try:
+        q = (Query("users")
+             .select("name")
+             .order_by("name")
+             .limit(3)
+             .offset(1))
+        sql, params = q.build()
+        print(f"  SQL: {sql}")
+        print(f"  Params: {params}")
+        results = q.execute(db)
+        print(f"  Page: {[r['name'] for r in results]}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- Full chain ---
     print("\n--- Full chain ---")
-    q = (Query("users")
-         .select("name", "email", "age")
-         .where("age >", 20)
-         .where("active =", 1)
-         .order_by("age")
-         .limit(3))
-    sql, params = q.build()
-    print(f"  SQL: {sql}")
-    print(f"  Params: {params}")
-    results = q.execute(db)
-    for r in results:
-        print(f"    {r['name']} ({r['age']}): {r['email']}")
+    try:
+        q = (Query("users")
+             .select("name", "email", "age")
+             .where("age >", 20)
+             .where("active =", 1)
+             .order_by("age")
+             .limit(3))
+        sql, params = q.build()
+        print(f"  SQL: {sql}")
+        print(f"  Params: {params}")
+        results = q.execute(db)
+        for r in results:
+            print(f"    {r['name']} ({r['age']}): {r['email']}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- INSERT ---
     print("\n--- INSERT ---")
-    q = Query("users").insert(name="Frank", email="frank@example.com", age=40, active=1, role="user")
-    sql, params = q.build()
-    print(f"  SQL: {sql}")
-    print(f"  Params: {params}")
-    result = q.execute(db)
-    print(f"  Inserted: lastrowid={result[0]['lastrowid']}")
+    try:
+        q = Query("users").insert(name="Frank", email="frank@example.com", age=40, active=1, role="user")
+        sql, params = q.build()
+        print(f"  SQL: {sql}")
+        print(f"  Params: {params}")
+        result = q.execute(db)
+        print(f"  Inserted: lastrowid={result[0]['lastrowid']}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- UPDATE ---
     print("\n--- UPDATE ---")
-    q = Query("users").update(age=31, role="senior").where("name =", "Alice")
-    sql, params = q.build()
-    print(f"  SQL: {sql}")
-    print(f"  Params: {params}")
-    result = q.execute(db)
-    print(f"  Updated: rowcount={result[0]['rowcount']}")
+    try:
+        q = Query("users").update(age=31, role="senior").where("name =", "Alice")
+        sql, params = q.build()
+        print(f"  SQL: {sql}")
+        print(f"  Params: {params}")
+        result = q.execute(db)
+        print(f"  Updated: rowcount={result[0]['rowcount']}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- DELETE ---
     print("\n--- DELETE ---")
-    q = Query("users").delete().where("active =", 0)
-    sql, params = q.build()
-    print(f"  SQL: {sql}")
-    print(f"  Params: {params}")
-    result = q.execute(db)
-    print(f"  Deleted: rowcount={result[0]['rowcount']}")
+    try:
+        q = Query("users").delete().where("active =", 0)
+        sql, params = q.build()
+        print(f"  SQL: {sql}")
+        print(f"  Params: {params}")
+        result = q.execute(db)
+        print(f"  Deleted: rowcount={result[0]['rowcount']}")
 
-    remaining = Query("users").select("name").execute(db)
-    print(f"  Remaining: {[r['name'] for r in remaining]}")
+        remaining = Query("users").select("name").execute(db)
+        print(f"  Remaining: {[r['name'] for r in remaining]}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- Reusable partial queries ---
     print("\n--- Reusable partial queries ---")
-    active_users = Query("users").where("active =", 1)
-    young = active_users.where("age <", 26)
-    old = active_users.where("age >=", 30)
+    try:
+        active_users = Query("users").where("active =", 1)
+        young = active_users.where("age <", 26)
+        old = active_users.where("age >=", 30)
 
-    young_results = young.execute(db)
-    old_results = old.execute(db)
-    print(f"  Young active: {[r['name'] for r in young_results]}")
-    print(f"  Older active: {[r['name'] for r in old_results]}")
+        young_results = young.execute(db)
+        old_results = old.execute(db)
+        print(f"  Young active: {[r['name'] for r in young_results]}")
+        print(f"  Older active: {[r['name'] for r in old_results]}")
 
-    all_active = active_users.execute(db)
-    print(f"  All active (base unchanged): {[r['name'] for r in all_active]}")
+        all_active = active_users.execute(db)
+        print(f"  All active (base unchanged): {[r['name'] for r in all_active]}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     db.close()
 
     print("\n" + "=" * 60)
-    print("All query builder demos passed!")
+    print("Implement the TODOs above to make all sections pass!")
     print("=" * 60)
 
 

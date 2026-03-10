@@ -238,85 +238,106 @@ if __name__ == "__main__":
     # --- Section 1: Producer-Consumer with Queue ---
     print("--- Section 1: Producer-Consumer with Queue ---")
 
-    produced, consumed = bounded_buffer_demo()
+    try:
+        produced, consumed = bounded_buffer_demo()
 
-    print(f"  Buffer maxsize: 3")
-    print(f"  Produced {len(produced)} items across 2 producers")
-    print(f"  Consumed {len(consumed)} items across 2 consumers")
+        print(f"  Buffer maxsize: 3")
+        print(f"  Produced {len(produced)} items across 2 producers")
+        print(f"  Consumed {len(consumed)} items across 2 consumers")
 
-    # Extract just the item names (strip producer/consumer prefix)
-    produced_items = sorted(p.split(":")[1] for p in produced)
-    consumed_items = sorted(c.split(":")[1] for c in consumed)
-    all_accounted = produced_items == consumed_items
+        # Extract just the item names (strip producer/consumer prefix)
+        produced_items = sorted(p.split(":")[1] for p in produced)
+        consumed_items = sorted(c.split(":")[1] for c in consumed)
+        all_accounted = produced_items == consumed_items
 
-    print(f"  All items accounted for: {all_accounted}")
-    assert len(produced) == 6, f"Expected 6 produced, got {len(produced)}"
-    assert len(consumed) == 6, f"Expected 6 consumed, got {len(consumed)}"
-    assert all_accounted, "Produced and consumed items don't match"
+        print(f"  All items accounted for: {all_accounted}")
+        assert len(produced) == 6, f"Expected 6 produced, got {len(produced)}"
+        assert len(consumed) == 6, f"Expected 6 consumed, got {len(consumed)}"
+        assert all_accounted, "Produced and consumed items don't match"
 
-    print("  Queue backpressure works -- producers block when buffer is full.")
+        print("  Queue backpressure works -- producers block when buffer is full.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 2: Connection Pool with Semaphore ---
     print("--- Section 2: Connection Pool with Semaphore ---")
 
-    max_concurrent, pool_results = connection_pool_demo()
+    try:
+        # Suppress in-thread exceptions that may occur if semaphore is not implemented
+        _orig_excepthook = threading.excepthook
+        threading.excepthook = lambda args: None
+        try:
+            max_concurrent, pool_results = connection_pool_demo()
+        finally:
+            threading.excepthook = _orig_excepthook
 
-    print(f"  Pool size: 2, workers: 4")
-    print(f"  Max concurrent connections: {max_concurrent}")
-    print(f"  Semaphore enforces pool limit: {max_concurrent <= 2}")
-    print(f"  All {len(pool_results)} workers completed successfully.")
+        print(f"  Pool size: 2, workers: 4")
+        print(f"  Max concurrent connections: {max_concurrent}")
+        print(f"  Semaphore enforces pool limit: {max_concurrent <= 2}")
+        print(f"  All {len(pool_results)} workers completed successfully.")
 
-    assert max_concurrent <= 2, f"Pool exceeded limit: {max_concurrent}"
-    assert len(pool_results) == 4, f"Expected 4 results, got {len(pool_results)}"
+        assert max_concurrent <= 2, f"Pool exceeded limit: {max_concurrent}"
+        assert len(pool_results) == 4, f"Expected 4 results, got {len(pool_results)}"
 
-    print("  Connection pool -- Semaphore limits concurrent access to N slots.")
+        print("  Connection pool -- Semaphore limits concurrent access to N slots.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 3: Parallel Sum with Barrier ---
     print("--- Section 3: Parallel Sum with Barrier ---")
 
-    data = list(range(1000))
-    expected = sum(data)
-    parallel_result = parallel_sum_with_barrier(data, num_workers=4)
+    try:
+        data = list(range(1000))
+        expected = sum(data)
+        parallel_result = parallel_sum_with_barrier(data, num_workers=4)
 
-    print(f"  Data: {len(data)} integers")
-    print(f"  Workers: 4")
-    print(f"  Expected sum: {expected}")
-    print(f"  Parallel sum:  {parallel_result}")
-    print(f"  Results match: {parallel_result == expected}")
+        print(f"  Data: {len(data)} integers")
+        print(f"  Workers: 4")
+        print(f"  Expected sum: {expected}")
+        print(f"  Parallel sum:  {parallel_result}")
+        print(f"  Results match: {parallel_result == expected}")
 
-    assert parallel_result == expected, (
-        f"Parallel sum {parallel_result} != expected {expected}"
-    )
+        assert parallel_result == expected, (
+            f"Parallel sum {parallel_result} != expected {expected}"
+        )
 
-    print("  Barrier ensures all partial sums complete before combining.")
+        print("  Barrier ensures all partial sums complete before combining.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 4: Deadlock Demo ---
     print("--- Section 4: Deadlock Demo ---")
 
-    was_deadlocked = deadlock_demo()
+    try:
+        was_deadlocked = deadlock_demo()
 
-    print(f"  Deadlock detected (with timeout): {was_deadlocked}")
-    assert was_deadlocked, "Expected deadlock to be detected"
+        print(f"  Deadlock detected (with timeout): {was_deadlocked}")
+        assert was_deadlocked, "Expected deadlock to be detected"
 
-    print("  Threads held locks in opposite order -- classic circular wait.")
+        print("  Threads held locks in opposite order -- classic circular wait.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 5: Deadlock Fix (Lock Ordering) ---
     print("--- Section 5: Deadlock Fix (Lock Ordering) ---")
 
-    fix_results = no_deadlock_demo()
+    try:
+        fix_results = no_deadlock_demo()
 
-    print(f"  Both threads acquired locks safely: {len(fix_results) == 2}")
-    assert len(fix_results) == 2, f"Expected 2 results, got {len(fix_results)}"
+        print(f"  Both threads acquired locks safely: {len(fix_results) == 2}")
+        assert len(fix_results) == 2, f"Expected 2 results, got {len(fix_results)}"
 
-    print("  Fix: always acquire locks in the same global order.")
+        print("  Fix: always acquire locks in the same global order.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -328,4 +349,4 @@ if __name__ == "__main__":
     print("  - Barrier: synchronizes N threads at a rendezvous point")
     print("  - Deadlock: circular lock waits -- fix with consistent ordering")
     print()
-    print("All 5 sections passed. You've mastered thread synchronization!")
+    print("Skeleton run complete. Implement the TODOs above to make all sections pass!")

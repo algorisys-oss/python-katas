@@ -238,6 +238,8 @@ Run the full demonstration:
 python playground/31_slots_memory.py
 ```
 
+> **Note:** The byte counts below are from CPython 3.12 on a 64-bit Linux system. Exact values may vary by Python version and platform.
+
 ```
 --- Section 1: __dict__ vs __slots__ Comparison ---
   RegularPoint:

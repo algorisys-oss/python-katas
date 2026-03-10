@@ -222,210 +222,244 @@ if __name__ == "__main__":
     # --- Section 1: The if/elif Chain (Before OCP) ---
     print("--- Section 1: The if/elif Chain (Before OCP) ---")
 
-    old_processor = PaymentProcessor()
+    try:
+        old_processor = PaymentProcessor()
 
-    cc_details = {"card_number": "4111111111115678"}
-    pp_details = {"email": "alice@example.com"}
-    bt_details = {"account_number": "12345679012", "routing_number": "021000021"}
+        cc_details = {"card_number": "4111111111115678"}
+        pp_details = {"email": "alice@example.com"}
+        bt_details = {"account_number": "12345679012", "routing_number": "021000021"}
 
-    r1 = old_processor.process("credit_card", 99.99, cc_details)
-    print(f"  Processing credit_card: {r1.message}")
-    assert r1.success is True
-    assert "5678" in r1.message
+        r1 = old_processor.process("credit_card", 99.99, cc_details)
+        print(f"  Processing credit_card: {r1.message}")
+        assert r1.success is True
+        assert "5678" in r1.message
 
-    r2 = old_processor.process("paypal", 49.99, pp_details)
-    print(f"  Processing paypal: {r2.message}")
-    assert r2.success is True
-    assert "alice@example.com" in r2.message
+        r2 = old_processor.process("paypal", 49.99, pp_details)
+        print(f"  Processing paypal: {r2.message}")
+        assert r2.success is True
+        assert "alice@example.com" in r2.message
 
-    r3 = old_processor.process("bank_transfer", 500.00, bt_details)
-    print(f"  Processing bank_transfer: {r3.message}")
-    assert r3.success is True
-    assert "9012" in r3.message
+        r3 = old_processor.process("bank_transfer", 500.00, bt_details)
+        print(f"  Processing bank_transfer: {r3.message}")
+        assert r3.success is True
+        assert "9012" in r3.message
 
-    r4 = old_processor.process("unknown", 100.00, {})
-    print(f"  Processing unknown: {r4.message}")
-    assert r4.success is False
+        r4 = old_processor.process("unknown", 100.00, {})
+        print(f"  Processing unknown: {r4.message}")
+        assert r4.success is False
 
-    print("  if/elif processor works -- but adding methods means modifying the class.")
+        print("  if/elif processor works -- but adding methods means modifying the class.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 2: Why This Violates OCP ---
     print("--- Section 2: Why This Violates OCP ---")
 
-    problems = [
-        "Adding a method requires modifying PaymentProcessor.process()",
-        "Every modification risks breaking existing payment methods",
-        "The process() method grows unboundedly",
-        "Can't add methods from external code (closed for extension)",
-    ]
+    try:
+        problems = [
+            "Adding a method requires modifying PaymentProcessor.process()",
+            "Every modification risks breaking existing payment methods",
+            "The process() method grows unboundedly",
+            "Can't add methods from external code (closed for extension)",
+        ]
 
-    print("  Problems with the if/elif approach:")
-    for i, problem in enumerate(problems, 1):
-        print(f"    {i}. {problem}")
+        print("  Problems with the if/elif approach:")
+        for i, problem in enumerate(problems, 1):
+            print(f"    {i}. {problem}")
 
-    assert not hasattr(old_processor, "register"), "Old processor shouldn't have register()"
+        assert not hasattr(old_processor, "register"), "Old processor shouldn't have register()"
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 3: Define the Protocol ---
     print("--- Section 3: Define the Protocol ---")
 
-    print("  PaymentMethod protocol defines the extension point:")
-    print("    - name property: identifies the payment method")
-    print("    - pay() method: processes the payment")
-    print("  Any class with these members satisfies the protocol -- no inheritance needed.")
+    try:
+        print("  PaymentMethod protocol defines the extension point:")
+        print("    - name property: identifies the payment method")
+        print("    - pay() method: processes the payment")
+        print("  Any class with these members satisfies the protocol -- no inheritance needed.")
 
-    assert hasattr(PaymentMethod, "name")
-    assert hasattr(PaymentMethod, "pay")
+        assert hasattr(PaymentMethod, "name")
+        assert hasattr(PaymentMethod, "pay")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 4: Strategy Classes ---
     print("--- Section 4: Strategy Classes ---")
 
-    strategies = [CreditCardPayment(), PayPalPayment(), BankTransferPayment()]
-    for s in strategies:
-        print(f"  {type(s).__name__}: {s.name}")
-        assert hasattr(s, "name")
-        assert hasattr(s, "pay")
+    try:
+        strategies = [CreditCardPayment(), PayPalPayment(), BankTransferPayment()]
+        for s in strategies:
+            print(f"  {type(s).__name__}: {s.name}")
+            assert hasattr(s, "name")
+            assert hasattr(s, "pay")
 
-    print("  Each strategy is self-contained and independently testable.")
+        print("  Each strategy is self-contained and independently testable.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 5: Refactored Processor ---
     print("--- Section 5: Refactored Processor ---")
 
-    processor = OpenPaymentProcessor()
-    for s in strategies:
-        processor.register(s)
+    try:
+        cc_details = {"card_number": "4111111111115678"}
+        pp_details = {"email": "alice@example.com"}
+        bt_details = {"account_number": "12345679012", "routing_number": "021000021"}
 
-    print(f"  Registered: {', '.join(processor.supported_methods)}")
+        strategies = [CreditCardPayment(), PayPalPayment(), BankTransferPayment()]
+        processor = OpenPaymentProcessor()
+        for s in strategies:
+            processor.register(s)
 
-    r1 = processor.process("credit_card", 99.99, cc_details)
-    print(f"  Processing credit_card: {r1.message}")
-    assert r1.success is True
+        print(f"  Registered: {', '.join(processor.supported_methods)}")
 
-    r2 = processor.process("paypal", 49.99, pp_details)
-    print(f"  Processing paypal: {r2.message}")
-    assert r2.success is True
+        r1 = processor.process("credit_card", 99.99, cc_details)
+        print(f"  Processing credit_card: {r1.message}")
+        assert r1.success is True
 
-    r3 = processor.process("bank_transfer", 500.00, bt_details)
-    print(f"  Processing bank_transfer: {r3.message}")
-    assert r3.success is True
+        r2 = processor.process("paypal", 49.99, pp_details)
+        print(f"  Processing paypal: {r2.message}")
+        assert r2.success is True
 
-    r4 = processor.process("unknown", 100.00, {})
-    print(f"  Processing unknown: {r4.message}")
-    assert r4.success is False
-    assert "available:" in r4.message
+        r3 = processor.process("bank_transfer", 500.00, bt_details)
+        print(f"  Processing bank_transfer: {r3.message}")
+        assert r3.success is True
 
-    print("  Same behavior -- but now the processor never needs modification!")
+        r4 = processor.process("unknown", 100.00, {})
+        print(f"  Processing unknown: {r4.message}")
+        assert r4.success is False
+        assert "available:" in r4.message
+
+        print("  Same behavior -- but now the processor never needs modification!")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 6: Extending Without Modification ---
     print("--- Section 6: Extending Without Modification ---")
 
-    before = processor.supported_methods.copy()
-    print(f"  Before: {before}")
+    try:
+        strategies = [CreditCardPayment(), PayPalPayment(), BankTransferPayment()]
+        processor = OpenPaymentProcessor()
+        for s in strategies:
+            processor.register(s)
 
-    crypto = CryptoPayment()
-    processor.register(crypto)
+        before = processor.supported_methods.copy()
+        print(f"  Before: {before}")
 
-    after = processor.supported_methods
-    print(f"  After:  {after}")
+        crypto = CryptoPayment()
+        processor.register(crypto)
 
-    assert "crypto" in after
-    assert "crypto" not in before
-    assert len(after) == len(before) + 1
+        after = processor.supported_methods
+        print(f"  After:  {after}")
 
-    crypto_details = {"wallet_address": "0x1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9z0y", "currency": "BTC"}
-    r5 = processor.process("crypto", 250.00, crypto_details)
-    print(f"  Processing crypto: {r5.message}")
-    assert r5.success is True
-    assert "BTC" in r5.message
+        assert "crypto" in after
+        assert "crypto" not in before
+        assert len(after) == len(before) + 1
 
-    print("  Added crypto WITHOUT modifying the processor or any existing payment class!")
+        crypto_details = {"wallet_address": "0x1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9z0y", "currency": "BTC"}
+        r5 = processor.process("crypto", 250.00, crypto_details)
+        print(f"  Processing crypto: {r5.message}")
+        assert r5.success is True
+        assert "BTC" in r5.message
+
+        print("  Added crypto WITHOUT modifying the processor or any existing payment class!")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 7: Plugin Architecture ---
     print("--- Section 7: Plugin Architecture ---")
 
-    all_payment_classes = [CreditCardPayment, PayPalPayment, BankTransferPayment, CryptoPayment]
-    plugin_processor = create_processor_with_plugins(all_payment_classes)
+    try:
+        all_payment_classes = [CreditCardPayment, PayPalPayment, BankTransferPayment, CryptoPayment]
+        plugin_processor = create_processor_with_plugins(all_payment_classes)
 
-    print(f"  Plugin processor supports: {plugin_processor.supported_methods}")
-    assert len(plugin_processor.supported_methods) == 4
-    assert "credit_card" in plugin_processor.supported_methods
-    assert "crypto" in plugin_processor.supported_methods
+        print(f"  Plugin processor supports: {plugin_processor.supported_methods}")
+        assert len(plugin_processor.supported_methods) == 4
+        assert "credit_card" in plugin_processor.supported_methods
+        assert "crypto" in plugin_processor.supported_methods
 
-    print(f"  Auto-discovered and registered {len(all_payment_classes)} payment methods.")
+        print(f"  Auto-discovered and registered {len(all_payment_classes)} payment methods.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 8: Testing Strategies in Isolation ---
     print("--- Section 8: Testing Strategies in Isolation ---")
 
-    # Test credit card success
-    cc = CreditCardPayment()
-    r = cc.pay(50.00, {"card_number": "4111111111111234"})
-    assert r.success is True
-    assert "1234" in r.message
-    print("  Credit card success test passed!")
+    try:
+        # Test credit card success
+        cc = CreditCardPayment()
+        r = cc.pay(50.00, {"card_number": "4111111111111234"})
+        assert r.success is True
+        assert "1234" in r.message
+        print("  Credit card success test passed!")
 
-    # Test credit card limit
-    r = cc.pay(15000.00, {"card_number": "4111111111111234"})
-    assert r.success is False
-    assert "limit exceeded" in r.message
-    print("  Credit card limit test passed!")
+        # Test credit card limit
+        r = cc.pay(15000.00, {"card_number": "4111111111111234"})
+        assert r.success is False
+        assert "limit exceeded" in r.message
+        print("  Credit card limit test passed!")
 
-    # Test PayPal
-    pp = PayPalPayment()
-    r = pp.pay(25.00, {"email": "test@test.com"})
-    assert r.success is True
-    assert "test@test.com" in r.message
-    print("  PayPal test passed!")
+        # Test PayPal
+        pp = PayPalPayment()
+        r = pp.pay(25.00, {"email": "test@test.com"})
+        assert r.success is True
+        assert "test@test.com" in r.message
+        print("  PayPal test passed!")
 
-    # Test bank transfer success
-    bt = BankTransferPayment()
-    r = bt.pay(200.00, {"account_number": "98765432100", "routing_number": "021000021"})
-    assert r.success is True
-    assert "2100" in r.message
-    print("  Bank transfer success test passed!")
+        # Test bank transfer success
+        bt = BankTransferPayment()
+        r = bt.pay(200.00, {"account_number": "98765432100", "routing_number": "021000021"})
+        assert r.success is True
+        assert "2100" in r.message
+        print("  Bank transfer success test passed!")
 
-    # Test bank transfer minimum
-    r = bt.pay(50.00, {"account_number": "98765432100", "routing_number": "021000021"})
-    assert r.success is False
-    assert "minimum" in r.message
-    print("  Bank transfer minimum test passed!")
+        # Test bank transfer minimum
+        r = bt.pay(50.00, {"account_number": "98765432100", "routing_number": "021000021"})
+        assert r.success is False
+        assert "minimum" in r.message
+        print("  Bank transfer minimum test passed!")
 
-    # Test crypto
-    cr = CryptoPayment()
-    r = cr.pay(100.00, {"wallet_address": "0xabcdef1234567890abcdef1234567890", "currency": "ETH"})
-    assert r.success is True
-    assert "ETH" in r.message
-    print("  Crypto test passed!")
+        # Test crypto
+        cr = CryptoPayment()
+        r = cr.pay(100.00, {"wallet_address": "0xabcdef1234567890abcdef1234567890", "currency": "ETH"})
+        assert r.success is True
+        assert "ETH" in r.message
+        print("  Crypto test passed!")
 
-    # Test processor with unknown method
-    test_proc = OpenPaymentProcessor()
-    r = test_proc.process("nonexistent", 100.00, {})
-    assert r.success is False
-    assert "Unknown" in r.message
-    print("  Processor unknown method test passed!")
+        # Test processor with unknown method
+        test_proc = OpenPaymentProcessor()
+        r = test_proc.process("nonexistent", 100.00, {})
+        assert r.success is False
+        assert "Unknown" in r.message
+        print("  Processor unknown method test passed!")
 
-    # Test transaction log
-    log_proc = OpenPaymentProcessor()
-    log_proc.register(CreditCardPayment())
-    log_proc.process("credit_card", 42.00, {"card_number": "4111111111119999"})
-    log_proc.process("credit_card", 18.50, {"card_number": "4111111111119999"})
-    assert len(log_proc.transaction_log) == 2
-    assert log_proc.transaction_log[0]["amount"] == 42.00
-    assert log_proc.transaction_log[1]["amount"] == 18.50
-    assert log_proc.transaction_log[0]["success"] is True
-    print("  Transaction log test passed!")
+        # Test transaction log
+        log_proc = OpenPaymentProcessor()
+        log_proc.register(CreditCardPayment())
+        log_proc.process("credit_card", 42.00, {"card_number": "4111111111119999"})
+        log_proc.process("credit_card", 18.50, {"card_number": "4111111111119999"})
+        assert len(log_proc.transaction_log) == 2
+        assert log_proc.transaction_log[0]["amount"] == 42.00
+        assert log_proc.transaction_log[1]["amount"] == 18.50
+        assert log_proc.transaction_log[0]["success"] is True
+        print("  Transaction log test passed!")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 

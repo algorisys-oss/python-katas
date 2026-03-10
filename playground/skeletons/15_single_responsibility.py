@@ -198,160 +198,181 @@ if __name__ == "__main__":
     # --- Section 1: The God Class (Before SRP) ---
     print("--- Section 1: The God Class (Before SRP) ---")
 
-    mgr = UserManager()
-    mgr.register("alice", "password123", "alice@example.com")
-    mgr.login("alice", "password123")
+    try:
+        mgr = UserManager()
+        mgr.register("alice", "password123", "alice@example.com")
+        mgr.login("alice", "password123")
 
-    assert mgr._user_exists("alice")
-    assert mgr.login("alice", "password123") is True
-    assert mgr.login("alice", "wrongpass") is False
-    assert len(mgr.sent_emails) == 1
-    assert mgr.sent_emails[0]["to"] == "alice@example.com"
-    print("  God class works -- but it's a tangled mess of responsibilities.")
+        assert mgr._user_exists("alice")
+        assert mgr.login("alice", "password123") is True
+        assert mgr.login("alice", "wrongpass") is False
+        assert len(mgr.sent_emails) == 1
+        assert mgr.sent_emails[0]["to"] == "alice@example.com"
+        print("  God class works -- but it's a tangled mess of responsibilities.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 2: Identifying Responsibilities ---
     print("--- Section 2: Identifying Responsibilities ---")
 
-    responsibilities = {
-        "Authentication": ["register", "login", "_hash_password"],
-        "Persistence": ["_save_user", "_get_user", "_user_exists"],
-        "Email": ["_send_email"],
-        "Logging": ["_log"],
-    }
+    try:
+        responsibilities = {
+            "Authentication": ["register", "login", "_hash_password"],
+            "Persistence": ["_save_user", "_get_user", "_user_exists"],
+            "Email": ["_send_email"],
+            "Logging": ["_log"],
+        }
 
-    print(f"  UserManager has {len(responsibilities)} responsibilities:")
-    for i, (name, methods) in enumerate(responsibilities.items(), 1):
-        print(f"    {i}. {name} ({', '.join(methods)})")
-    print(f"  That's {len(responsibilities)} reasons to change -- SRP says there should be 1.")
+        print(f"  UserManager has {len(responsibilities)} responsibilities:")
+        for i, (name, methods) in enumerate(responsibilities.items(), 1):
+            print(f"    {i}. {name} ({', '.join(methods)})")
+        print(f"  That's {len(responsibilities)} reasons to change -- SRP says there should be 1.")
 
-    for methods in responsibilities.values():
-        for method in methods:
-            assert hasattr(mgr, method), f"Missing method: {method}"
+        for methods in responsibilities.values():
+            for method in methods:
+                assert hasattr(mgr, method), f"Missing method: {method}"
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 3: Extracted Collaborators ---
     print("--- Section 3: Extracted Collaborators ---")
 
-    logger = Logger()
-    print("  Logger created -- single responsibility: recording events")
-    assert hasattr(logger, "log")
-    assert hasattr(logger, "entries")
+    try:
+        logger = Logger()
+        print("  Logger created -- single responsibility: recording events")
+        assert hasattr(logger, "log")
+        assert hasattr(logger, "entries")
 
-    email_svc = EmailService(logger)
-    print("  EmailService created -- single responsibility: sending notifications")
-    assert hasattr(email_svc, "send")
-    assert hasattr(email_svc, "sent")
+        email_svc = EmailService(logger)
+        print("  EmailService created -- single responsibility: sending notifications")
+        assert hasattr(email_svc, "send")
+        assert hasattr(email_svc, "sent")
 
-    repo = UserRepository()
-    print("  UserRepository created -- single responsibility: persisting user data")
-    assert hasattr(repo, "exists")
-    assert hasattr(repo, "get")
-    assert hasattr(repo, "save")
+        repo = UserRepository()
+        print("  UserRepository created -- single responsibility: persisting user data")
+        assert hasattr(repo, "exists")
+        assert hasattr(repo, "get")
+        assert hasattr(repo, "save")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 4: Refactored UserService ---
     print("--- Section 4: Refactored UserService ---")
 
-    service = UserService(repo, email_svc, logger)
+    try:
+        logger = Logger()
+        email_svc = EmailService(logger)
+        repo = UserRepository()
+        service = UserService(repo, email_svc, logger)
 
-    result = service.register("charlie", "securepass", "charlie@example.com")
-    assert result is True
-    assert repo.exists("charlie")
+        result = service.register("charlie", "securepass", "charlie@example.com")
+        assert result is True
+        assert repo.exists("charlie")
 
-    result = service.login("charlie", "securepass")
-    assert result is True
+        result = service.login("charlie", "securepass")
+        assert result is True
 
-    assert len(email_svc.sent) == 1
-    assert email_svc.sent[0]["to"] == "charlie@example.com"
-    print("  Refactored version works with same external behavior!")
+        assert len(email_svc.sent) == 1
+        assert email_svc.sent[0]["to"] == "charlie@example.com"
+        print("  Refactored version works with same external behavior!")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 5: Testability Comparison ---
     print("--- Section 5: Testability Comparison ---")
 
-    # Test 1: Registration in isolation
-    test_logger = Logger()
-    test_repo = UserRepository()
-    test_email = EmailService(test_logger)
-    test_service = UserService(test_repo, test_email, test_logger)
+    try:
+        # Test 1: Registration in isolation
+        test_logger = Logger()
+        test_repo = UserRepository()
+        test_email = EmailService(test_logger)
+        test_service = UserService(test_repo, test_email, test_logger)
 
-    assert test_service.register("alice", "secret123", "alice@test.com") is True
-    assert test_repo.exists("alice")
-    assert len(test_email.sent) == 1
-    assert test_email.sent[0]["to"] == "alice@test.com"
-    assert test_email.sent[0]["subject"] == "Welcome!"
-    print("  Registration tests passed!")
+        assert test_service.register("alice", "secret123", "alice@test.com") is True
+        assert test_repo.exists("alice")
+        assert len(test_email.sent) == 1
+        assert test_email.sent[0]["to"] == "alice@test.com"
+        assert test_email.sent[0]["subject"] == "Welcome!"
+        print("  Registration tests passed!")
 
-    # Test 2: Login in isolation
-    assert test_service.login("alice", "secret123") is True
-    assert test_service.login("alice", "wrongpassword") is False
-    assert test_service.login("nobody", "whatever") is False
-    print("  Login tests passed!")
+        # Test 2: Login in isolation
+        assert test_service.login("alice", "secret123") is True
+        assert test_service.login("alice", "wrongpassword") is False
+        assert test_service.login("nobody", "whatever") is False
+        print("  Login tests passed!")
 
-    # Test 3: Duplicate registration
-    assert test_service.register("alice", "other", "alice2@test.com") is False
-    assert len(test_email.sent) == 1  # No duplicate email sent
-    print("  Duplicate registration test passed!")
+        # Test 3: Duplicate registration
+        assert test_service.register("alice", "other", "alice2@test.com") is False
+        assert len(test_email.sent) == 1  # No duplicate email sent
+        print("  Duplicate registration test passed!")
 
-    # Test 4: Logger in isolation
-    iso_logger = Logger()
-    iso_logger.log("test message 1")
-    iso_logger.log("test message 2")
-    assert len(iso_logger.entries) == 2
-    assert "test message 1" in iso_logger.entries[0]
-    assert "test message 2" in iso_logger.entries[1]
-    print("  Logger isolation test passed!")
+        # Test 4: Logger in isolation
+        iso_logger = Logger()
+        iso_logger.log("test message 1")
+        iso_logger.log("test message 2")
+        assert len(iso_logger.entries) == 2
+        assert "test message 1" in iso_logger.entries[0]
+        assert "test message 2" in iso_logger.entries[1]
+        print("  Logger isolation test passed!")
 
-    # Test 5: Repository in isolation
-    iso_repo = UserRepository()
-    assert iso_repo.exists("alice") is False
-    iso_repo.save("alice", {"email": "a@b.com"})
-    assert iso_repo.exists("alice") is True
-    assert iso_repo.get("alice") == {"email": "a@b.com"}
-    assert iso_repo.get("nobody") is None
-    assert "alice" in iso_repo.all()
-    print("  Repository isolation test passed!")
+        # Test 5: Repository in isolation
+        iso_repo = UserRepository()
+        assert iso_repo.exists("alice") is False
+        iso_repo.save("alice", {"email": "a@b.com"})
+        assert iso_repo.exists("alice") is True
+        assert iso_repo.get("alice") == {"email": "a@b.com"}
+        assert iso_repo.get("nobody") is None
+        assert "alice" in iso_repo.all()
+        print("  Repository isolation test passed!")
 
-    # Test 6: EmailService in isolation
-    iso_logger2 = Logger()
-    iso_email = EmailService(iso_logger2)
-    iso_email.send("test@test.com", "Test Subject", "Test Body")
-    assert len(iso_email.sent) == 1
-    assert iso_email.sent[0]["to"] == "test@test.com"
-    assert iso_email.sent[0]["subject"] == "Test Subject"
-    assert len(iso_logger2.entries) == 1  # Email service logged the send
-    print("  Email isolation test passed!")
+        # Test 6: EmailService in isolation
+        iso_logger2 = Logger()
+        iso_email = EmailService(iso_logger2)
+        iso_email.send("test@test.com", "Test Subject", "Test Body")
+        assert len(iso_email.sent) == 1
+        assert iso_email.sent[0]["to"] == "test@test.com"
+        assert iso_email.sent[0]["subject"] == "Test Subject"
+        assert len(iso_logger2.entries) == 1  # Email service logged the send
+        print("  Email isolation test passed!")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 6: Cohesion Measurement ---
     print("--- Section 6: Cohesion Measurement ---")
 
-    print("  UserManager (god class) cohesion score: LOW")
-    print("    - register() touches 4 concerns")
-    print("    - _send_email() unrelated to auth")
-    print("    - _load_db() unrelated to email")
+    try:
+        print("  UserManager (god class) cohesion score: LOW")
+        print("    - register() touches 4 concerns")
+        print("    - _send_email() unrelated to auth")
+        print("    - _load_db() unrelated to email")
 
-    refactored_classes = {
-        "Logger": Logger,
-        "EmailService": EmailService,
-        "UserRepository": UserRepository,
-        "UserService": UserService,
-    }
+        refactored_classes = {
+            "Logger": Logger,
+            "EmailService": EmailService,
+            "UserRepository": UserRepository,
+            "UserService": UserService,
+        }
 
-    print("  UserService (refactored) cohesion score: HIGH")
-    print("    - register() delegates to focused collaborators")
-    print("    - Each collaborator owns exactly one concern")
+        print("  UserService (refactored) cohesion score: HIGH")
+        print("    - register() delegates to focused collaborators")
+        print("    - Each collaborator owns exactly one concern")
 
-    assert len([m for m in dir(Logger) if not m.startswith("_")]) <= 3
-    assert len([m for m in dir(EmailService) if not m.startswith("_")]) <= 4
-    assert len([m for m in dir(UserRepository) if not m.startswith("_")]) <= 5
-    assert len([m for m in dir(UserService) if not m.startswith("_")]) <= 5
+        assert len([m for m in dir(Logger) if not m.startswith("_")]) <= 3
+        assert len([m for m in dir(EmailService) if not m.startswith("_")]) <= 4
+        assert len([m for m in dir(UserRepository) if not m.startswith("_")]) <= 5
+        assert len([m for m in dir(UserService) if not m.startswith("_")]) <= 5
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 

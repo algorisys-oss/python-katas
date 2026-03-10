@@ -466,3 +466,25 @@ if sniffed and sniffed != upload.content_type:
 | Multiple files | `list[UploadFile]` + loop | Handle multi-file form fields |
 
 The pipeline order matters: **sanitize filename → validate size → validate type → stream to disk**. Reject early, before bytes touch permanent storage.
+
+## Exercises
+
+1. **Add magic byte verification** -- extend `validate_content_type()` to also read the first 16 bytes and call `sniff_content_type()`. Raise `InvalidContentTypeError` if the sniffed type doesn't match the declared type.
+
+2. **Add a UUID rename option** -- modify `save_upload()` to accept a `rename_to_uuid=False` parameter. When `True`, ignore the original filename and save as `<uuid4><ext>` to prevent collisions and hide the original name.
+
+3. **Add per-request total size limit** -- write a `validate_total_size(uploads, limit)` function that raises an error if the combined size of all uploads in a list exceeds the limit.
+
+4. **Stream directly to disk** -- modify `save_upload()` to accept an open file object instead of a path, so callers can pass a `SpooledTemporaryFile` or any writable stream.
+
+5. **Add a multipart integration** -- wire `UploadFile` to the `MultipartParser` from Kata 79: write a function that takes a raw multipart body and boundary and returns a list of `UploadFile` objects.
+
+## What's Next
+
+You've built a complete file upload pipeline -- the same machinery that FastAPI's `UploadFile`, Django's `InMemoryUploadedFile`, and Starlette's upload handling use internally. The key insight is that uploads are just bytes: buffer them safely, validate before persisting, and always sanitize filenames before they touch the filesystem.
+
+This completes the Ignite framework tutorial series. From raw sockets (Kata 36) through ASGI (Kata 37), routing, middleware, templating, sessions, WebSockets, and now file uploads -- you have built a production-grade web framework from scratch.
+
+---
+
+[prev: 78-realtime-chat](./78-realtime-chat.md) | next: none

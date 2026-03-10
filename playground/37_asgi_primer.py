@@ -505,10 +505,6 @@ async def _simulate_lifespan():
         "state": state.__dict__,
     }
 
-    startup_messages = iter([
-        {"type": "lifespan.startup"},
-        {"type": "lifespan.shutdown"},
-    ])
     message_iter = iter([
         {"type": "lifespan.startup"},
         {"type": "lifespan.shutdown"},

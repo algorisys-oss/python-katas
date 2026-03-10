@@ -112,8 +112,8 @@ Expected output:
 --- Section 2: Cookie Builder Pattern ---
   Basic: session=abc123
   Full: session=abc123; Path=/; Domain=.example.com; Max-Age=3600; Secure; HttpOnly; SameSite=Lax
-  Expires: remember=yes; Expires=Wed, 01 Jan 2099 00:00:00 GMT
-  SameSite=None: cross=val; SameSite=None; Secure
+  Expires: remember=yes; Expires=Thu, 01 Jan 2099 00:00:00 GMT
+  SameSite=None: cross=val; Secure; SameSite=None
   Invalid SameSite caught: ...
   [PASS] Cookie builder works
 

@@ -231,191 +231,215 @@ if __name__ == "__main__":
     # --- Section 1: Tightly Coupled (Violates DIP) ---
     print("--- Section 1: Tightly Coupled (Violates DIP) ---")
 
-    tight = TightNotificationService()
-    tight.notify("alice@example.com", "Your order shipped!")
+    try:
+        tight = TightNotificationService()
+        tight.notify("alice@example.com", "Your order shipped!")
 
-    assert len(tight.sender.sent) == 1
-    assert tight.sender.sent[0]["to"] == "alice@example.com"
-    print("  Tightly coupled version works -- but we can't swap the sender.")
+        assert len(tight.sender.sent) == 1
+        assert tight.sender.sent[0]["to"] == "alice@example.com"
+        print("  Tightly coupled version works -- but we can't swap the sender.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 2: The Abstraction (MessageSender Protocol) ---
     print("--- Section 2: The Abstraction (MessageSender Protocol) ---")
 
-    print("  MessageSender protocol defines the contract: send(to, subject, body) -> None")
+    try:
+        print("  MessageSender protocol defines the contract: send(to, subject, body) -> None")
 
-    # Verify structural subtyping -- no inheritance needed!
-    assert isinstance(EmailSender(), MessageSender), "EmailSender should satisfy protocol"
-    print("  EmailSender satisfies the protocol (structural subtyping -- no inheritance!)")
+        # Verify structural subtyping -- no inheritance needed!
+        assert isinstance(EmailSender(), MessageSender), "EmailSender should satisfy protocol"
+        print("  EmailSender satisfies the protocol (structural subtyping -- no inheritance!)")
 
-    assert isinstance(SmsSender(), MessageSender), "SmsSender should satisfy protocol"
-    print("  SmsSender satisfies the protocol")
+        assert isinstance(SmsSender(), MessageSender), "SmsSender should satisfy protocol"
+        print("  SmsSender satisfies the protocol")
 
-    assert isinstance(PushSender(), MessageSender), "PushSender should satisfy protocol"
-    print("  PushSender satisfies the protocol")
+        assert isinstance(PushSender(), MessageSender), "PushSender should satisfy protocol"
+        print("  PushSender satisfies the protocol")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 3: Refactored NotificationService (Depends on Abstraction) ---
     print("--- Section 3: Refactored NotificationService (Depends on Abstraction) ---")
 
-    email = EmailSender()
-    sms = SmsSender()
-    push = PushSender()
+    try:
+        email = EmailSender()
+        sms = SmsSender()
+        push = PushSender()
 
-    email_notifier = NotificationService(email)
-    sms_notifier = NotificationService(sms)
-    push_notifier = NotificationService(push)
+        email_notifier = NotificationService(email)
+        sms_notifier = NotificationService(sms)
+        push_notifier = NotificationService(push)
 
-    email_notifier.notify("alice@example.com", "Your order shipped!")
-    sms_notifier.notify("+1-555-0123", "Your order shipped!")
-    push_notifier.notify("alice_device", "Your order shipped!")
+        email_notifier.notify("alice@example.com", "Your order shipped!")
+        sms_notifier.notify("+1-555-0123", "Your order shipped!")
+        push_notifier.notify("alice_device", "Your order shipped!")
 
-    assert len(email.sent) == 1
-    assert email.sent[0]["channel"] == "email"
-    assert len(sms.sent) == 1
-    assert sms.sent[0]["channel"] == "sms"
-    assert len(push.sent) == 1
-    assert push.sent[0]["channel"] == "push"
-    print("  Same NotificationService, three different behaviors -- zero code changes!")
+        assert len(email.sent) == 1
+        assert email.sent[0]["channel"] == "email"
+        assert len(sms.sent) == 1
+        assert sms.sent[0]["channel"] == "sms"
+        assert len(push.sent) == 1
+        assert push.sent[0]["channel"] == "push"
+        print("  Same NotificationService, three different behaviors -- zero code changes!")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 4: Constructor Injection ---
     print("--- Section 4: Constructor Injection ---")
 
-    fresh_email = EmailSender()
-    fresh_sms = SmsSender()
+    try:
+        fresh_email = EmailSender()
+        fresh_sms = SmsSender()
 
-    svc1 = NotificationService(fresh_email)
-    svc1.send_welcome("user@example.com")
-    assert len(fresh_email.sent) == 1
-    assert "Welcome" in fresh_email.sent[0]["subject"]
+        svc1 = NotificationService(fresh_email)
+        svc1.send_welcome("user@example.com")
+        assert len(fresh_email.sent) == 1
+        assert "Welcome" in fresh_email.sent[0]["subject"]
 
-    svc2 = NotificationService(fresh_sms)
-    svc2.send_alert("+1-555-9999", "Server overloaded!")
-    assert len(fresh_sms.sent) == 1
-    assert "ALERT" in fresh_sms.sent[0]["body"]
+        svc2 = NotificationService(fresh_sms)
+        svc2.send_alert("+1-555-9999", "Server overloaded!")
+        assert len(fresh_sms.sent) == 1
+        assert "ALERT" in fresh_sms.sent[0]["body"]
 
-    print("  Constructor injection lets the caller control the implementation.")
+        print("  Constructor injection lets the caller control the implementation.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 5: Simple DI Container ---
     print("--- Section 5: Simple DI Container ---")
 
-    container = Container()
-    container.register("sender", lambda c: EmailSender())
-    container.register("notifier", lambda c: NotificationService(c.resolve("sender")))
+    try:
+        container = Container()
+        container.register("sender", lambda c: EmailSender())
+        container.register("notifier", lambda c: NotificationService(c.resolve("sender")))
 
-    notifier = container.resolve("notifier")
-    notifier.notify("alice@example.com", "Container wired this!")
+        notifier = container.resolve("notifier")
+        notifier.notify("alice@example.com", "Container wired this!")
 
-    sender_instance = container.resolve("sender")
-    print("  Container resolved and wired dependencies automatically.")
+        sender_instance = container.resolve("sender")
+        print("  Container resolved and wired dependencies automatically.")
 
-    # Switch to SMS -- change ONE registration
-    print("  Switching to SMS -- only change the registration:")
-    container2 = Container()
-    container2.register("sender", lambda c: SmsSender())
-    container2.register("notifier", lambda c: NotificationService(c.resolve("sender")))
+        # Switch to SMS -- change ONE registration
+        print("  Switching to SMS -- only change the registration:")
+        container2 = Container()
+        container2.register("sender", lambda c: SmsSender())
+        container2.register("notifier", lambda c: NotificationService(c.resolve("sender")))
 
-    notifier2 = container2.resolve("notifier")
-    notifier2.notify("alice@example.com", "Same code, different sender!")
-    print("  One line change swapped the entire notification channel!")
+        notifier2 = container2.resolve("notifier")
+        notifier2.notify("alice@example.com", "Same code, different sender!")
+        print("  One line change swapped the entire notification channel!")
 
-    # Test singleton behavior
-    container3 = Container()
-    container3.register("sender", lambda c: EmailSender(), singleton=True)
-    s1 = container3.resolve("sender")
-    s2 = container3.resolve("sender")
-    assert s1 is s2, "Singleton should return same instance"
+        # Test singleton behavior
+        container3 = Container()
+        container3.register("sender", lambda c: EmailSender(), singleton=True)
+        s1 = container3.resolve("sender")
+        s2 = container3.resolve("sender")
+        assert s1 is s2, "Singleton should return same instance"
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 6: Testability with Mock ---
     print("--- Section 6: Testability with Mock ---")
 
-    mock = MockSender()
-    test_svc = NotificationService(mock)
+    try:
+        mock = MockSender()
+        test_svc = NotificationService(mock)
 
-    # Test notify
-    test_svc.notify("alice@test.com", "Test message")
-    assert len(mock.sent) == 1
-    assert mock.sent[0]["to"] == "alice@test.com"
-    assert mock.sent[0]["subject"] == "Notification"
-    assert mock.sent[0]["body"] == "Test message"
-    print("  notify() test passed!")
+        # Test notify
+        test_svc.notify("alice@test.com", "Test message")
+        assert len(mock.sent) == 1
+        assert mock.sent[0]["to"] == "alice@test.com"
+        assert mock.sent[0]["subject"] == "Notification"
+        assert mock.sent[0]["body"] == "Test message"
+        print("  notify() test passed!")
 
-    # Test send_welcome
-    test_svc.send_welcome("bob@test.com")
-    assert len(mock.sent) == 2
-    assert mock.sent[1]["to"] == "bob@test.com"
-    assert "Welcome" in mock.sent[1]["subject"]
-    assert "bob@test.com" in mock.sent[1]["body"]
-    print("  send_welcome() test passed!")
+        # Test send_welcome
+        test_svc.send_welcome("bob@test.com")
+        assert len(mock.sent) == 2
+        assert mock.sent[1]["to"] == "bob@test.com"
+        assert "Welcome" in mock.sent[1]["subject"]
+        assert "bob@test.com" in mock.sent[1]["body"]
+        print("  send_welcome() test passed!")
 
-    # Test send_alert
-    test_svc.send_alert("charlie@test.com", "Server down!")
-    assert len(mock.sent) == 3
-    assert mock.sent[2]["to"] == "charlie@test.com"
-    assert "ALERT" in mock.sent[2]["body"]
-    assert "Server down!" in mock.sent[2]["body"]
-    print("  send_alert() test passed!")
+        # Test send_alert
+        test_svc.send_alert("charlie@test.com", "Server down!")
+        assert len(mock.sent) == 3
+        assert mock.sent[2]["to"] == "charlie@test.com"
+        assert "ALERT" in mock.sent[2]["body"]
+        assert "Server down!" in mock.sent[2]["body"]
+        print("  send_alert() test passed!")
 
-    # Verify MockSender satisfies protocol
-    assert isinstance(mock, MessageSender)
-    print("  Mock sender: zero side effects, full verification.")
+        # Verify MockSender satisfies protocol
+        assert isinstance(mock, MessageSender)
+        print("  Mock sender: zero side effects, full verification.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 7: Multi-Sender Composition ---
     print("--- Section 7: Multi-Sender Composition ---")
 
-    multi_email = EmailSender()
-    multi_sms = SmsSender()
-    multi_push = PushSender()
+    try:
+        multi_email = EmailSender()
+        multi_sms = SmsSender()
+        multi_push = PushSender()
 
-    multi = MultiSender([multi_email, multi_sms, multi_push])
-    multi_svc = NotificationService(multi)
+        multi = MultiSender([multi_email, multi_sms, multi_push])
+        multi_svc = NotificationService(multi)
 
-    multi_svc.send_alert("admin@example.com", "Database failover triggered")
+        multi_svc.send_alert("admin@example.com", "Database failover triggered")
 
-    assert len(multi_email.sent) == 1
-    assert len(multi_sms.sent) == 1
-    assert len(multi_push.sent) == 1
-    assert multi_email.sent[0]["channel"] == "email"
-    assert multi_sms.sent[0]["channel"] == "sms"
-    assert multi_push.sent[0]["channel"] == "push"
+        assert len(multi_email.sent) == 1
+        assert len(multi_sms.sent) == 1
+        assert len(multi_push.sent) == 1
+        assert multi_email.sent[0]["channel"] == "email"
+        assert multi_sms.sent[0]["channel"] == "sms"
+        assert multi_push.sent[0]["channel"] == "push"
 
-    # MultiSender itself satisfies the protocol
-    assert isinstance(multi, MessageSender)
-    print("  MultiSender itself satisfies MessageSender -- composable abstractions!")
+        # MultiSender itself satisfies the protocol
+        assert isinstance(multi, MessageSender)
+        print("  MultiSender itself satisfies MessageSender -- composable abstractions!")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 8: DIP vs. No DIP Comparison ---
     print("--- Section 8: DIP vs. No DIP Comparison ---")
 
-    print("  WITHOUT DIP:")
-    print("    - NotificationService creates EmailSender internally")
-    print("    - Can't swap sender without modifying NotificationService")
-    print("    - Can't test without side effects")
-    print("    - Adding channels requires changing existing code")
+    try:
+        print("  WITHOUT DIP:")
+        print("    - NotificationService creates EmailSender internally")
+        print("    - Can't swap sender without modifying NotificationService")
+        print("    - Can't test without side effects")
+        print("    - Adding channels requires changing existing code")
 
-    print("  WITH DIP:")
-    print("    - NotificationService depends on MessageSender protocol")
-    print("    - Any sender can be injected (email, SMS, push, mock, multi)")
-    print("    - Testing is trivial with MockSender")
-    print("    - New channels never touch existing code")
+        print("  WITH DIP:")
+        print("    - NotificationService depends on MessageSender protocol")
+        print("    - Any sender can be injected (email, SMS, push, mock, multi)")
+        print("    - Testing is trivial with MockSender")
+        print("    - New channels never touch existing code")
 
-    sender_types_used = {
-        "EmailSender", "SmsSender", "PushSender",
-        "MockSender", "MultiSender",
-    }
-    print(f"\n  NotificationService worked with {len(sender_types_used)} different senders!")
-    print("  Zero changes to NotificationService code. That's DIP.")
+        sender_types_used = {
+            "EmailSender", "SmsSender", "PushSender",
+            "MockSender", "MultiSender",
+        }
+        print(f"\n  NotificationService worked with {len(sender_types_used)} different senders!")
+        print("  Zero changes to NotificationService code. That's DIP.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 

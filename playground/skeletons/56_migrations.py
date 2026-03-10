@@ -336,68 +336,93 @@ def main() -> None:
     print("Kata 56 -- Migrations")
     print("=" * 60)
 
-    db = Database(":memory:")
-    registry = create_example_migrations()
-    runner = MigrationRunner(db, registry)
+    try:
+        db = Database(":memory:")
+        registry = create_example_migrations()
+        runner = MigrationRunner(db, registry)
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Setup failed: {e}")
+        return
 
     # --- Initial status ---
     print("\n--- Initial Status ---")
-    print(run_cli(runner, "status"))
+    try:
+        print(run_cli(runner, "status"))
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- Apply migrations one at a time ---
     print("\n--- Apply 1 migration ---")
-    print(run_cli(runner, "up", ["1"]))
-    print()
-    print(run_cli(runner, "status"))
+    try:
+        print(run_cli(runner, "up", ["1"]))
+        print()
+        print(run_cli(runner, "status"))
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- Apply remaining migrations ---
     print("\n--- Apply all remaining ---")
-    print(run_cli(runner, "up"))
-    print()
-    print(run_cli(runner, "status"))
+    try:
+        print(run_cli(runner, "up"))
+        print()
+        print(run_cli(runner, "status"))
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- Verify schema works ---
     print("\n--- Verify Schema ---")
-    with db.transaction() as cursor:
-        cursor.execute(
-            "INSERT INTO users (name, email, age) VALUES (?, ?, ?)",
-            ("Alice", "alice@example.com", 30),
-        )
-        cursor.execute(
-            "INSERT INTO posts (title, body, user_id) VALUES (?, ?, ?)",
-            ("Hello", "World", 1),
-        )
-        cursor.execute("SELECT * FROM users")
-        user = dict(cursor.fetchone())
-        print(f"  User: {user}")
+    try:
+        with db.transaction() as cursor:
+            cursor.execute(
+                "INSERT INTO users (name, email, age) VALUES (?, ?, ?)",
+                ("Alice", "alice@example.com", 30),
+            )
+            cursor.execute(
+                "INSERT INTO posts (title, body, user_id) VALUES (?, ?, ?)",
+                ("Hello", "World", 1),
+            )
+            cursor.execute("SELECT * FROM users")
+            user = dict(cursor.fetchone())
+            print(f"  User: {user}")
 
-        cursor.execute("SELECT * FROM posts")
-        post = dict(cursor.fetchone())
-        print(f"  Post: {post}")
+            cursor.execute("SELECT * FROM posts")
+            post = dict(cursor.fetchone())
+            print(f"  Post: {post}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- Revert last migration ---
     print("\n--- Revert last migration ---")
-    print(run_cli(runner, "down"))
-    print()
-    print(run_cli(runner, "status"))
+    try:
+        print(run_cli(runner, "down"))
+        print()
+        print(run_cli(runner, "status"))
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- Revert all ---
     print("\n--- Revert all ---")
-    print(run_cli(runner, "down", ["3"]))
-    print()
-    print(run_cli(runner, "status"))
+    try:
+        print(run_cli(runner, "down", ["3"]))
+        print()
+        print(run_cli(runner, "status"))
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # --- Migrate to a specific version ---
     print("\n--- Migrate to version 002 ---")
-    print(run_cli(runner, "up"))
-    print(run_cli(runner, "to", ["002"]))
-    print()
-    print(run_cli(runner, "status"))
+    try:
+        print(run_cli(runner, "up"))
+        print(run_cli(runner, "to", ["002"]))
+        print()
+        print(run_cli(runner, "status"))
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     db.close()
 
     print("\n" + "=" * 60)
-    print("All migration demos passed!")
+    print("Implement the TODOs above to make all sections pass!")
     print("=" * 60)
 
 

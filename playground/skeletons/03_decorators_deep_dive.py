@@ -157,294 +157,268 @@ if __name__ == "__main__":
 
     # --- Section 1: Simple @timer decorator ---
     print("--- Section 1: Simple @timer decorator ---")
+    try:
+        @timer
+        def slow_add(a, b):
+            """Add two numbers slowly."""
+            time.sleep(0.05)
+            return a + b
 
-    @timer
-    def slow_add(a, b):
-        """Add two numbers slowly."""
-        time.sleep(0.05)
-        return a + b
-
-    result = slow_add(2, 3)
-    # Output: [timer] slow_add took 0.05XXs
-    assert result == 5
-    print(f"Result: {result}")
-    # Output: Result: 5
+        result = slow_add(2, 3)
+        assert result == 5
+        print(f"Result: {result}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 2: @wraps preserves metadata ---
     print("--- Section 2: @wraps preserves metadata ---")
+    try:
+        @bad_timer
+        def add_bad(a, b):
+            """Add two numbers."""
+            return a + b
 
-    @bad_timer
-    def add_bad(a, b):
-        """Add two numbers."""
-        return a + b
+        print(f"Without @wraps: __name__ = {add_bad.__name__!r}")
+        assert add_bad.__name__ == "wrapper"
 
-    print(f"Without @wraps: __name__ = {add_bad.__name__!r}")
-    # Output: Without @wraps: __name__ = 'wrapper'
-    assert add_bad.__name__ == "wrapper"
+        print(f"Without @wraps: __doc__  = {add_bad.__doc__!r}")
+        assert add_bad.__doc__ is None
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
-    print(f"Without @wraps: __doc__  = {add_bad.__doc__!r}")
-    # Output: Without @wraps: __doc__  = None
-    assert add_bad.__doc__ is None
+    try:
+        @timer  # timer uses @wraps
+        def add_good(a, b):
+            """Add two numbers."""
+            return a + b
 
-    @timer  # timer uses @wraps
-    def add_good(a, b):
-        """Add two numbers."""
-        return a + b
+        print(f"With @wraps:    __name__ = {add_good.__name__!r}")
+        assert add_good.__name__ == "add_good"
 
-    print(f"With @wraps:    __name__ = {add_good.__name__!r}")
-    # Output: With @wraps:    __name__ = 'add_good'
-    assert add_good.__name__ == "add_good"
+        print(f"With @wraps:    __doc__  = {add_good.__doc__!r}")
+        assert add_good.__doc__ == "Add two numbers."
 
-    print(f"With @wraps:    __doc__  = {add_good.__doc__!r}")
-    # Output: With @wraps:    __doc__  = 'Add two numbers.'
-    assert add_good.__doc__ == "Add two numbers."
-
-    # __wrapped__ gives access to the original function
-    assert hasattr(add_good, "__wrapped__")
-    print(f"With @wraps:    __wrapped__ is accessible: {hasattr(add_good, '__wrapped__')}")
-    # Output: With @wraps:    __wrapped__ is accessible: True
+        assert hasattr(add_good, "__wrapped__")
+        print(f"With @wraps:    __wrapped__ is accessible: {hasattr(add_good, '__wrapped__')}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 3: Decorator factory (@retry) ---
     print("--- Section 3: Decorator factory (@retry) ---")
-
-    call_count = 0
-
-    @retry(max_attempts=3, delay=0.01)
-    def flaky_function():
-        """Simulates a function that fails twice then succeeds."""
-        global call_count
-        call_count += 1
-        if call_count < 3:
-            raise ConnectionError(f"Attempt {call_count} failed")
-        return "success"
-
-    result = flaky_function()
-    # Output: [retry] flaky_function attempt 1/3 failed: Attempt 1 failed
-    # Output: [retry] flaky_function attempt 2/3 failed: Attempt 2 failed
-    print(f"Result: {result}")
-    # Output: Result: success
-    assert result == "success"
-    assert call_count == 3
-
-    # Verify metadata preserved
-    assert flaky_function.__name__ == "flaky_function"
-    print(f"Metadata preserved: __name__ = {flaky_function.__name__!r}")
-    # Output: Metadata preserved: __name__ = 'flaky_function'
-
-    # Verify that exhausting retries raises the last exception
-    fail_count = 0
-
-    @retry(max_attempts=2, delay=0.01)
-    def always_fails():
-        global fail_count
-        fail_count += 1
-        raise ValueError(f"fail #{fail_count}")
-
     try:
-        always_fails()
-    except ValueError as e:
-        print(f"Exhausted retries, raised: {e}")
-        # Output: Exhausted retries, raised: fail #<N>
-    assert fail_count >= 2
+        call_count = 0
+
+        @retry(max_attempts=3, delay=0.01)
+        def flaky_function():
+            """Simulates a function that fails twice then succeeds."""
+            global call_count
+            call_count += 1
+            if call_count < 3:
+                raise ConnectionError(f"Attempt {call_count} failed")
+            return "success"
+
+        result = flaky_function()
+        print(f"Result: {result}")
+        assert result == "success"
+        assert call_count == 3
+
+        assert flaky_function.__name__ == "flaky_function"
+        print(f"Metadata preserved: __name__ = {flaky_function.__name__!r}")
+
+        fail_count = 0
+
+        @retry(max_attempts=2, delay=0.01)
+        def always_fails():
+            global fail_count
+            fail_count += 1
+            raise ValueError(f"fail #{fail_count}")
+
+        try:
+            always_fails()
+        except ValueError as e:
+            print(f"Exhausted retries, raised: {e}")
+        assert fail_count >= 2
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 4: @validate_types ---
     print("--- Section 4: @validate_types ---")
-
-    @validate_types
-    def greet(name: str, times: int = 1) -> str:
-        return f"Hello, {name}! " * times
-
-    result = greet("Alice", 2)
-    print(f"greet('Alice', 2) = {result!r}")
-    # Output: greet('Alice', 2) = 'Hello, Alice! Hello, Alice! '
-    assert result == "Hello, Alice! Hello, Alice! "
-
-    # Valid call with default
-    result = greet("Bob")
-    print(f"greet('Bob') = {result!r}")
-    # Output: greet('Bob') = 'Hello, Bob! '
-    assert result == "Hello, Bob! "
-
-    # Invalid type raises TypeError
     try:
-        greet(42)
-    except TypeError as e:
-        print(f"TypeError caught: {e}")
-        # Output: TypeError caught: Argument 'name' expected str, got int
-    assert greet.__name__ == "greet"
+        @validate_types
+        def greet(name: str, times: int = 1) -> str:
+            return f"Hello, {name}! " * times
 
-    # Invalid second arg
-    try:
-        greet("Alice", "many")
-    except TypeError as e:
-        print(f"TypeError caught: {e}")
-        # Output: TypeError caught: Argument 'times' expected int, got str
+        result = greet("Alice", 2)
+        print(f"greet('Alice', 2) = {result!r}")
+        assert result == "Hello, Alice! Hello, Alice! "
+
+        result = greet("Bob")
+        print(f"greet('Bob') = {result!r}")
+        assert result == "Hello, Bob! "
+
+        try:
+            greet(42)
+        except TypeError as e:
+            print(f"TypeError caught: {e}")
+        assert greet.__name__ == "greet"
+
+        try:
+            greet("Alice", "many")
+        except TypeError as e:
+            print(f"TypeError caught: {e}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 5: Stacking decorators ---
     print("--- Section 5: Stacking decorators ---")
+    try:
+        @bold
+        @italic
+        def say(text):
+            """Say something with style."""
+            return text
 
-    @bold
-    @italic
-    def say(text):
-        """Say something with style."""
-        return text
+        result = say("hello")
+        print(f"say('hello') = {result!r}")
+        assert result == "<b><i>hello</i></b>"
 
-    # Equivalent to: say = bold(italic(say))
-    result = say("hello")
-    print(f"say('hello') = {result!r}")
-    # Output: say('hello') = '<b><i>hello</i></b>'
-    assert result == "<b><i>hello</i></b>"
+        @italic
+        @bold
+        def say_reversed(text):
+            return text
 
-    # Reverse order
-    @italic
-    @bold
-    def say_reversed(text):
-        return text
+        result = say_reversed("hello")
+        print(f"say_reversed('hello') = {result!r}")
+        assert result == "<i><b>hello</b></i>"
 
-    result = say_reversed("hello")
-    print(f"say_reversed('hello') = {result!r}")
-    # Output: say_reversed('hello') = '<i><b>hello</b></i>'
-    assert result == "<i><b>hello</b></i>"
+        def underline(func):
+            @wraps(func)
+            def wrapper(*args, **kwargs):
+                return f"<u>{func(*args, **kwargs)}</u>"
+            return wrapper
 
-    # Triple stacking
-    def underline(func):
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            return f"<u>{func(*args, **kwargs)}</u>"
-        return wrapper
+        @bold
+        @italic
+        @underline
+        def fancy(text):
+            return text
 
-    @bold
-    @italic
-    @underline
-    def fancy(text):
-        return text
-
-    result = fancy("wow")
-    print(f"fancy('wow') = {result!r}")
-    # Output: fancy('wow') = '<b><i><u>wow</u></i></b>'
-    assert result == "<b><i><u>wow</u></i></b>"
+        result = fancy("wow")
+        print(f"fancy('wow') = {result!r}")
+        assert result == "<b><i><u>wow</u></i></b>"
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 6: @singleton class decorator ---
     print("--- Section 6: @singleton class decorator ---")
+    try:
+        @singleton
+        class DatabaseConnection:
+            def __init__(self, url="sqlite:///db.sqlite"):
+                self.url = url
+                print(f"[singleton] Connecting to {url}")
 
-    @singleton
-    class DatabaseConnection:
-        def __init__(self, url="sqlite:///db.sqlite"):
-            self.url = url
-            print(f"[singleton] Connecting to {url}")
+        db1 = DatabaseConnection()
+        db2 = DatabaseConnection()
 
-    db1 = DatabaseConnection()
-    # Output: [singleton] Connecting to sqlite:///db.sqlite
-    db2 = DatabaseConnection()
-    # No output -- reuses existing instance
+        print(f"db1 is db2: {db1 is db2}")
+        assert db1 is db2
 
-    print(f"db1 is db2: {db1 is db2}")
-    # Output: db1 is db2: True
-    assert db1 is db2
-
-    print(f"db1.url = {db1.url!r}")
-    # Output: db1.url = 'sqlite:///db.sqlite'
-    assert db1.url == "sqlite:///db.sqlite"
+        print(f"db1.url = {db1.url!r}")
+        assert db1.url == "sqlite:///db.sqlite"
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 7a: Manual LRU cache ---
     print("--- Section 7a: Manual LRU cache ---")
+    try:
+        computation_count = 0
 
-    computation_count = 0
+        @cache(maxsize=3)
+        def fibonacci(n):
+            """Compute the nth Fibonacci number recursively."""
+            global computation_count
+            computation_count += 1
+            if n < 2:
+                return n
+            return fibonacci(n - 1) + fibonacci(n - 2)
 
-    @cache(maxsize=3)
-    def fibonacci(n):
-        """Compute the nth Fibonacci number recursively."""
-        global computation_count
-        computation_count += 1
-        if n < 2:
-            return n
-        return fibonacci(n - 1) + fibonacci(n - 2)
+        result = fibonacci(10)
+        print(f"fibonacci(10) = {result}")
+        assert result == 55
 
-    result = fibonacci(10)
-    print(f"fibonacci(10) = {result}")
-    # Output: fibonacci(10) = 55
-    assert result == 55
+        info = fibonacci.cache_info()
+        print(f"Cache info: {info}")
+        assert info["maxsize"] == 3
+        assert info["size"] <= 3
 
-    info = fibonacci.cache_info()
-    print(f"Cache info: {info}")
-    # Output: Cache info: {'size': 3, 'maxsize': 3}
-    assert info["maxsize"] == 3
-    assert info["size"] <= 3
+        old_count = computation_count
+        result2 = fibonacci(10)
+        assert result2 == 55
+        print(f"Second call: computation_count unchanged = {computation_count == old_count}")
 
-    # Calling again should hit the cache (no new computations)
-    old_count = computation_count
-    result2 = fibonacci(10)
-    assert result2 == 55
-    print(f"Second call: computation_count unchanged = {computation_count == old_count}")
-    # Output: Second call: computation_count unchanged = True
-
-    # Test cache_clear
-    fibonacci.cache_clear()
-    assert fibonacci.cache_info()["size"] == 0
-    print(f"After cache_clear: size = {fibonacci.cache_info()['size']}")
-    # Output: After cache_clear: size = 0
+        fibonacci.cache_clear()
+        assert fibonacci.cache_info()["size"] == 0
+        print(f"After cache_clear: size = {fibonacci.cache_info()['size']}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 7b: @deprecated warning decorator ---
     print("--- Section 7b: @deprecated warning decorator ---")
+    try:
+        @deprecated(reason="Use new_function() instead")
+        def old_function():
+            """This function is old."""
+            return "old result"
 
-    @deprecated(reason="Use new_function() instead")
-    def old_function():
-        """This function is old."""
-        return "old result"
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            result = old_function()
+            assert result == "old result"
+            assert len(w) == 1
+            assert issubclass(w[0].category, DeprecationWarning)
+            assert "old_function is deprecated" in str(w[0].message)
+            assert "Use new_function() instead" in str(w[0].message)
+            print(f"Warning caught: {w[0].message}")
 
-    # Capture the warning
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
-        result = old_function()
-        assert result == "old result"
-        assert len(w) == 1
-        assert issubclass(w[0].category, DeprecationWarning)
-        assert "old_function is deprecated" in str(w[0].message)
-        assert "Use new_function() instead" in str(w[0].message)
-        print(f"Warning caught: {w[0].message}")
-        # Output: Warning caught: old_function is deprecated: Use new_function() instead
-
-    # Metadata preserved
-    assert old_function.__name__ == "old_function"
-    assert old_function.__doc__ == "This function is old."
-    print(f"Metadata preserved: __name__ = {old_function.__name__!r}")
-    # Output: Metadata preserved: __name__ = 'old_function'
+        assert old_function.__name__ == "old_function"
+        assert old_function.__doc__ == "This function is old."
+        print(f"Metadata preserved: __name__ = {old_function.__name__!r}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 8: The @ syntax is sugar ---
     print("--- Section 8: The @ syntax is sugar ---")
+    try:
+        def multiply(a, b):
+            """Multiply two numbers."""
+            return a * b
 
-    def multiply(a, b):
-        """Multiply two numbers."""
-        return a * b
+        multiply_timed = timer(multiply)
+        result = multiply_timed(6, 7)
+        assert result == 42
+        print(f"Result: {result}")
 
-    # Manually applying the decorator (no @ syntax)
-    multiply_timed = timer(multiply)
-    result = multiply_timed(6, 7)
-    # Output: [timer] multiply took 0.0000s
-    assert result == 42
-    print(f"Result: {result}")
-    # Output: Result: 42
-
-    # The two approaches are identical:
-    assert multiply_timed.__wrapped__ is multiply
-    print(f"__wrapped__ points to original: {multiply_timed.__wrapped__.__name__!r}")
-    # Output: __wrapped__ points to original: 'multiply'
+        assert multiply_timed.__wrapped__ is multiply
+        print(f"__wrapped__ points to original: {multiply_timed.__wrapped__.__name__!r}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 

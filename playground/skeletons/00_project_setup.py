@@ -32,14 +32,23 @@ print(f"\n=== Basic Assertions ===")
 
 # TODO: Write an assertion that checks we're running Python 3.12 or higher.
 # HINT: use sys.version_info and compare it as a tuple, e.g. (3, 12)
-pass
+try:
+    pass
+except (AssertionError, TypeError, AttributeError, Exception) as e:
+    print(f"  ❌ Not yet implemented: {e}")
 
 # TODO: Assert that sys, os, and json are not None (i.e. they imported successfully).
-pass
+try:
+    pass
+except (AssertionError, TypeError, AttributeError, Exception) as e:
+    print(f"  ❌ Not yet implemented: {e}")
 
 # TODO: Check whether a virtual environment is active using os.environ.get("VIRTUAL_ENV").
 #       Print the path if active, or a message saying it's not active.
 # HINT: This is informational — no assertion needed, just an if/else print.
-pass
+try:
+    pass
+except (AssertionError, TypeError, AttributeError, Exception) as e:
+    print(f"  ❌ Not yet implemented: {e}")
 
 print("All assertions passed!")

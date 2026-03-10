@@ -133,13 +133,17 @@ class AsyncConnection:
 
 async def demo_async_context_manager():
     """Demonstrate async context manager with async with."""
+    conn = None
     # TODO: use 'async with AsyncConnection("db-primary") as conn:'
     # TODO: print connection status, run a query, print results
     # HINT: async with AsyncConnection("db-primary") as conn:
     pass
 
-    print(f"  Connection {conn.name} active after close: {conn.active}")
-    assert conn.active is False
+    if conn is not None:
+        print(f"  Connection {conn.name} active after close: {conn.active}")
+        assert conn.active is False
+    else:
+        raise AssertionError("conn not set -- async with block not implemented")
 
     print("  Resource cleanup verified.")
 
@@ -245,32 +249,50 @@ async def demo_combined():
 async def main():
     # --- Section 1: Async Iterator ---
     print("--- Section 1: Async Iterator (Data Stream) ---")
-    await demo_async_iterator()
+    try:
+        await demo_async_iterator()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 2: Async Generator ---
     print("--- Section 2: Async Generator (Paginated API) ---")
-    await demo_async_generator()
+    try:
+        await demo_async_generator()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 3: Async Context Manager ---
     print("--- Section 3: Async Context Manager (Resource Management) ---")
-    await demo_async_context_manager()
+    try:
+        await demo_async_context_manager()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 4: contextlib.asynccontextmanager ---
     print("--- Section 4: contextlib.asynccontextmanager ---")
-    await demo_asynccontextmanager()
+    try:
+        await demo_asynccontextmanager()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 5: Async Comprehensions ---
     print("--- Section 5: Async Comprehensions ---")
-    await demo_async_comprehensions()
+    try:
+        await demo_async_comprehensions()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 6: Combining Patterns ---
     print("--- Section 6: Combining Patterns ---")
-    await demo_combined()
+    try:
+        await demo_combined()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Summary ---
@@ -283,7 +305,7 @@ async def main():
     print("  - async comprehensions: [x async for x in aiter] for concise collection")
     print("  - StopAsyncIteration: signals end of async iteration")
     print()
-    print("All 6 sections passed. Async iterators & generators mastered!")
+    print("Skeleton run complete. Implement the TODOs above to make all sections pass!")
 
 
 if __name__ == "__main__":

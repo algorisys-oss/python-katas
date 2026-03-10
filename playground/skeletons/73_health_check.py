@@ -304,175 +304,196 @@ def demo_health_status():
     """Show health status model."""
     print("--- Section 1: Health Status Model ---")
 
-    assert HealthStatus.HEALTHY.is_up() is True
-    assert HealthStatus.DEGRADED.is_up() is True
-    assert HealthStatus.UNHEALTHY.is_up() is False
-    print("  HEALTHY.is_up() = True")
-    print("  DEGRADED.is_up() = True")
-    print("  UNHEALTHY.is_up() = False")
+    try:
+        assert HealthStatus.HEALTHY.is_up() is True
+        assert HealthStatus.DEGRADED.is_up() is True
+        assert HealthStatus.UNHEALTHY.is_up() is False
+        print("  HEALTHY.is_up() = True")
+        print("  DEGRADED.is_up() = True")
+        print("  UNHEALTHY.is_up() = False")
 
-    result = CheckResult(
-        name="database",
-        status=HealthStatus.HEALTHY,
-        details={"engine": "sqlite"},
-        response_time_ms=1.23,
-    )
-    d = result.to_dict()
-    print(f"  CheckResult: {d}")
-    assert d["status"] == "healthy"
-    assert d["name"] == "database"
+        result = CheckResult(
+            name="database",
+            status=HealthStatus.HEALTHY,
+            details={"engine": "sqlite"},
+            response_time_ms=1.23,
+        )
+        d = result.to_dict()
+        print(f"  CheckResult: {d}")
+        assert d["status"] == "healthy"
+        assert d["name"] == "database"
 
-    print("  [PASS] Health status model works")
+        print("  [PASS] Health status model works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_health_registry():
     """Show health check registry and aggregation."""
     print("\n--- Section 2: Health Check Registry ---")
 
-    registry = HealthCheckRegistry()
+    try:
+        registry = HealthCheckRegistry()
 
-    registry.register("database", create_db_check(connected=True), readiness=True)
-    registry.register("cache", create_cache_check(hit_rate=0.95), readiness=True)
-    registry.register("disk", create_disk_check(usage_pct=60), liveness=True)
+        registry.register("database", create_db_check(connected=True), readiness=True)
+        registry.register("cache", create_cache_check(hit_rate=0.95), readiness=True)
+        registry.register("disk", create_disk_check(usage_pct=60), liveness=True)
 
-    report = registry.run_all()
-    print(f"  All checks: status={report.status.value}")
-    for c in report.checks:
-        print(f"    {c.name}: {c.status.value} ({c.response_time_ms:.2f}ms)")
-    assert report.status == HealthStatus.HEALTHY
-    assert report.http_status_code == 200
+        report = registry.run_all()
+        print(f"  All checks: status={report.status.value}")
+        for c in report.checks:
+            print(f"    {c.name}: {c.status.value} ({c.response_time_ms:.2f}ms)")
+        assert report.status == HealthStatus.HEALTHY
+        assert report.http_status_code == 200
 
-    result = registry.run_check("database")
-    print(f"  Single check: {result.name}={result.status.value}")
-    assert result.status == HealthStatus.HEALTHY
+        result = registry.run_check("database")
+        print(f"  Single check: {result.name}={result.status.value}")
+        assert result.status == HealthStatus.HEALTHY
 
-    print("  [PASS] Health check registry works")
+        print("  [PASS] Health check registry works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_unhealthy_scenario():
     """Show what happens when a dependency is unhealthy."""
     print("\n--- Section 3: Unhealthy Scenario ---")
 
-    registry = HealthCheckRegistry()
-    registry.register("database", create_db_check(connected=False), readiness=True)
-    registry.register("cache", create_cache_check(hit_rate=0.95), readiness=True)
+    try:
+        registry = HealthCheckRegistry()
+        registry.register("database", create_db_check(connected=False), readiness=True)
+        registry.register("cache", create_cache_check(hit_rate=0.95), readiness=True)
 
-    report = registry.run_all()
-    print(f"  Status: {report.status.value}")
-    for c in report.checks:
-        print(f"    {c.name}: {c.status.value}")
-    assert report.status == HealthStatus.UNHEALTHY
-    assert report.http_status_code == 503
+        report = registry.run_all()
+        print(f"  Status: {report.status.value}")
+        for c in report.checks:
+            print(f"    {c.name}: {c.status.value}")
+        assert report.status == HealthStatus.UNHEALTHY
+        assert report.http_status_code == 503
 
-    print("  [PASS] Unhealthy scenario detected")
+        print("  [PASS] Unhealthy scenario detected")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_degraded_scenario():
     """Show degraded status (partially healthy)."""
     print("\n--- Section 4: Degraded Scenario ---")
 
-    registry = HealthCheckRegistry()
-    registry.register("database", create_db_check(connected=True), readiness=True)
-    registry.register("cache", create_cache_check(hit_rate=0.65), readiness=True)
+    try:
+        registry = HealthCheckRegistry()
+        registry.register("database", create_db_check(connected=True), readiness=True)
+        registry.register("cache", create_cache_check(hit_rate=0.65), readiness=True)
 
-    report = registry.run_all()
-    print(f"  Status: {report.status.value}")
-    for c in report.checks:
-        print(f"    {c.name}: {c.status.value}")
-    assert report.status == HealthStatus.DEGRADED
-    assert report.http_status_code == 200
+        report = registry.run_all()
+        print(f"  Status: {report.status.value}")
+        for c in report.checks:
+            print(f"    {c.name}: {c.status.value}")
+        assert report.status == HealthStatus.DEGRADED
+        assert report.http_status_code == 200
 
-    print("  [PASS] Degraded scenario detected")
+        print("  [PASS] Degraded scenario detected")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_liveness_vs_readiness():
     """Show difference between liveness and readiness probes."""
     print("\n--- Section 5: Liveness vs Readiness ---")
 
-    registry = HealthCheckRegistry()
+    try:
+        registry = HealthCheckRegistry()
 
-    registry.register(
-        "disk", create_disk_check(usage_pct=50),
-        liveness=True, readiness=False,
-    )
-    registry.register(
-        "database", create_db_check(connected=False),
-        liveness=False, readiness=True,
-    )
-    registry.register(
-        "external_api", create_external_api_check(reachable=True),
-        liveness=False, readiness=True,
-    )
+        registry.register(
+            "disk", create_disk_check(usage_pct=50),
+            liveness=True, readiness=False,
+        )
+        registry.register(
+            "database", create_db_check(connected=False),
+            liveness=False, readiness=True,
+        )
+        registry.register(
+            "external_api", create_external_api_check(reachable=True),
+            liveness=False, readiness=True,
+        )
 
-    live_report = registry.run_liveness()
-    print(f"  Liveness: {live_report.status.value} (HTTP {live_report.http_status_code})")
-    assert live_report.status == HealthStatus.HEALTHY
-    assert live_report.http_status_code == 200
+        live_report = registry.run_liveness()
+        print(f"  Liveness: {live_report.status.value} (HTTP {live_report.http_status_code})")
+        assert live_report.status == HealthStatus.HEALTHY
+        assert live_report.http_status_code == 200
 
-    ready_report = registry.run_readiness()
-    print(f"  Readiness: {ready_report.status.value} (HTTP {ready_report.http_status_code})")
-    for c in ready_report.checks:
-        print(f"    {c.name}: {c.status.value}")
-    assert ready_report.status == HealthStatus.UNHEALTHY
-    assert ready_report.http_status_code == 503
+        ready_report = registry.run_readiness()
+        print(f"  Readiness: {ready_report.status.value} (HTTP {ready_report.http_status_code})")
+        for c in ready_report.checks:
+            print(f"    {c.name}: {c.status.value}")
+        assert ready_report.status == HealthStatus.UNHEALTHY
+        assert ready_report.http_status_code == 503
 
-    print("  Kubernetes: liveness OK -> don't restart pod")
-    print("  Kubernetes: readiness FAIL -> remove from load balancer")
-    print("  [PASS] Liveness vs readiness works")
+        print("  Kubernetes: liveness OK -> don't restart pod")
+        print("  Kubernetes: readiness FAIL -> remove from load balancer")
+        print("  [PASS] Liveness vs readiness works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_health_endpoints():
     """Show HTTP endpoint integration."""
     print("\n--- Section 6: Health Endpoints ---")
 
-    registry = HealthCheckRegistry()
-    registry.register("database", create_db_check(connected=True), readiness=True)
-    registry.register("cache", create_cache_check(hit_rate=0.95), readiness=True)
-    registry.register("disk", create_disk_check(usage_pct=70), liveness=True)
+    try:
+        registry = HealthCheckRegistry()
+        registry.register("database", create_db_check(connected=True), readiness=True)
+        registry.register("cache", create_cache_check(hit_rate=0.95), readiness=True)
+        registry.register("disk", create_disk_check(usage_pct=70), liveness=True)
 
-    endpoints = HealthEndpoints(registry)
+        endpoints = HealthEndpoints(registry)
 
-    resp = endpoints.handle_health()
-    print(f"  GET /health -> {resp.status_code}")
-    print(f"    status: {resp.body['status']}")
-    print(f"    checks: {len(resp.body['checks'])}")
-    assert resp.status_code == 200
-    assert resp.body["status"] == "healthy"
+        resp = endpoints.handle_health()
+        print(f"  GET /health -> {resp.status_code}")
+        print(f"    status: {resp.body['status']}")
+        print(f"    checks: {len(resp.body['checks'])}")
+        assert resp.status_code == 200
+        assert resp.body["status"] == "healthy"
 
-    resp2 = endpoints.handle_liveness()
-    print(f"  GET /health/live -> {resp2.status_code}")
-    assert resp2.status_code == 200
+        resp2 = endpoints.handle_liveness()
+        print(f"  GET /health/live -> {resp2.status_code}")
+        assert resp2.status_code == 200
 
-    resp3 = endpoints.handle_readiness()
-    print(f"  GET /health/ready -> {resp3.status_code}")
-    assert resp3.status_code == 200
+        resp3 = endpoints.handle_readiness()
+        print(f"  GET /health/ready -> {resp3.status_code}")
+        assert resp3.status_code == 200
 
-    print("  [PASS] Health endpoints work")
+        print("  [PASS] Health endpoints work")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 def demo_check_exception_handling():
     """Show that checks that raise exceptions are caught gracefully."""
     print("\n--- Section 7: Check Exception Handling ---")
 
-    registry = HealthCheckRegistry()
+    try:
+        registry = HealthCheckRegistry()
 
-    def broken_check() -> CheckResult:
-        raise ConnectionError("Cannot reach service")
+        def broken_check() -> CheckResult:
+            raise ConnectionError("Cannot reach service")
 
-    registry.register("broken_service", broken_check, readiness=True)
-    registry.register("database", create_db_check(connected=True), readiness=True)
+        registry.register("broken_service", broken_check, readiness=True)
+        registry.register("database", create_db_check(connected=True), readiness=True)
 
-    report = registry.run_all()
-    print(f"  Status: {report.status.value}")
-    for c in report.checks:
-        print(f"    {c.name}: {c.status.value} -- {c.details}")
-    assert report.status == HealthStatus.UNHEALTHY
+        report = registry.run_all()
+        print(f"  Status: {report.status.value}")
+        for c in report.checks:
+            print(f"    {c.name}: {c.status.value} -- {c.details}")
+        assert report.status == HealthStatus.UNHEALTHY
 
-    broken = [c for c in report.checks if c.name == "broken_service"][0]
-    assert broken.status == HealthStatus.UNHEALTHY
-    assert "Cannot reach service" in broken.details["error"]
+        broken = [c for c in report.checks if c.name == "broken_service"][0]
+        assert broken.status == HealthStatus.UNHEALTHY
+        assert "Cannot reach service" in broken.details["error"]
 
-    print("  [PASS] Check exceptions handled gracefully")
+        print("  [PASS] Check exceptions handled gracefully")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
 
 # ===========================================================================
@@ -497,7 +518,7 @@ def main():
     print("  - Separate liveness and readiness probes")
     print("  - HTTP endpoints with proper status codes (200/503)")
     print("  - Graceful handling of checks that throw exceptions")
-    print("\nAll 7 sections passed. Health check endpoints mastered!")
+    print("\nAll 7 sections attempted. Health check endpoints skeleton ready!")
     print("Next up: Kata 74 -- rate limiting!")
 
 

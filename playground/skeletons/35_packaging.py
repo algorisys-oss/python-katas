@@ -443,27 +443,42 @@ if __name__ == "__main__":
 
     # --- Section 1: pyproject.toml Anatomy ---
     print("--- Section 1: pyproject.toml Anatomy ---")
-    demo_pyproject_anatomy()
+    try:
+        demo_pyproject_anatomy()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 2: Package Structure ---
     print("--- Section 2: Package Structure Simulation ---")
-    demo_package_structure()
+    try:
+        demo_package_structure()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 3: Version Management ---
     print("--- Section 3: Version Management ---")
-    demo_version_management()
+    try:
+        demo_version_management()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 4: Entry Points ---
     print("--- Section 4: Entry Points & console_scripts ---")
-    demo_entry_points()
+    try:
+        demo_entry_points()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 5: Build Pipeline ---
     print("--- Section 5: Build Pipeline Simulation ---")
-    demo_build_pipeline()
+    try:
+        demo_build_pipeline()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Summary ---

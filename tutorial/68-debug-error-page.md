@@ -45,6 +45,7 @@ def extract_frames(exc_info):
         function = frame.f_code.co_name
 
         # Get source code context
+        start_line = max(1, lineno - 5)
         code_lines = []
         for i in range(lineno - 5, lineno + 6):
             line = linecache.getline(filename, i)

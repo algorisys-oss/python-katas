@@ -291,27 +291,42 @@ if __name__ == "__main__":
 
     # --- Section 1: __dict__ vs __slots__ ---
     print("--- Section 1: __dict__ vs __slots__ Comparison ---")
-    demo_dict_vs_slots()
+    try:
+        demo_dict_vs_slots()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 2: Memory Layout ---
     print("--- Section 2: Memory Layout Exploration ---")
-    demo_memory_layout()
+    try:
+        demo_memory_layout()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 3: Weakref Compatibility ---
     print("--- Section 3: Weakref Compatibility ---")
-    demo_weakref_compatibility()
+    try:
+        demo_weakref_compatibility()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 4: Bulk Profiling ---
     print("--- Section 4: Bulk Memory Profiling ---")
-    demo_bulk_profiling()
+    try:
+        demo_bulk_profiling()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 5: Slots with Inheritance ---
     print("--- Section 5: Slots with Inheritance ---")
-    demo_slots_inheritance()
+    try:
+        demo_slots_inheritance()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Summary ---

@@ -520,13 +520,31 @@ async def demo_binary_messages():
     print("  [PASS] Binary messages work")
 
 
+async def _run_with_timeout(coro, label):
+    """Run a coroutine with a 3-second timeout; print friendly message on failure."""
+    try:
+        await asyncio.wait_for(coro, timeout=3.0)
+    except asyncio.TimeoutError:
+        print(f"  ❌ Not yet implemented: {label} timed out (stubs not returning data)")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+
 async def async_main():
-    demo_websocket_scope()
-    demo_message_types()
-    await demo_raw_asgi_app()
-    await demo_websocket_connection()
-    await demo_disconnect_handling()
-    await demo_binary_messages()
+    try:
+        demo_websocket_scope()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_message_types()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    await _run_with_timeout(demo_raw_asgi_app(), "demo_raw_asgi_app")
+    await _run_with_timeout(demo_websocket_connection(), "demo_websocket_connection")
+    await _run_with_timeout(demo_disconnect_handling(), "demo_disconnect_handling")
+    await _run_with_timeout(demo_binary_messages(), "demo_binary_messages")
 
 
 def main():
@@ -541,7 +559,7 @@ def main():
     print("  - Text, binary, and JSON message support")
     print("  - Disconnect handling with WebSocketDisconnect exception")
     print("  - Connection state tracking (connecting/connected/disconnected)")
-    print("\nAll 6 sections passed. ASGI WebSocket mastered!")
+    print("\nImplement the TODOs above to make all 6 sections pass!")
     print("Next up: Kata 60 -- WebSocket routes & handlers!")
 
 

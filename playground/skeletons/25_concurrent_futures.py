@@ -246,36 +246,57 @@ if __name__ == "__main__":
 
     # --- Section 1: ThreadPoolExecutor ---
     print("--- Section 1: ThreadPoolExecutor (Parallel I/O) ---")
-    demo_thread_pool()
+    try:
+        demo_thread_pool()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 2: ProcessPoolExecutor ---
     print("--- Section 2: ProcessPoolExecutor (CPU-Bound) ---")
-    demo_process_pool()
+    try:
+        demo_process_pool()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 3: submit() + as_completed() ---
     print("--- Section 3: submit() + as_completed() (Progress Reporting) ---")
-    demo_as_completed()
+    try:
+        demo_as_completed()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 4: Exception Handling ---
     print("--- Section 4: Exception Handling ---")
-    demo_exception_handling()
+    try:
+        demo_exception_handling()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 5: Timeouts and Cancellation ---
     print("--- Section 5: Timeouts and Cancellation ---")
-    demo_timeouts()
+    try:
+        demo_timeouts()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Section 6: wait() with FIRST_COMPLETED ---
     print("--- Section 6: wait() with FIRST_COMPLETED ---")
-    demo_wait()
+    try:
+        demo_wait()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     # --- Bonus: Future inspection ---
-    demo_future_inspection()
+    try:
+        demo_future_inspection()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (future inspection): {e}")
 
     # --- Summary ---
     print("--- Summary ---")
@@ -288,4 +309,4 @@ if __name__ == "__main__":
     print("  - wait(): FIRST_COMPLETED, FIRST_EXCEPTION, ALL_COMPLETED")
     print("  - Context manager: always use 'with' for clean shutdown")
     print()
-    print("All 6 sections passed. concurrent.futures mastered!")
+    print("Skeleton run complete. Implement the TODOs above to make all sections pass!")

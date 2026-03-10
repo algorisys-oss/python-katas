@@ -454,23 +454,38 @@ def demo_auth_middleware():
 
 def main():
     print("--- Section 1: Simulated ASGI Types ---")
-    demo_asgi_types()
+    try:
+        demo_asgi_types()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 2: Base Middleware & The Onion Model ---")
-    demo_base_middleware()
+    try:
+        demo_base_middleware()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 3: Practical Middlewares ---")
-    demo_practical_middlewares()
+    try:
+        demo_practical_middlewares()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 4: Composing the Middleware Stack ---")
-    demo_middleware_stack()
+    try:
+        demo_middleware_stack()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 5: Short-Circuit Middleware (Auth) ---")
-    demo_auth_middleware()
+    try:
+        demo_auth_middleware()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Summary ---")

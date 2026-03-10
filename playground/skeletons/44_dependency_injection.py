@@ -445,31 +445,52 @@ def demo_dependency_graph():
 
 def main():
     print("--- Section 1: The Depends Marker ---")
-    demo_depends_marker()
+    try:
+        demo_depends_marker()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 2: Basic Dependency Resolution ---")
-    demo_basic_resolution()
+    try:
+        demo_basic_resolution()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 3: Dependency Chains ---")
-    demo_dependency_chains()
+    try:
+        demo_dependency_chains()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 4: Per-Request Caching ---")
-    demo_caching()
+    try:
+        demo_caching()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 5: Dependency Overrides (Testing) ---")
-    demo_overrides()
+    try:
+        demo_overrides()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 6: Practical Example -- Mini API ---")
-    demo_practical_api()
+    try:
+        demo_practical_api()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 7: Visualizing the Dependency Graph ---")
-    demo_dependency_graph()
+    try:
+        demo_dependency_graph()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Summary ---")

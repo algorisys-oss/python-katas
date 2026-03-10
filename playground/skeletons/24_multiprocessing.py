@@ -109,134 +109,155 @@ if __name__ == "__main__":
     # ------------------------------------------------------------------
     print("\n--- 1. Pool.map() -- parallel squares ---")
 
-    numbers = list(range(16))
-    # TODO: create a Pool with 2 processes, use pool.map(square, numbers)
-    # HINT: with Pool(processes=2) as pool: results = pool.map(square, numbers)
-    results = []  # replace with Pool.map result
+    try:
+        numbers = list(range(16))
+        # TODO: create a Pool with 2 processes, use pool.map(square, numbers)
+        # HINT: with Pool(processes=2) as pool: results = pool.map(square, numbers)
+        results = []  # replace with Pool.map result
 
-    print(f"Input:   {numbers}")
-    print(f"Squares: {results}")
-    assert results == [n * n for n in numbers], "Pool.map squares failed"
-    print("PASS: Pool.map computed all squares correctly")
+        print(f"Input:   {numbers}")
+        print(f"Squares: {results}")
+        assert results == [n * n for n in numbers], "Pool.map squares failed"
+        print("PASS: Pool.map computed all squares correctly")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"❌ Not yet implemented: {e}")
 
     # ------------------------------------------------------------------
     # 1b. Pool -- chunked parallel sum of squares
     # ------------------------------------------------------------------
     print("\n--- 1b. Pool -- chunked parallel sum of squares ---")
 
-    chunk_size = 25
-    chunks = [(i, i + chunk_size) for i in range(0, 100, chunk_size)]
-    # TODO: use Pool.map(sum_range, chunks) to compute partial sums
-    # TODO: sum the partial_sums to get total
-    partial_sums = []  # replace with Pool.map result
-    total = 0  # replace with sum(partial_sums)
+    try:
+        chunk_size = 25
+        chunks = [(i, i + chunk_size) for i in range(0, 100, chunk_size)]
+        # TODO: use Pool.map(sum_range, chunks) to compute partial sums
+        # TODO: sum the partial_sums to get total
+        partial_sums = []  # replace with Pool.map result
+        total = 0  # replace with sum(partial_sums)
 
-    expected = sum(i * i for i in range(100))
-    print(f"Chunks: {chunks}")
-    print(f"Partial sums: {partial_sums}")
-    print(f"Total sum of squares 0..99: {total}")
-    assert total == expected, f"Expected {expected}, got {total}"
-    print("PASS: Parallel reduction matches sequential result")
+        expected = sum(i * i for i in range(100))
+        print(f"Chunks: {chunks}")
+        print(f"Partial sums: {partial_sums}")
+        print(f"Total sum of squares 0..99: {total}")
+        assert total == expected, f"Expected {expected}, got {total}"
+        print("PASS: Parallel reduction matches sequential result")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"❌ Not yet implemented: {e}")
 
     # ------------------------------------------------------------------
     # 2. Queue -- producer-consumer
     # ------------------------------------------------------------------
     print("\n--- 2. Queue -- producer-consumer ---")
 
-    work_queue: Queue = Queue()
-    result_queue: Queue = Queue()
-    items = ["alpha", "beta", "gamma", "delta"]
+    try:
+        work_queue: Queue = Queue()
+        result_queue: Queue = Queue()
+        items = ["alpha", "beta", "gamma", "delta"]
 
-    # TODO: create Process for queue_producer and queue_consumer
-    # TODO: start both, join both
-    # TODO: get results from result_queue
-    # HINT: Process(target=queue_producer, args=(work_queue, items))
-    results = []  # replace with result_queue.get()
+        # TODO: create Process for queue_producer and queue_consumer
+        # TODO: start both, join both
+        # TODO: get results from result_queue
+        # HINT: Process(target=queue_producer, args=(work_queue, items))
+        results = []  # replace with result_queue.get()
 
-    print(f"Input:    {items}")
-    print(f"Produced: {results}")
-    assert results == ["processed:ALPHA", "processed:BETA", "processed:GAMMA", "processed:DELTA"]
-    print("PASS: Queue producer-consumer pipeline works")
+        print(f"Input:    {items}")
+        print(f"Produced: {results}")
+        assert results == ["processed:ALPHA", "processed:BETA", "processed:GAMMA", "processed:DELTA"]
+        print("PASS: Queue producer-consumer pipeline works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"❌ Not yet implemented: {e}")
 
     # ------------------------------------------------------------------
     # 3. Pipe -- point-to-point communication
     # ------------------------------------------------------------------
     print("\n--- 3. Pipe -- point-to-point ---")
 
-    # TODO: create a Pipe() -- returns (parent_conn, child_conn)
-    # TODO: spawn a Process running pipe_sender with child_conn
-    # TODO: call pipe_receiver(parent_conn) in main process
-    # TODO: join the sender process
-    # HINT: parent_conn, child_conn = Pipe()
-    messages = []  # replace with pipe_receiver result
+    try:
+        # TODO: create a Pipe() -- returns (parent_conn, child_conn)
+        # TODO: spawn a Process running pipe_sender with child_conn
+        # TODO: call pipe_receiver(parent_conn) in main process
+        # TODO: join the sender process
+        # HINT: parent_conn, child_conn = Pipe()
+        messages = []  # replace with pipe_receiver result
 
-    for msg in messages:
-        print(f"  Received: {msg}")
+        for msg in messages:
+            print(f"  Received: {msg}")
 
-    assert len(messages) == 3
-    assert messages[0]["msg"] == "hello from child"
-    assert messages[1]["values"] == [10, 20, 30]
-    assert messages[2]["type"] == "done"
-    print("PASS: Pipe communication works")
+        assert len(messages) == 3
+        assert messages[0]["msg"] == "hello from child"
+        assert messages[1]["values"] == [10, 20, 30]
+        assert messages[2]["type"] == "done"
+        print("PASS: Pipe communication works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"❌ Not yet implemented: {e}")
 
     # ------------------------------------------------------------------
     # 4. Value + Lock -- shared counter (safe)
     # ------------------------------------------------------------------
     print("\n--- 4. Value + Lock -- shared counter ---")
 
-    # TODO: create Value('i', 0) and Lock()
-    # TODO: spawn 4 processes each calling increment_counter with 1000 increments
-    # TODO: start all, join all
-    # HINT: counter = Value('i', 0); lock = Lock()
-    increments_per_process = 1000
-    num_processes = 4
-    counter_value = 0  # replace with counter.value after joining
+    try:
+        # TODO: create Value('i', 0) and Lock()
+        # TODO: spawn 4 processes each calling increment_counter with 1000 increments
+        # TODO: start all, join all
+        # HINT: counter = Value('i', 0); lock = Lock()
+        increments_per_process = 1000
+        num_processes = 4
+        counter_value = 0  # replace with counter.value after joining
 
-    expected_count = increments_per_process * num_processes
-    print(f"Expected: {expected_count}")
-    print(f"Actual:   {counter_value}")
-    assert counter_value == expected_count, f"Race condition! Got {counter_value}"
-    print("PASS: Shared counter with Lock is correct")
+        expected_count = increments_per_process * num_processes
+        print(f"Expected: {expected_count}")
+        print(f"Actual:   {counter_value}")
+        assert counter_value == expected_count, f"Race condition! Got {counter_value}"
+        print("PASS: Shared counter with Lock is correct")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"❌ Not yet implemented: {e}")
 
     # ------------------------------------------------------------------
     # 5. Manager -- shared dict
     # ------------------------------------------------------------------
     print("\n--- 5. Manager -- shared dict ---")
 
-    # TODO: create a Manager context, get a manager.dict()
-    # TODO: spawn 4 processes calling manager_worker with keys "item_0".."item_3" and values 1..4
-    # TODO: start all, join all, convert to regular dict
-    # HINT: with Manager() as manager: shared_dict = manager.dict()
-    result = {}  # replace with dict(shared_dict)
+    try:
+        # TODO: create a Manager context, get a manager.dict()
+        # TODO: spawn 4 processes calling manager_worker with keys "item_0".."item_3" and values 1..4
+        # TODO: start all, join all, convert to regular dict
+        # HINT: with Manager() as manager: shared_dict = manager.dict()
+        result = {}  # replace with dict(shared_dict)
 
-    print(f"Shared dict: {result}")
-    assert result == {"item_0": 1, "item_1": 4, "item_2": 9, "item_3": 16}
-    print("PASS: Manager dict shared across processes")
+        print(f"Shared dict: {result}")
+        assert result == {"item_0": 1, "item_1": 4, "item_2": 9, "item_3": 16}
+        print("PASS: Manager dict shared across processes")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"❌ Not yet implemented: {e}")
 
     # ------------------------------------------------------------------
     # 6. Process basics -- spawn and join
     # ------------------------------------------------------------------
     print("\n--- 6. Process basics ---")
 
-    result_q: Queue = Queue()
+    try:
+        result_q: Queue = Queue()
 
-    def basic_worker(name: str, q: Queue):
-        q.put(f"Hello from {name} (pid will differ from main)")
+        def basic_worker(name: str, q: Queue):
+            q.put(f"Hello from {name} (pid will differ from main)")
 
-    # TODO: create a Process targeting basic_worker, start it, join it
-    # TODO: get the message from result_q
-    # HINT: p = Process(target=basic_worker, args=("worker-1", result_q))
-    msg = ""  # replace with result_q.get()
+        # TODO: create a Process targeting basic_worker, start it, join it
+        # TODO: get the message from result_q
+        # HINT: p = Process(target=basic_worker, args=("worker-1", result_q))
+        msg = ""  # replace with result_q.get()
 
-    print(f"  {msg}")
-    assert "Hello from worker-1" in msg
-    print("PASS: Basic Process spawn and join works")
+        print(f"  {msg}")
+        assert "Hello from worker-1" in msg
+        print("PASS: Basic Process spawn and join works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"❌ Not yet implemented: {e}")
 
     # ------------------------------------------------------------------
     # Summary
     # ------------------------------------------------------------------
     print("\n" + "=" * 60)
-    print("ALL MULTIPROCESSING TESTS PASSED")
+    print("SKELETON RUN COMPLETE")
     print("=" * 60)
     print("""
 Key takeaways:

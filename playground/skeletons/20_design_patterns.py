@@ -315,262 +315,280 @@ if __name__ == "__main__":
     # --- Section 1: Factory Pattern ---
     print("--- Section 1: Factory Pattern ---")
 
-    test_data = {"name": "Alice", "age": 30}
-
-    json_ser = create_serializer("json")
-    xml_ser = create_serializer("xml")
-    csv_ser = create_serializer("csv")
-
-    json_result = json_ser(test_data)
-    xml_result = xml_ser(test_data)
-    csv_result = csv_ser(test_data)
-
-    print("  JSON-style factory:")
-    print(f'    create_serializer("json"): {json_result}')
-    print(f'    create_serializer("xml"):  {xml_result}')
-    print(f'    create_serializer("csv"):  {csv_result}')
-
-    assert json_result == '{"name": "Alice", "age": 30}'
-    assert xml_result == "<data><name>Alice</name><age>30</age></data>"
-    assert csv_result == "name,age\nAlice,30"
-
-    # Register a new format dynamically
-    @register_serializer("yaml")
-    def _yaml_serializer(data: dict) -> str:
-        return "\n".join(f"{k}: {v}" for k, v in data.items())
-
-    yaml_ser = create_serializer("yaml")
-    yaml_result = yaml_ser(test_data)
-
-    print("  Factory with registration:")
-    print("    Registered format 'yaml' dynamically")
-    print(f'    create_serializer("yaml"): {yaml_result}')
-
-    assert yaml_result == "name: Alice\nage: 30"
-
-    # Test error for unknown format
     try:
-        create_serializer("unknown")
-        assert False, "Should have raised ValueError"
-    except ValueError:
-        pass
+        test_data = {"name": "Alice", "age": 30}
 
-    print("  Factory pattern -- no base class, no abstract methods, just functions.")
+        json_ser = create_serializer("json")
+        xml_ser = create_serializer("xml")
+        csv_ser = create_serializer("csv")
+
+        json_result = json_ser(test_data)
+        xml_result = xml_ser(test_data)
+        csv_result = csv_ser(test_data)
+
+        print("  JSON-style factory:")
+        print(f'    create_serializer("json"): {json_result}')
+        print(f'    create_serializer("xml"):  {xml_result}')
+        print(f'    create_serializer("csv"):  {csv_result}')
+
+        assert json_result == '{"name": "Alice", "age": 30}'
+        assert xml_result == "<data><name>Alice</name><age>30</age></data>"
+        assert csv_result == "name,age\nAlice,30"
+
+        # Register a new format dynamically
+        @register_serializer("yaml")
+        def _yaml_serializer(data: dict) -> str:
+            return "\n".join(f"{k}: {v}" for k, v in data.items())
+
+        yaml_ser = create_serializer("yaml")
+        yaml_result = yaml_ser(test_data)
+
+        print("  Factory with registration:")
+        print("    Registered format 'yaml' dynamically")
+        print(f'    create_serializer("yaml"): {yaml_result}')
+
+        assert yaml_result == "name: Alice\nage: 30"
+
+        # Test error for unknown format
+        try:
+            create_serializer("unknown")
+            assert False, "Should have raised ValueError"
+        except ValueError:
+            pass
+
+        print("  Factory pattern -- no base class, no abstract methods, just functions.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 2: Strategy Pattern ---
     print("--- Section 2: Strategy Pattern ---")
 
-    order1 = Order(100.00)
-    order2 = Order(100.00, discount=percentage_discount(20))
-    order3 = Order(100.00, discount=fixed_discount(15))
-    order4 = Order(100.00, discount=lambda p: round(p * 0.9, 2))
+    try:
+        order1 = Order(100.00)
+        order2 = Order(100.00, discount=percentage_discount(20))
+        order3 = Order(100.00, discount=fixed_discount(15))
+        order4 = Order(100.00, discount=lambda p: round(p * 0.9, 2))
 
-    print(f"  No discount:  Order(100.00) = {order1.total():.2f}")
-    print(f"  20% off:      Order(100.00) = {order2.total():.2f}")
-    print(f"  Fixed $15 off: Order(100.00) = {order3.total():.2f}")
-    print(f"  Lambda 10% off: Order(100.00) = {order4.total():.2f}")
+        print(f"  No discount:  Order(100.00) = {order1.total():.2f}")
+        print(f"  20% off:      Order(100.00) = {order2.total():.2f}")
+        print(f"  Fixed $15 off: Order(100.00) = {order3.total():.2f}")
+        print(f"  Lambda 10% off: Order(100.00) = {order4.total():.2f}")
 
-    assert order1.total() == 100.00
-    assert order2.total() == 80.00
-    assert order3.total() == 85.00
-    assert order4.total() == 90.00
+        assert order1.total() == 100.00
+        assert order2.total() == 80.00
+        assert order3.total() == 85.00
+        assert order4.total() == 90.00
 
-    # Strategy can be swapped at runtime
-    order = Order(100.00, discount=percentage_discount(20))
-    before = order.total()
-    order.discount = fixed_discount(15)
-    after = order.total()
+        # Strategy can be swapped at runtime
+        order = Order(100.00, discount=percentage_discount(20))
+        before = order.total()
+        order.discount = fixed_discount(15)
+        after = order.total()
 
-    print("  Strategy swapped at runtime:")
-    print(f"    Before swap: {before:.2f}")
-    print(f"    After swap:  {after:.2f}")
+        print("  Strategy swapped at runtime:")
+        print(f"    Before swap: {before:.2f}")
+        print(f"    After swap:  {after:.2f}")
 
-    assert before == 80.00
-    assert after == 85.00
+        assert before == 80.00
+        assert after == 85.00
 
-    print("  Strategy pattern -- callables replace interface hierarchies.")
+        print("  Strategy pattern -- callables replace interface hierarchies.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 3: Observer Pattern ---
     print("--- Section 3: Observer Pattern ---")
 
-    emitter = EventEmitter()
-    received_events: list[tuple[str, Any]] = []
+    try:
+        emitter = EventEmitter()
+        received_events: list[tuple[str, Any]] = []
 
-    def login_handler(username: str):
-        msg = f"User logged in: {username}"
-        received_events.append(("login", username))
-        print(f"    [login_handler] {msg}")
+        def login_handler(username: str):
+            msg = f"User logged in: {username}"
+            received_events.append(("login", username))
+            print(f"    [login_handler] {msg}")
 
-    def audit_handler(username: str):
-        msg = f"AUDIT: user_login -- {username}"
-        received_events.append(("audit", username))
-        print(f"    [audit_handler] {msg}")
+        def audit_handler(username: str):
+            msg = f"AUDIT: user_login -- {username}"
+            received_events.append(("audit", username))
+            print(f"    [audit_handler] {msg}")
 
-    def order_handler(order_id: str, username: str):
-        msg = f"Order placed: {order_id} by {username}"
-        received_events.append(("order", order_id))
-        print(f"    [order_handler] {msg}")
+        def order_handler(order_id: str, username: str):
+            msg = f"Order placed: {order_id} by {username}"
+            received_events.append(("order", order_id))
+            print(f"    [order_handler] {msg}")
 
-    emitter.on("user_login", login_handler)
-    emitter.on("user_login", audit_handler)
-    emitter.on("order_placed", order_handler)
+        emitter.on("user_login", login_handler)
+        emitter.on("user_login", audit_handler)
+        emitter.on("order_placed", order_handler)
 
-    print("  Emitting 'user_login' event...")
-    emitter.emit("user_login", "alice")
-    assert len(received_events) == 2
-    assert received_events[0] == ("login", "alice")
-    assert received_events[1] == ("audit", "alice")
+        print("  Emitting 'user_login' event...")
+        emitter.emit("user_login", "alice")
+        assert len(received_events) == 2
+        assert received_events[0] == ("login", "alice")
+        assert received_events[1] == ("audit", "alice")
 
-    print("  Emitting 'order_placed' event...")
-    emitter.emit("order_placed", "order-42", "alice")
-    assert len(received_events) == 3
-    assert received_events[2] == ("order", "order-42")
+        print("  Emitting 'order_placed' event...")
+        emitter.emit("order_placed", "order-42", "alice")
+        assert len(received_events) == 3
+        assert received_events[2] == ("order", "order-42")
 
-    # Weak reference cleanup demo
-    print("  Weak reference cleanup:")
+        # Weak reference cleanup demo
+        print("  Weak reference cleanup:")
 
-    weak_emitter = EventEmitter()
+        weak_emitter = EventEmitter()
 
-    class TempObserver:
-        def on_event(self, data):
-            pass
+        class TempObserver:
+            def on_event(self, data):
+                pass
 
-    observer = TempObserver()
-    weak_emitter.on("test", observer.on_event)
-    print(f"    Listeners before delete: {weak_emitter.listener_count('test')}")
-    assert weak_emitter.listener_count("test") == 1
+        observer = TempObserver()
+        weak_emitter.on("test", observer.on_event)
+        print(f"    Listeners before delete: {weak_emitter.listener_count('test')}")
+        assert weak_emitter.listener_count("test") == 1
 
-    del observer  # Should trigger weak reference cleanup
-    print(f"    Listeners after delete: {weak_emitter.listener_count('test')}")
-    assert weak_emitter.listener_count("test") == 0
+        del observer  # Should trigger weak reference cleanup
+        print(f"    Listeners after delete: {weak_emitter.listener_count('test')}")
+        assert weak_emitter.listener_count("test") == 0
 
-    print("  Observer pattern -- EventEmitter with weak reference support.")
+        print("  Observer pattern -- EventEmitter with weak reference support.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 4: Singleton Pattern ---
     print("--- Section 4: Singleton Pattern ---")
 
-    # Module-level singleton
-    config1 = app_config
-    config2 = app_config
-    config1.debug = True
+    try:
+        # Module-level singleton
+        config1 = app_config
+        config2 = app_config
+        config1.debug = True
 
-    print("  Module-level singleton:")
-    print(f"    config1 is config2: {config1 is config2}")
-    print(f"    Setting persists across imports: {config2.debug}")
-    assert config1 is config2
-    assert config2.debug is True
+        print("  Module-level singleton:")
+        print(f"    config1 is config2: {config1 is config2}")
+        print(f"    Setting persists across imports: {config2.debug}")
+        assert config1 is config2
+        assert config2.debug is True
 
-    # __new__ singleton
-    s1 = SingletonService()
-    s1.settings["key"] = "value"
-    s2 = SingletonService()
+        # __new__ singleton
+        s1 = SingletonService()
+        s1.settings["key"] = "value"
+        s2 = SingletonService()
 
-    print("  __new__ singleton:")
-    print(f"    s1 is s2: {s1 is s2}")
-    print(f"    s1.settings is s2.settings: {s1.settings is s2.settings}")
-    print(f"    State shared: {s2.settings.get('key') == 'value'}")
-    assert s1 is s2
-    assert s2.settings["key"] == "value"
+        print("  __new__ singleton:")
+        print(f"    s1 is s2: {s1 is s2}")
+        print(f"    s1.settings is s2.settings: {s1.settings is s2.settings}")
+        print(f"    State shared: {s2.settings.get('key') == 'value'}")
+        assert s1 is s2
+        assert s2.settings["key"] == "value"
 
-    print("  Singleton pattern -- module-level is preferred in Python.")
+        print("  Singleton pattern -- module-level is preferred in Python.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 5: Template Method Pattern ---
     print("--- Section 5: Template Method Pattern ---")
 
-    # ABC version
-    csv_input = "alice,30\nbob,25\ncharlie,35"
-    csv_pipeline = CsvUpperPipeline()
-    csv_result = csv_pipeline.run(csv_input)
+    try:
+        # ABC version
+        csv_input = "alice,30\nbob,25\ncharlie,35"
+        csv_pipeline = CsvUpperPipeline()
+        csv_result = csv_pipeline.run(csv_input)
 
-    print("  Pipeline 1 (CSV -> uppercase -> count):")
-    print(f"    Input:  {csv_input!r}")
-    print(f"    Output: {csv_result!r}")
-    assert csv_result == "Processed 3 records: ALICE, BOB, CHARLIE"
+        print("  Pipeline 1 (CSV -> uppercase -> count):")
+        print(f"    Input:  {csv_input!r}")
+        print(f"    Output: {csv_result!r}")
+        assert csv_result == "Processed 3 records: ALICE, BOB, CHARLIE"
 
-    # JSON pipeline
-    json_input = json.dumps([
-        {"name": "A", "score": 85},
-        {"name": "B", "score": 42},
-    ])
-    json_pipeline = JsonFilterPipeline()
-    json_result = json_pipeline.run(json_input)
+        # JSON pipeline
+        json_input = json.dumps([
+            {"name": "A", "score": 85},
+            {"name": "B", "score": 42},
+        ])
+        json_pipeline = JsonFilterPipeline()
+        json_result = json_pipeline.run(json_input)
 
-    print("  Pipeline 2 (JSON -> filter -> summary):")
-    print(f"    Input:  {json_input!r}")
-    print(f"    Output: {json_result!r}")
-    assert json_result == "High scorers: A"
+        print("  Pipeline 2 (JSON -> filter -> summary):")
+        print(f"    Input:  {json_input!r}")
+        print(f"    Output: {json_result!r}")
+        assert json_result == "High scorers: A"
 
-    # Function-injection version
-    flex_pipeline = FlexiblePipeline(
-        extract=lambda raw: raw.strip().split("\n"),
-        transform=lambda data: [line.upper() for line in data],
-        load=lambda data: f"Lines: {len(data)}",
-    )
-    flex_result = flex_pipeline.run("hello\nworld")
-    assert flex_result == "Lines: 2"
+        # Function-injection version
+        flex_pipeline = FlexiblePipeline(
+            extract=lambda raw: raw.strip().split("\n"),
+            transform=lambda data: [line.upper() for line in data],
+            load=lambda data: f"Lines: {len(data)}",
+        )
+        flex_result = flex_pipeline.run("hello\nworld")
+        assert flex_result == "Lines: 2"
 
-    print("  Template Method -- ABC version and function-injection version both work.")
+        print("  Template Method -- ABC version and function-injection version both work.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 6: Command Pattern (Undo/Redo) ---
     print("--- Section 6: Command Pattern (Undo/Redo) ---")
 
-    editor = TextEditor()
+    try:
+        editor = TextEditor()
 
-    editor.insert("Hello")
-    print(f"  insert 'Hello': content={editor.content!r}")
-    assert editor.content == "Hello"
+        editor.insert("Hello")
+        print(f"  insert 'Hello': content={editor.content!r}")
+        assert editor.content == "Hello"
 
-    editor.insert(" World")
-    print(f"  insert ' World': content={editor.content!r}")
-    assert editor.content == "Hello World"
+        editor.insert(" World")
+        print(f"  insert ' World': content={editor.content!r}")
+        assert editor.content == "Hello World"
 
-    editor.insert("!")
-    print(f"  insert '!': content={editor.content!r}")
-    assert editor.content == "Hello World!"
+        editor.insert("!")
+        print(f"  insert '!': content={editor.content!r}")
+        assert editor.content == "Hello World!"
 
-    editor.undo()
-    print(f"  undo: content={editor.content!r}")
-    assert editor.content == "Hello World"
+        editor.undo()
+        print(f"  undo: content={editor.content!r}")
+        assert editor.content == "Hello World"
 
-    editor.undo()
-    print(f"  undo: content={editor.content!r}")
-    assert editor.content == "Hello"
+        editor.undo()
+        print(f"  undo: content={editor.content!r}")
+        assert editor.content == "Hello"
 
-    editor.redo()
-    print(f"  redo: content={editor.content!r}")
-    assert editor.content == "Hello World"
+        editor.redo()
+        print(f"  redo: content={editor.content!r}")
+        assert editor.content == "Hello World"
 
-    editor.delete(5, 11)
-    print(f"  delete [5:11]: content={editor.content!r}")
-    assert editor.content == "Hello"
+        editor.delete(5, 11)
+        print(f"  delete [5:11]: content={editor.content!r}")
+        assert editor.content == "Hello"
 
-    editor.undo()
-    print(f"  undo delete: content={editor.content!r}")
-    assert editor.content == "Hello World"
+        editor.undo()
+        print(f"  undo delete: content={editor.content!r}")
+        assert editor.content == "Hello World"
 
-    print(f"  Command history: {editor.history_size} commands")
-    assert editor.history_size == 2
+        print(f"  Command history: {editor.history_size} commands")
+        assert editor.history_size == 2
 
-    # Redo stack is cleared after new action
-    editor2 = TextEditor()
-    editor2.insert("A")
-    editor2.insert("B")
-    editor2.undo()
-    assert editor2.content == "A"
-    editor2.insert("C")  # Clears redo stack
-    assert editor2.redo() is False  # Can't redo after new action
+        # Redo stack is cleared after new action
+        editor2 = TextEditor()
+        editor2.insert("A")
+        editor2.insert("B")
+        editor2.undo()
+        assert editor2.content == "A"
+        editor2.insert("C")  # Clears redo stack
+        assert editor2.redo() is False  # Can't redo after new action
 
-    print("  Command pattern -- closures capture state for undo/redo.")
+        print("  Command pattern -- closures capture state for undo/redo.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 

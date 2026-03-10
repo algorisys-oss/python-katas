@@ -401,19 +401,31 @@ def demo_edge_cases():
 
 def main():
     print("--- Section 1: Path Pattern Parsing ---")
-    demo_path_parsing()
+    try:
+        demo_path_parsing()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 2: Path Matching & Parameter Extraction ---")
-    demo_path_matching()
+    try:
+        demo_path_matching()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 3: Router with Path Parameters ---")
-    demo_router()
+    try:
+        demo_router()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 4: Edge Cases & Advanced Patterns ---")
-    demo_edge_cases()
+    try:
+        demo_edge_cases()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Summary ---")

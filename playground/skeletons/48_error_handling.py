@@ -550,12 +550,35 @@ def demo_custom_app_handlers():
 # ===========================================================================
 
 def main():
-    demo_http_exceptions()
-    demo_validation_errors()
-    demo_handler_registry()
-    demo_mro_lookup()
-    demo_app_integration()
-    demo_custom_app_handlers()
+    try:
+        demo_http_exceptions()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_validation_errors()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_handler_registry()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_mro_lookup()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_app_integration()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_custom_app_handlers()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print("\n--- Summary ---")
     print("Error handling gives our Ignite framework:")
@@ -566,7 +589,7 @@ def main():
     print("  - Default handlers for HTTP, validation, and generic errors")
     print("  - Custom handlers for business-specific exceptions")
     print("  - Seamless integration in the request processing pipeline")
-    print("\nAll 6 sections passed. Error handling & exception handlers mastered!")
+    print("\nImplement the TODOs above to make all 6 sections pass!")
     print("Next up: Kata 49 -- route decorators!")
 
 

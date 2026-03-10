@@ -304,280 +304,313 @@ if __name__ == "__main__":
     # --- Section 1: Basic ABC with @abstractmethod ---
     print("--- Section 1: Basic ABC with @abstractmethod ---")
 
-    # Cannot instantiate abstract class
     try:
-        Shape()
-    except TypeError as e:
-        print(f"  Shape() raises: {e}")
+        # Cannot instantiate abstract class
+        try:
+            Shape()
+        except TypeError as e:
+            print(f"  Shape() raises: {e}")
 
-    c = Circle(5)
-    r = Rectangle(3, 4)
+        c = Circle(5)
+        r = Rectangle(3, 4)
 
-    print(f"  {c.describe()}")
-    assert abs(c.area() - 78.5398) < 0.01
-    assert abs(c.perimeter() - 31.4159) < 0.01
+        print(f"  {c.describe()}")
+        assert abs(c.area() - 78.5398) < 0.01
+        assert abs(c.perimeter() - 31.4159) < 0.01
 
-    print(f"  {r.describe()}")
-    assert r.area() == 12.0
-    assert r.perimeter() == 14.0
+        print(f"  {r.describe()}")
+        assert r.area() == 12.0
+        assert r.perimeter() == 14.0
 
-    # Both are Shape instances
-    assert isinstance(c, Shape)
-    assert isinstance(r, Shape)
-    print(f"  isinstance(Circle(5), Shape) = True")
-    print(f"  isinstance(Rectangle(3,4), Shape) = True")
+        # Both are Shape instances
+        assert isinstance(c, Shape)
+        assert isinstance(r, Shape)
+        print(f"  isinstance(Circle(5), Shape) = True")
+        print(f"  isinstance(Rectangle(3,4), Shape) = True")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 2: Incomplete implementation caught at instantiation ---
     print("--- Section 2: Incomplete Implementation ---")
 
-    class BadShape(Shape):
-        def area(self) -> float:
-            return 0.0
-        # Missing perimeter()!
-
     try:
-        BadShape()
-    except TypeError as e:
-        print(f"  BadShape() raises: {e}")
-        assert "perimeter" in str(e)
+        class BadShape(Shape):
+            def area(self) -> float:
+                return 0.0
+            # Missing perimeter()!
+
+        try:
+            BadShape()
+        except TypeError as e:
+            print(f"  BadShape() raises: {e}")
+            assert "perimeter" in str(e)
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 3: Triangle (Heron's formula) ---
     print("--- Section 3: Triangle ---")
 
-    t = Triangle(3, 4, 5)
-    print(f"  {t.describe()}")
-    assert abs(t.area() - 6.0) < 0.01
-    assert t.perimeter() == 12.0
-
-    # Invalid triangle
     try:
-        Triangle(1, 2, 10)
-    except ValueError as e:
-        print(f"  Triangle(1,2,10) raises: {e}")
+        t = Triangle(3, 4, 5)
+        print(f"  {t.describe()}")
+        assert abs(t.area() - 6.0) < 0.01
+        assert t.perimeter() == 12.0
+
+        # Invalid triangle
+        try:
+            Triangle(1, 2, 10)
+        except ValueError as e:
+            print(f"  Triangle(1,2,10) raises: {e}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 4: Abstract properties ---
     print("--- Section 4: Abstract Properties ---")
 
-    # Cannot instantiate Animal directly
     try:
-        Animal()
-    except TypeError as e:
-        print(f"  Animal() raises: {e}")
+        # Cannot instantiate Animal directly
+        try:
+            Animal()
+        except TypeError as e:
+            print(f"  Animal() raises: {e}")
 
-    dog = Dog()
-    snake = Snake()
+        dog = Dog()
+        snake = Snake()
 
-    print(f"  {dog.describe()}")
-    assert dog.sound == "Woof"
-    assert dog.legs == 4
+        print(f"  {dog.describe()}")
+        assert dog.sound == "Woof"
+        assert dog.legs == 4
 
-    print(f"  {snake.describe()}")
-    assert snake.sound == "Hiss"
-    assert snake.legs == 0
+        print(f"  {snake.describe()}")
+        assert snake.sound == "Hiss"
+        assert snake.legs == 0
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 5: Virtual subclasses with register() ---
     print("--- Section 5: Virtual Subclasses (register) ---")
 
-    config = JsonConfig({"key": "value"})
+    try:
+        config = JsonConfig({"key": "value"})
 
-    print(f"  isinstance(JsonConfig(...), Serializable) = {isinstance(config, Serializable)}")
-    assert isinstance(config, Serializable)
+        print(f"  isinstance(JsonConfig(...), Serializable) = {isinstance(config, Serializable)}")
+        assert isinstance(config, Serializable)
 
-    print(f"  issubclass(JsonConfig, Serializable) = {issubclass(JsonConfig, Serializable)}")
-    assert issubclass(JsonConfig, Serializable)
+        print(f"  issubclass(JsonConfig, Serializable) = {issubclass(JsonConfig, Serializable)}")
+        assert issubclass(JsonConfig, Serializable)
 
-    # But JsonConfig is NOT in Serializable's MRO
-    print(f"  Serializable in JsonConfig.__mro__ = {Serializable in JsonConfig.__mro__}")
-    assert Serializable not in JsonConfig.__mro__
+        # But JsonConfig is NOT in Serializable's MRO
+        print(f"  Serializable in JsonConfig.__mro__ = {Serializable in JsonConfig.__mro__}")
+        assert Serializable not in JsonConfig.__mro__
 
-    # The serialize method still works
-    result = config.serialize()
-    print(f"  config.serialize() = {result!r}")
-    assert result == '{"key": "value"}'
+        # The serialize method still works
+        result = config.serialize()
+        print(f"  config.serialize() = {result!r}")
+        assert result == '{"key": "value"}'
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 6: __subclasshook__ ---
     print("--- Section 6: __subclasshook__ ---")
 
-    widget = HtmlWidget()
-    text = PlainText()
+    try:
+        widget = HtmlWidget()
+        text = PlainText()
 
-    print(f"  isinstance(HtmlWidget(), Renderable) = {isinstance(widget, Renderable)}")
-    assert isinstance(widget, Renderable)
+        print(f"  isinstance(HtmlWidget(), Renderable) = {isinstance(widget, Renderable)}")
+        assert isinstance(widget, Renderable)
 
-    print(f"  isinstance(PlainText(), Renderable) = {isinstance(text, Renderable)}")
-    assert not isinstance(text, Renderable)
+        print(f"  isinstance(PlainText(), Renderable) = {isinstance(text, Renderable)}")
+        assert not isinstance(text, Renderable)
 
-    print(f"  issubclass(HtmlWidget, Renderable) = {issubclass(HtmlWidget, Renderable)}")
-    assert issubclass(HtmlWidget, Renderable)
+        print(f"  issubclass(HtmlWidget, Renderable) = {issubclass(HtmlWidget, Renderable)}")
+        assert issubclass(HtmlWidget, Renderable)
 
-    print(f"  issubclass(PlainText, Renderable) = {issubclass(PlainText, Renderable)}")
-    assert not issubclass(PlainText, Renderable)
+        print(f"  issubclass(PlainText, Renderable) = {issubclass(PlainText, Renderable)}")
+        assert not issubclass(PlainText, Renderable)
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 7: ABCs vs Protocols ---
     print("--- Section 7: ABCs vs Protocols ---")
 
-    circle_abc = CircleDrawableABC()
-    square = Square()
+    try:
+        circle_abc = CircleDrawableABC()
+        square = Square()
 
-    # ABC: requires explicit inheritance
-    print(f"  isinstance(CircleDrawableABC(), DrawableABC) = {isinstance(circle_abc, DrawableABC)}")
-    assert isinstance(circle_abc, DrawableABC)
-    print(f"  isinstance(Square(), DrawableABC) = {isinstance(square, DrawableABC)}")
-    assert not isinstance(square, DrawableABC)
+        # ABC: requires explicit inheritance
+        print(f"  isinstance(CircleDrawableABC(), DrawableABC) = {isinstance(circle_abc, DrawableABC)}")
+        assert isinstance(circle_abc, DrawableABC)
+        print(f"  isinstance(Square(), DrawableABC) = {isinstance(square, DrawableABC)}")
+        assert not isinstance(square, DrawableABC)
 
-    # Protocol: checks structure
-    print(f"  isinstance(Square(), DrawableProto) = {isinstance(square, DrawableProto)}")
-    assert isinstance(square, DrawableProto)
-    print(f"  isinstance(CircleDrawableABC(), DrawableProto) = {isinstance(circle_abc, DrawableProto)}")
-    assert isinstance(circle_abc, DrawableProto)
+        # Protocol: checks structure
+        print(f"  isinstance(Square(), DrawableProto) = {isinstance(square, DrawableProto)}")
+        assert isinstance(square, DrawableProto)
+        print(f"  isinstance(CircleDrawableABC(), DrawableProto) = {isinstance(circle_abc, DrawableProto)}")
+        assert isinstance(circle_abc, DrawableProto)
 
-    # Both produce output
-    print(f"  {circle_abc.draw()}")
-    assert circle_abc.draw() == "Drawing circle (ABC)"
-    print(f"  {square.draw()}")
-    assert square.draw() == "Drawing square (Protocol)"
+        # Both produce output
+        print(f"  {circle_abc.draw()}")
+        assert circle_abc.draw() == "Drawing circle (ABC)"
+        print(f"  {square.draw()}")
+        assert square.draw() == "Drawing square (Protocol)"
 
-    # A class without draw() fails Protocol check
-    class NoDraw:
-        pass
+        # A class without draw() fails Protocol check
+        class NoDraw:
+            pass
 
-    print(f"  isinstance(NoDraw(), DrawableProto) = {isinstance(NoDraw(), DrawableProto)}")
-    assert not isinstance(NoDraw(), DrawableProto)
+        print(f"  isinstance(NoDraw(), DrawableProto) = {isinstance(NoDraw(), DrawableProto)}")
+        assert not isinstance(NoDraw(), DrawableProto)
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 8: collections.abc ---
     print("--- Section 8: collections.abc ---")
 
-    from collections.abc import Sized, Iterable, Container, Sequence
+    try:
+        from collections.abc import Sized, Iterable, Container, Sequence
 
-    # Built-in types implement these ABCs
-    print(f"  isinstance([1,2], Sized) = {isinstance([1, 2], Sized)}")
-    assert isinstance([1, 2], Sized)
+        # Built-in types implement these ABCs
+        print(f"  isinstance([1,2], Sized) = {isinstance([1, 2], Sized)}")
+        assert isinstance([1, 2], Sized)
 
-    print(f"  isinstance([1,2], Iterable) = {isinstance([1, 2], Iterable)}")
-    assert isinstance([1, 2], Iterable)
+        print(f"  isinstance([1,2], Iterable) = {isinstance([1, 2], Iterable)}")
+        assert isinstance([1, 2], Iterable)
 
-    print(f"  isinstance([1,2], Sequence) = {isinstance([1, 2], Sequence)}")
-    assert isinstance([1, 2], Sequence)
+        print(f"  isinstance([1,2], Sequence) = {isinstance([1, 2], Sequence)}")
+        assert isinstance([1, 2], Sequence)
 
-    print(f"  isinstance({{1,2}}, Sequence) = {isinstance({1, 2}, Sequence)}")
-    assert not isinstance({1, 2}, Sequence)
+        print(f"  isinstance({{1,2}}, Sequence) = {isinstance({1, 2}, Sequence)}")
+        assert not isinstance({1, 2}, Sequence)
 
-    print(f"  isinstance({{1,2}}, Container) = {isinstance({1, 2}, Container)}")
-    assert isinstance({1, 2}, Container)
+        print(f"  isinstance({{1,2}}, Container) = {isinstance({1, 2}, Container)}")
+        assert isinstance({1, 2}, Container)
 
-    # dict is a Mapping, not a Sequence
-    from collections.abc import Mapping
+        # dict is a Mapping, not a Sequence
+        from collections.abc import Mapping
 
-    print(f"  isinstance({{}}, Mapping) = {isinstance({}, Mapping)}")
-    assert isinstance({}, Mapping)
+        print(f"  isinstance({{}}, Mapping) = {isinstance({}, Mapping)}")
+        assert isinstance({}, Mapping)
 
-    print(f"  isinstance({{}}, Sequence) = {isinstance({}, Sequence)}")
-    assert not isinstance({}, Sequence)
+        print(f"  isinstance({{}}, Sequence) = {isinstance({}, Sequence)}")
+        assert not isinstance({}, Sequence)
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 9: Custom Container ABC (TypedCollection) ---
     print("--- Section 9: Custom Container ABC ---")
 
-    int_set = TypedSet(int)
-    int_set.add(1)
-    int_set.add(2)
-    int_set.add(3)
-
-    print(f"  {int_set}")
-    assert len(int_set) == 3
-    assert 2 in int_set
-    assert 99 not in int_set
-
-    print(f"  len(int_set) = {len(int_set)}")
-    print(f"  2 in int_set = {2 in int_set}")
-
-    # Iteration
-    items = sorted(int_set)
-    print(f"  sorted(int_set) = {items}")
-    assert items == [1, 2, 3]
-
-    # Type safety: reject wrong types
     try:
-        int_set.add("hello")
-    except TypeError as e:
-        print(f"  int_set.add('hello') raises: {e}")
-        assert "Expected int" in str(e)
+        int_set = TypedSet(int)
+        int_set.add(1)
+        int_set.add(2)
+        int_set.add(3)
 
-    # TypedSet is a TypedCollection
-    assert isinstance(int_set, TypedCollection)
-    print(f"  isinstance(int_set, TypedCollection) = True")
+        print(f"  {int_set}")
+        assert len(int_set) == 3
+        assert 2 in int_set
+        assert 99 not in int_set
 
-    # String set
-    str_set = TypedSet(str)
-    str_set.add("hello")
-    str_set.add("world")
-    print(f"  {str_set}")
-    assert len(str_set) == 2
-    assert "hello" in str_set
+        print(f"  len(int_set) = {len(int_set)}")
+        print(f"  2 in int_set = {2 in int_set}")
 
-    try:
-        str_set.add(42)
-    except TypeError as e:
-        print(f"  str_set.add(42) raises: {e}")
-        assert "Expected str" in str(e)
+        # Iteration
+        items = sorted(int_set)
+        print(f"  sorted(int_set) = {items}")
+        assert items == [1, 2, 3]
+
+        # Type safety: reject wrong types
+        try:
+            int_set.add("hello")
+        except TypeError as e:
+            print(f"  int_set.add('hello') raises: {e}")
+            assert "Expected int" in str(e)
+
+        # TypedSet is a TypedCollection
+        assert isinstance(int_set, TypedCollection)
+        print(f"  isinstance(int_set, TypedCollection) = True")
+
+        # String set
+        str_set = TypedSet(str)
+        str_set.add("hello")
+        str_set.add("world")
+        print(f"  {str_set}")
+        assert len(str_set) == 2
+        assert "hello" in str_set
+
+        try:
+            str_set.add(42)
+        except TypeError as e:
+            print(f"  str_set.add(42) raises: {e}")
+            assert "Expected str" in str(e)
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 10: Plugin ABC with __subclasshook__ (Exercise) ---
     print("--- Section 10: Plugin ABC with __subclasshook__ ---")
 
-    plugin = MyPlugin()
+    try:
+        plugin = MyPlugin()
 
-    print(f"  isinstance(MyPlugin(), Plugin) = {isinstance(plugin, Plugin)}")
-    assert isinstance(plugin, Plugin)
+        print(f"  isinstance(MyPlugin(), Plugin) = {isinstance(plugin, Plugin)}")
+        assert isinstance(plugin, Plugin)
 
-    print(f"  issubclass(MyPlugin, Plugin) = {issubclass(MyPlugin, Plugin)}")
-    assert issubclass(MyPlugin, Plugin)
+        print(f"  issubclass(MyPlugin, Plugin) = {issubclass(MyPlugin, Plugin)}")
+        assert issubclass(MyPlugin, Plugin)
 
-    print(f"  plugin.name = {plugin.name!r}")
-    assert plugin.name == "my-plugin"
+        print(f"  plugin.name = {plugin.name!r}")
+        assert plugin.name == "my-plugin"
 
-    result = plugin.execute("test-data")
-    print(f"  plugin.execute('test-data') = {result!r}")
-    assert result == "Processing test-data"
+        result = plugin.execute("test-data")
+        print(f"  plugin.execute('test-data') = {result!r}")
+        assert result == "Processing test-data"
 
-    # A class without execute should NOT be a Plugin
-    class NotAPlugin:
-        name = "nope"
+        # A class without execute should NOT be a Plugin
+        class NotAPlugin:
+            name = "nope"
 
-    print(f"  isinstance(NotAPlugin(), Plugin) = {isinstance(NotAPlugin(), Plugin)}")
-    assert not isinstance(NotAPlugin(), Plugin)
+        print(f"  isinstance(NotAPlugin(), Plugin) = {isinstance(NotAPlugin(), Plugin)}")
+        assert not isinstance(NotAPlugin(), Plugin)
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 11: __abstractmethods__ introspection ---
     print("--- Section 11: __abstractmethods__ Introspection ---")
 
-    print(f"  Shape.__abstractmethods__ = {Shape.__abstractmethods__}")
-    assert "area" in Shape.__abstractmethods__
-    assert "perimeter" in Shape.__abstractmethods__
+    try:
+        print(f"  Shape.__abstractmethods__ = {Shape.__abstractmethods__}")
+        assert "area" in Shape.__abstractmethods__
+        assert "perimeter" in Shape.__abstractmethods__
 
-    print(f"  Circle.__abstractmethods__ = {Circle.__abstractmethods__}")
-    assert len(Circle.__abstractmethods__) == 0
+        print(f"  Circle.__abstractmethods__ = {Circle.__abstractmethods__}")
+        assert len(Circle.__abstractmethods__) == 0
 
-    print(f"  Animal.__abstractmethods__ = {Animal.__abstractmethods__}")
-    assert "sound" in Animal.__abstractmethods__
-    assert "legs" in Animal.__abstractmethods__
+        print(f"  Animal.__abstractmethods__ = {Animal.__abstractmethods__}")
+        assert "sound" in Animal.__abstractmethods__
+        assert "legs" in Animal.__abstractmethods__
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 

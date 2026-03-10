@@ -506,23 +506,51 @@ async def demo_asgi_interface(router: Router):
 
 async def main():
     print("--- Section 1: Route Registration ---")
-    router = await demo_route_registration()
+    router = None
+    try:
+        router = await demo_route_registration()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
     print()
 
     print("--- Section 2: Successful Dispatch ---")
-    await demo_dispatch_success(router)
+    if router is not None:
+        try:
+            await demo_dispatch_success(router)
+        except (AssertionError, TypeError, AttributeError, Exception) as e:
+            print(f"  ❌ Not yet implemented: {e}")
+    else:
+        print("  ❌ Skipped: router not available (Section 1 failed)")
     print()
 
     print("--- Section 3: 404 Not Found ---")
-    await demo_404_not_found(router)
+    if router is not None:
+        try:
+            await demo_404_not_found(router)
+        except (AssertionError, TypeError, AttributeError, Exception) as e:
+            print(f"  ❌ Not yet implemented: {e}")
+    else:
+        print("  ❌ Skipped: router not available (Section 1 failed)")
     print()
 
     print("--- Section 4: 405 Method Not Allowed ---")
-    await demo_405_method_not_allowed(router)
+    if router is not None:
+        try:
+            await demo_405_method_not_allowed(router)
+        except (AssertionError, TypeError, AttributeError, Exception) as e:
+            print(f"  ❌ Not yet implemented: {e}")
+    else:
+        print("  ❌ Skipped: router not available (Section 1 failed)")
     print()
 
     print("--- Section 5: ASGI Interface ---")
-    await demo_asgi_interface(router)
+    if router is not None:
+        try:
+            await demo_asgi_interface(router)
+        except (AssertionError, TypeError, AttributeError, Exception) as e:
+            print(f"  ❌ Not yet implemented: {e}")
+    else:
+        print("  ❌ Skipped: router not available (Section 1 failed)")
     print()
 
     print("--- Summary ---")

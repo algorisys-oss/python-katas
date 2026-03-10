@@ -125,6 +125,40 @@ Open **`playground/56_migrations.py`** and run:
 python playground/56_migrations.py
 ```
 
+### Expected Output (excerpt)
+
+```
+============================================================
+Kata 56 -- Migrations
+============================================================
+
+--- Initial Status ---
+Migrations: 0/4 applied, 4 pending
+Current version: (none)
+
+  [ ] 001: create_users_table
+  [ ] 002: add_age_to_users
+  [ ] 003: create_posts_table
+  [ ] 004: add_created_at_to_posts
+
+--- Apply 1 migration ---
+Applied 1 migration(s):
+  + 001: create_users_table
+
+--- Apply all remaining ---
+Applied 3 migration(s):
+  + 002: add_age_to_users
+  + 003: create_posts_table
+  + 004: add_created_at_to_posts
+
+Migrations: 4/4 applied, 0 pending
+Current version: 004
+
+--- Revert last migration ---
+Reverted 1 migration(s):
+  - 004: add_created_at_to_posts
+```
+
 Or work through the skeleton at **`playground/skeletons/56_migrations.py`** to build it yourself.
 
 ## How It Works

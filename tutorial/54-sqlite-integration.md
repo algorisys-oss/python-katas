@@ -167,6 +167,37 @@ Open **`playground/54_sqlite_integration.py`** and run:
 python playground/54_sqlite_integration.py
 ```
 
+### Expected Output (excerpt)
+
+```
+============================================================
+Kata 54 -- SQLite Integration
+============================================================
+
+--- Parameterized Queries ---
+  Injection attempt found rows: []
+  Users safe after injection attempt: 5
+
+--- CRUD Operations ---
+  Created users with IDs: 1, 2, 3
+  Find by ID 1: {'id': 1, 'name': 'Alice', 'email': 'alice@example.com', 'age': 30, 'active': 1}
+  Updated user 1: True
+  Deleted user 3: True
+
+--- Row Factories ---
+  tuple_access: id=1, name=Widget
+  row_by_name: id=1, name=Widget
+  dict_row: {'id': 1, 'name': 'Widget', 'price': 9.99}
+
+--- Transactions ---
+  After successful transfer: [{'owner': 'Alice', 'balance': 800.0}, {'owner': 'Bob', 'balance': 700.0}]
+  After failed transfer (rolled back): [{'owner': 'Alice', 'balance': 800.0}, {'owner': 'Bob', 'balance': 700.0}]
+
+============================================================
+All SQLite integration demos passed!
+============================================================
+```
+
 Or work through the skeleton at **`playground/skeletons/54_sqlite_integration.py`** to build it yourself.
 
 ## How It Works

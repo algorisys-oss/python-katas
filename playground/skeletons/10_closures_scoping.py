@@ -34,17 +34,11 @@ if __name__ == "__main__":
 
     outer()
     print(f"  module sees: {x}")
-    # Expected:
-    #   inner sees: local
-    #   outer sees: enclosing
-    #   module sees: global
 
-    # Without local assignment, Python looks outward
     def outer2():
         x2 = "enclosing"
 
         def inner2():
-            # No local x2 -- Python finds the enclosing one
             print(f"  inner2 sees: {x2}")
 
         inner2()
@@ -66,11 +60,14 @@ if __name__ == "__main__":
 
         return increment
 
-    c = counter()
-    print(f"  c() = {c()}")  # 1
-    print(f"  c() = {c()}")  # 2
-    print(f"  c() = {c()}")  # 3
-    assert c() == 4
+    try:
+        c = counter()
+        print(f"  c() = {c()}")  # 1
+        print(f"  c() = {c()}")  # 2
+        print(f"  c() = {c()}")  # 3
+        assert c() == 4
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     # Compare with global
     module_var = 0
@@ -80,10 +77,13 @@ if __name__ == "__main__":
         # HINT: global module_var; module_var += 1
         pass
 
-    modify_global()
-    modify_global()
-    print(f"  module_var after 2 calls: {module_var}")
-    assert module_var == 2
+    try:
+        modify_global()
+        modify_global()
+        print(f"  module_var after 2 calls: {module_var}")
+        assert module_var == 2
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -98,18 +98,20 @@ if __name__ == "__main__":
             pass
         return greet
 
-    hello = make_greeter("Hello")
-    hola = make_greeter("Hola")
+    try:
+        hello = make_greeter("Hello")
+        hola = make_greeter("Hola")
 
-    print(f"  {hello('Alice')}")
-    assert hello("Alice") == "Hello, Alice!"
+        print(f"  {hello('Alice')}")
+        assert hello("Alice") == "Hello, Alice!"
 
-    print(f"  {hola('Bob')}")
-    assert hola("Bob") == "Hola, Bob!"
+        print(f"  {hola('Bob')}")
+        assert hola("Bob") == "Hola, Bob!"
 
-    # Inspect the closure
-    print(f"  hello.__closure__[0].cell_contents = {hello.__closure__[0].cell_contents!r}")
-    assert hello.__closure__[0].cell_contents == "Hello"
+        print(f"  hello.__closure__[0].cell_contents = {hello.__closure__[0].cell_contents!r}")
+        assert hello.__closure__[0].cell_contents == "Hello"
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -135,14 +137,17 @@ if __name__ == "__main__":
         increment.reset = reset
         return increment
 
-    ctr = make_counter(10)
-    print(f"  ctr() = {ctr()}")        # 11
-    assert ctr.get() == 11
-    print(f"  ctr(5) = {ctr(5)}")      # 16
-    assert ctr.get() == 16
-    ctr.reset()
-    print(f"  after reset: {ctr.get()}")  # 10
-    assert ctr.get() == 10
+    try:
+        ctr = make_counter(10)
+        print(f"  ctr() = {ctr()}")        # 11
+        assert ctr.get() == 11
+        print(f"  ctr(5) = {ctr(5)}")      # 16
+        assert ctr.get() == 16
+        ctr.reset()
+        print(f"  after reset: {ctr.get()}")  # 10
+        assert ctr.get() == 10
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (make_counter): {e}")
 
     # Multiplier factory
     def make_multiplier(factor):
@@ -152,13 +157,16 @@ if __name__ == "__main__":
             pass
         return multiply
 
-    double = make_multiplier(2)
-    triple = make_multiplier(3)
+    try:
+        double = make_multiplier(2)
+        triple = make_multiplier(3)
 
-    print(f"  double(5) = {double(5)}")
-    assert double(5) == 10
-    print(f"  triple(5) = {triple(5)}")
-    assert triple(5) == 15
+        print(f"  double(5) = {double(5)}")
+        assert double(5) == 10
+        print(f"  triple(5) = {triple(5)}")
+        assert triple(5) == 15
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (make_multiplier): {e}")
 
     # Config factory
     def make_formatter(template, **defaults):
@@ -169,19 +177,22 @@ if __name__ == "__main__":
             pass
         return format
 
-    log_fmt = make_formatter(
-        "[{level}] {timestamp} - {message}",
-        level="INFO",
-        timestamp="N/A"
-    )
+    try:
+        log_fmt = make_formatter(
+            "[{level}] {timestamp} - {message}",
+            level="INFO",
+            timestamp="N/A"
+        )
 
-    result1 = log_fmt(message="Server started")
-    print(f"  {result1}")
-    assert result1 == "[INFO] N/A - Server started"
+        result1 = log_fmt(message="Server started")
+        print(f"  {result1}")
+        assert result1 == "[INFO] N/A - Server started"
 
-    result2 = log_fmt(message="Error!", level="ERROR", timestamp="12:00")
-    print(f"  {result2}")
-    assert result2 == "[ERROR] 12:00 - Error!"
+        result2 = log_fmt(message="Error!", level="ERROR", timestamp="12:00")
+        print(f"  {result2}")
+        assert result2 == "[ERROR] 12:00 - Error!"
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (make_formatter): {e}")
 
     print()
 
@@ -203,19 +214,25 @@ if __name__ == "__main__":
     for i in range(5):
         functions_fix1.append(lambda: i)  # FIX THIS LINE
 
-    results_fix1 = [f() for f in functions_fix1]
-    print(f"  Fix 1 (default arg): {results_fix1}")
-    assert results_fix1 == [0, 1, 2, 3, 4]
+    try:
+        results_fix1 = [f() for f in functions_fix1]
+        print(f"  Fix 1 (default arg): {results_fix1}")
+        assert results_fix1 == [0, 1, 2, 3, 4]
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (Fix 1): {e}")
 
     # TODO: Fix 2 -- use a factory function
     # HINT: def make_fn(val): return lambda: val
     def make_fn(val):
         pass
 
-    functions_fix2 = [make_fn(i) for i in range(5)]
-    results_fix2 = [f() for f in functions_fix2]
-    print(f"  Fix 2 (factory): {results_fix2}")
-    assert results_fix2 == [0, 1, 2, 3, 4]
+    try:
+        functions_fix2 = [make_fn(i) for i in range(5)]
+        results_fix2 = [f() for f in functions_fix2]
+        print(f"  Fix 2 (factory): {results_fix2}")
+        assert results_fix2 == [0, 1, 2, 3, 4]
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (Fix 2): {e}")
 
     print()
 
@@ -226,33 +243,41 @@ if __name__ == "__main__":
         """Add two numbers."""
         return a + b
 
-    # Functions have attributes
     print(f"  add.__name__ = {add.__name__!r}")
     assert add.__name__ == "add"
 
-    # TODO: assign add to a variable called plus, then call it
-    plus = None  # replace this
-    print(f"  plus(3, 4) = {plus(3, 4)}")
-    assert plus(3, 4) == 7
+    try:
+        # TODO: assign add to a variable called plus, then call it
+        plus = None  # replace this
+        print(f"  plus(3, 4) = {plus(3, 4)}")
+        assert plus(3, 4) == 7
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (plus): {e}")
 
-    # TODO: create a dict mapping operator symbols to functions
-    # HINT: {"+": add, "-": lambda a, b: a - b, "*": lambda a, b: a * b}
-    operations = {}  # replace this
+    try:
+        # TODO: create a dict mapping operator symbols to functions
+        # HINT: {"+": add, "-": lambda a, b: a - b, "*": lambda a, b: a * b}
+        operations = {}  # replace this
 
-    for op, fn in operations.items():
-        result = fn(10, 3)
-        print(f"  10 {op} 3 = {result}")
+        for op, fn in operations.items():
+            result = fn(10, 3)
+            print(f"  10 {op} 3 = {result}")
 
-    assert operations["+"](10, 3) == 13
-    assert operations["-"](10, 3) == 7
-    assert operations["*"](10, 3) == 30
+        assert operations["+"](10, 3) == 13
+        assert operations["-"](10, 3) == 7
+        assert operations["*"](10, 3) == 30
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (operations): {e}")
 
     # TODO: write apply_op that takes a function and two arguments, returns fn(a, b)
     def apply_op(fn, a, b):
         pass
 
-    print(f"  apply_op(add, 5, 3) = {apply_op(add, 5, 3)}")
-    assert apply_op(add, 5, 3) == 8
+    try:
+        print(f"  apply_op(add, 5, 3) = {apply_op(add, 5, 3)}")
+        assert apply_op(add, 5, 3) == 8
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (apply_op): {e}")
 
     print()
 
@@ -264,13 +289,16 @@ if __name__ == "__main__":
         """Apply fn to each item, return results."""
         pass
 
-    result = apply_to_all(str.upper, ["hello", "world"])
-    print(f"  apply_to_all(str.upper, ...) = {result}")
-    assert result == ["HELLO", "WORLD"]
+    try:
+        result = apply_to_all(str.upper, ["hello", "world"])
+        print(f"  apply_to_all(str.upper, ...) = {result}")
+        assert result == ["HELLO", "WORLD"]
 
-    result = apply_to_all(len, ["hello", "world", "hi"])
-    print(f"  apply_to_all(len, ...) = {result}")
-    assert result == [5, 5, 2]
+        result = apply_to_all(len, ["hello", "world", "hi"])
+        print(f"  apply_to_all(len, ...) = {result}")
+        assert result == [5, 5, 2]
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (apply_to_all): {e}")
 
     # TODO: implement compose(f, g) that returns a function: compose(f, g)(x) == f(g(x))
     def compose(f, g):
@@ -278,19 +306,25 @@ if __name__ == "__main__":
         # HINT: def composed(x): return f(g(x)); return composed
         pass
 
-    shout = compose(str.upper, str.strip)
-    result = shout("  hello  ")
-    print(f"  compose(str.upper, str.strip)('  hello  ') = {result!r}")
-    assert result == "HELLO"
+    try:
+        shout = compose(str.upper, str.strip)
+        result = shout("  hello  ")
+        print(f"  compose(str.upper, str.strip)('  hello  ') = {result!r}")
+        assert result == "HELLO"
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (compose): {e}")
 
     # TODO: implement with_logging -- wraps a function with print statements
     def with_logging(fn):
         # HINT: def wrapper(*args, **kwargs): print(...); result = fn(...); print(...); return result
         pass
 
-    logged_add = with_logging(add)
-    result = logged_add(3, 4)
-    assert result == 7
+    try:
+        logged_add = with_logging(add)
+        result = logged_add(3, 4)
+        assert result == 7
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (with_logging): {e}")
 
     print()
 
@@ -300,37 +334,42 @@ if __name__ == "__main__":
     def power(base, exponent):
         return base ** exponent
 
-    # TODO: create square and cube using partial
-    # HINT: partial(power, exponent=2)
-    square = None  # replace this
-    cube = None  # replace this
+    try:
+        # TODO: create square and cube using partial
+        # HINT: partial(power, exponent=2)
+        square = None  # replace this
+        cube = None  # replace this
 
-    print(f"  square(5) = {square(5)}")
-    assert square(5) == 25
-    print(f"  cube(3) = {cube(3)}")
-    assert cube(3) == 27
+        print(f"  square(5) = {square(5)}")
+        assert square(5) == 25
+        print(f"  cube(3) = {cube(3)}")
+        assert cube(3) == 27
 
-    # Check partial metadata
-    print(f"  square.func = {square.func.__name__}")
-    assert square.func is power
-    print(f"  square.keywords = {square.keywords}")
-    assert square.keywords == {"exponent": 2}
+        print(f"  square.func = {square.func.__name__}")
+        assert square.func is power
+        print(f"  square.keywords = {square.keywords}")
+        assert square.keywords == {"exponent": 2}
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (square/cube): {e}")
 
-    # TODO: create info and error loggers using partial
-    def log(level, message, timestamp="N/A"):
-        return f"[{level}] {timestamp}: {message}"
+    try:
+        # TODO: create info and error loggers using partial
+        def log(level, message, timestamp="N/A"):
+            return f"[{level}] {timestamp}: {message}"
 
-    # HINT: partial(log, "INFO") and partial(log, "ERROR")
-    info = None  # replace this
-    error = None  # replace this
+        # HINT: partial(log, "INFO") and partial(log, "ERROR")
+        info = None  # replace this
+        error = None  # replace this
 
-    result = info("Server started")
-    print(f"  {result}")
-    assert result == "[INFO] N/A: Server started"
+        result = info("Server started")
+        print(f"  {result}")
+        assert result == "[INFO] N/A: Server started"
 
-    result = error("Connection failed")
-    print(f"  {result}")
-    assert result == "[ERROR] N/A: Connection failed"
+        result = error("Connection failed")
+        print(f"  {result}")
+        assert result == "[ERROR] N/A: Connection failed"
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented (info/error loggers): {e}")
 
     print()
 
@@ -364,44 +403,49 @@ if __name__ == "__main__":
     def _(value):
         pass
 
-    print(f"  format_value(1234567) = {format_value(1234567)!r}")
-    assert format_value(1234567) == "1,234,567"
+    try:
+        print(f"  format_value(1234567) = {format_value(1234567)!r}")
+        assert format_value(1234567) == "1,234,567"
 
-    print(f"  format_value(3.14159) = {format_value(3.14159)!r}")
-    assert format_value(3.14159) == "3.14"
+        print(f"  format_value(3.14159) = {format_value(3.14159)!r}")
+        assert format_value(3.14159) == "3.14"
 
-    print(f"  format_value([1, 2.5, 'hello']) = {format_value([1, 2.5, 'hello'])!r}")
-    assert format_value([1, 2.5, "hello"]) == "[1, 2.50, hello]"
+        print(f"  format_value([1, 2.5, 'hello']) = {format_value([1, 2.5, 'hello'])!r}")
+        assert format_value([1, 2.5, "hello"]) == "[1, 2.50, hello]"
 
-    result = format_value({"age": 30, "pi": 3.14})
-    print(f"  format_value(dict) = {result!r}")
-    assert result == "{age: 30, pi: 3.14}"
+        result = format_value({"age": 30, "pi": 3.14})
+        print(f"  format_value(dict) = {result!r}")
+        assert result == "{age: 30, pi: 3.14}"
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 10: Lambda expressions ---
     print("--- Section 10: Lambda Expressions ---")
+    try:
+        # TODO: sort names case-insensitively using lambda as sort key
+        # HINT: sorted(names, key=lambda s: s.lower())
+        names = ["Alice", "bob", "Carol", "dave"]
+        sorted_names = []  # replace this
+        print(f"  Sorted case-insensitive: {sorted_names}")
+        assert sorted_names == ["Alice", "bob", "Carol", "dave"]
 
-    # TODO: sort names case-insensitively using lambda as sort key
-    # HINT: sorted(names, key=lambda s: s.lower())
-    names = ["Alice", "bob", "Carol", "dave"]
-    sorted_names = []  # replace this
-    print(f"  Sorted case-insensitive: {sorted_names}")
-    assert sorted_names == ["Alice", "bob", "Carol", "dave"]
+        # TODO: sort pairs by second element using lambda
+        # HINT: sorted(pairs, key=lambda p: p[1])
+        pairs = [(1, "b"), (3, "a"), (2, "c")]
+        sorted_pairs = []  # replace this
+        print(f"  Sorted by second element: {sorted_pairs}")
+        assert sorted_pairs == [(3, "a"), (1, "b"), (2, "c")]
 
-    # TODO: sort pairs by second element using lambda
-    # HINT: sorted(pairs, key=lambda p: p[1])
-    pairs = [(1, "b"), (3, "a"), (2, "c")]
-    sorted_pairs = []  # replace this
-    print(f"  Sorted by second element: {sorted_pairs}")
-    assert sorted_pairs == [(3, "a"), (1, "b"), (2, "c")]
-
-    # TODO: use map+filter with lambdas to double even numbers from [1..8]
-    # HINT: list(map(lambda x: x * 2, filter(lambda x: x % 2 == 0, nums)))
-    nums = [1, 2, 3, 4, 5, 6, 7, 8]
-    evens_doubled = []  # replace this
-    print(f"  Evens doubled: {evens_doubled}")
-    assert evens_doubled == [4, 8, 12, 16]
+        # TODO: use map+filter with lambdas to double even numbers from [1..8]
+        # HINT: list(map(lambda x: x * 2, filter(lambda x: x % 2 == 0, nums)))
+        nums = [1, 2, 3, 4, 5, 6, 7, 8]
+        evens_doubled = []  # replace this
+        print(f"  Evens doubled: {evens_doubled}")
+        assert evens_doubled == [4, 8, 12, 16]
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -426,31 +470,33 @@ if __name__ == "__main__":
         def __repr__(self):
             return f"Accumulator(total={self.total}, calls={len(self.history)})"
 
-    acc = Accumulator()
-    r1 = acc(10)
-    print(f"  acc(10) = {r1}")
-    assert r1 == 10
-    r2 = acc(20)
-    print(f"  acc(20) = {r2}")
-    assert r2 == 30
-    r3 = acc(5)
-    print(f"  acc(5) = {r3}")
-    assert r3 == 35
-    print(f"  {acc}")
-    assert repr(acc) == "Accumulator(total=35, calls=3)"
-    print(f"  acc.history = {acc.history}")
-    assert acc.history == [10, 20, 5]
+    try:
+        acc = Accumulator()
+        r1 = acc(10)
+        print(f"  acc(10) = {r1}")
+        assert r1 == 10
+        r2 = acc(20)
+        print(f"  acc(20) = {r2}")
+        assert r2 == 30
+        r3 = acc(5)
+        print(f"  acc(5) = {r3}")
+        assert r3 == 35
+        print(f"  {acc}")
+        assert repr(acc) == "Accumulator(total=35, calls=3)"
+        print(f"  acc.history = {acc.history}")
+        assert acc.history == [10, 20, 5]
 
-    # callable() check
-    print(f"  callable(acc) = {callable(acc)}")
-    assert callable(acc) is True
-    print(f"  callable(42) = {callable(42)}")
-    assert callable(42) is False
+        print(f"  callable(acc) = {callable(acc)}")
+        assert callable(acc) is True
+        print(f"  callable(42) = {callable(42)}")
+        assert callable(42) is False
 
-    acc.reset()
-    assert acc.total == 0
-    assert acc.history == []
-    print(f"  After reset: {acc}")
+        acc.reset()
+        assert acc.total == 0
+        assert acc.history == []
+        print(f"  After reset: {acc}")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -489,22 +535,23 @@ if __name__ == "__main__":
     def my_handler(request):
         return {"body": f"Hello, {request['user']}!"}
 
-    chain = middleware_chain(
-        my_handler,
-        [logging_middleware, auth_middleware, uppercase_middleware]
-    )
+    try:
+        chain = middleware_chain(
+            my_handler,
+            [logging_middleware, auth_middleware, uppercase_middleware]
+        )
 
-    # Test with valid request
-    print("  Valid request:")
-    result = chain({"user": "Alice", "token": "abc123"})
-    print(f"  Result: {result}")
-    assert result == {"body": "HELLO, ALICE!"}
+        print("  Valid request:")
+        result = chain({"user": "Alice", "token": "abc123"})
+        print(f"  Result: {result}")
+        assert result == {"body": "HELLO, ALICE!"}
 
-    # Test with unauthorized request
-    print("  Unauthorized request:")
-    result = chain({"user": "Bob"})
-    print(f"  Result: {result}")
-    assert result == {"error": "unauthorized"}
+        print("  Unauthorized request:")
+        result = chain({"user": "Bob"})
+        print(f"  Result: {result}")
+        assert result == {"error": "unauthorized"}
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
@@ -531,35 +578,35 @@ if __name__ == "__main__":
 
         return {"on": on, "off": off, "emit": emit}
 
-    events = create_event_system()
+    try:
+        events = create_event_system()
 
-    # Track calls for assertion
-    login_log = []
+        login_log = []
 
-    def on_login(user):
-        login_log.append(f"{user} logged in")
-        print(f"    {user} logged in")
+        def on_login(user):
+            login_log.append(f"{user} logged in")
+            print(f"    {user} logged in")
 
-    def on_login_email(user):
-        login_log.append(f"Sending welcome email to {user}")
-        print(f"    Sending welcome email to {user}")
+        def on_login_email(user):
+            login_log.append(f"Sending welcome email to {user}")
+            print(f"    Sending welcome email to {user}")
 
-    events["on"]("login", on_login)
-    events["on"]("login", on_login_email)
+        events["on"]("login", on_login)
+        events["on"]("login", on_login_email)
 
-    print("  Emitting 'login' event:")
-    events["emit"]("login", "Alice")
-    assert login_log == ["Alice logged in", "Sending welcome email to Alice"]
+        print("  Emitting 'login' event:")
+        events["emit"]("login", "Alice")
+        assert login_log == ["Alice logged in", "Sending welcome email to Alice"]
 
-    # Test off()
-    events["off"]("login", on_login_email)
-    login_log.clear()
-    print("  After removing email handler:")
-    events["emit"]("login", "Bob")
-    assert login_log == ["Bob logged in"]
+        events["off"]("login", on_login_email)
+        login_log.clear()
+        print("  After removing email handler:")
+        events["emit"]("login", "Bob")
+        assert login_log == ["Bob logged in"]
 
-    # Test emitting event with no listeners
-    events["emit"]("logout", "Charlie")  # Should not raise
+        events["emit"]("logout", "Charlie")  # Should not raise
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 

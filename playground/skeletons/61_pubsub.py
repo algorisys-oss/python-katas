@@ -293,301 +293,313 @@ class WebSocketPubSub:
 async def demo_basic_pubsub():
     """Demonstrate basic pub/sub subscribe and publish."""
     print("--- Section 1: Basic PubSub ---")
+    try:
+        pubsub = PubSub()
+        received: list[Message] = []
 
-    pubsub = PubSub()
-    received: list[Message] = []
+        async def on_message(msg: Message) -> None:
+            received.append(msg)
 
-    async def on_message(msg: Message) -> None:
-        received.append(msg)
+        # Subscribe
+        sub = pubsub.subscribe("chat.general", "user_1", on_message)
+        print(f"  Subscribed: {sub}")
+        assert pubsub.subscriber_count("chat.general") == 1
 
-    # Subscribe
-    sub = pubsub.subscribe("chat.general", "user_1", on_message)
-    print(f"  Subscribed: {sub}")
-    assert pubsub.subscriber_count("chat.general") == 1
+        # Publish
+        count = await pubsub.publish("chat.general", "Hello!", publisher_id="admin")
+        assert count == 1
+        assert len(received) == 1
+        assert received[0].payload == "Hello!"
+        assert received[0].topic == "chat.general"
+        assert received[0].publisher_id == "admin"
+        print(f"  Published to {count} subscriber: '{received[0].payload}'")
 
-    # Publish
-    count = await pubsub.publish("chat.general", "Hello!", publisher_id="admin")
-    assert count == 1
-    assert len(received) == 1
-    assert received[0].payload == "Hello!"
-    assert received[0].topic == "chat.general"
-    assert received[0].publisher_id == "admin"
-    print(f"  Published to {count} subscriber: '{received[0].payload}'")
+        # Publish to a topic with no subscribers
+        count = await pubsub.publish("chat.random", "Anyone here?")
+        assert count == 0
+        print(f"  Published to empty topic: {count} subscribers")
 
-    # Publish to a topic with no subscribers
-    count = await pubsub.publish("chat.random", "Anyone here?")
-    assert count == 0
-    print(f"  Published to empty topic: {count} subscribers")
+        # Multiple subscribers
+        received2: list[Message] = []
 
-    # Multiple subscribers
-    received2: list[Message] = []
+        async def on_message2(msg: Message) -> None:
+            received2.append(msg)
 
-    async def on_message2(msg: Message) -> None:
-        received2.append(msg)
+        pubsub.subscribe("chat.general", "user_2", on_message2)
+        assert pubsub.subscriber_count("chat.general") == 2
 
-    pubsub.subscribe("chat.general", "user_2", on_message2)
-    assert pubsub.subscriber_count("chat.general") == 2
+        count = await pubsub.publish("chat.general", "Hi all!")
+        assert count == 2
+        assert len(received) == 2  # user_1 got 2 total
+        assert len(received2) == 1  # user_2 got 1
+        print(f"  Published to {count} subscribers: '{received[-1].payload}'")
 
-    count = await pubsub.publish("chat.general", "Hi all!")
-    assert count == 2
-    assert len(received) == 2  # user_1 got 2 total
-    assert len(received2) == 1  # user_2 got 1
-    print(f"  Published to {count} subscribers: '{received[-1].payload}'")
-
-    print("  [PASS] Basic pub/sub works")
+        print("  [PASS] Basic pub/sub works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
 
 
 async def demo_pattern_subscriptions():
     """Demonstrate pattern-based subscriptions."""
     print("\n--- Section 2: Pattern Subscriptions ---")
+    try:
+        pubsub = PubSub()
+        received: list[Message] = []
 
-    pubsub = PubSub()
-    received: list[Message] = []
+        async def on_message(msg: Message) -> None:
+            received.append(msg)
 
-    async def on_message(msg: Message) -> None:
-        received.append(msg)
+        # Subscribe to chat.* pattern
+        sub = pubsub.psubscribe("chat.*", "monitor", on_message)
+        print(f"  Pattern subscription: {sub}")
 
-    # Subscribe to chat.* pattern
-    sub = pubsub.psubscribe("chat.*", "monitor", on_message)
-    print(f"  Pattern subscription: {sub}")
+        # Publish to various chat topics
+        await pubsub.publish("chat.general", "msg1")
+        await pubsub.publish("chat.random", "msg2")
+        await pubsub.publish("chat.dev", "msg3")
+        await pubsub.publish("news.today", "msg4")  # Should NOT match
 
-    # Publish to various chat topics
-    await pubsub.publish("chat.general", "msg1")
-    await pubsub.publish("chat.random", "msg2")
-    await pubsub.publish("chat.dev", "msg3")
-    await pubsub.publish("news.today", "msg4")  # Should NOT match
+        assert len(received) == 3
+        topics = [m.topic for m in received]
+        assert "chat.general" in topics
+        assert "chat.random" in topics
+        assert "chat.dev" in topics
+        print(f"  chat.* matched: {topics}")
 
-    assert len(received) == 3
-    topics = [m.topic for m in received]
-    assert "chat.general" in topics
-    assert "chat.random" in topics
-    assert "chat.dev" in topics
-    print(f"  chat.* matched: {topics}")
+        # Wildcard subscription
+        all_received: list[Message] = []
 
-    # Wildcard subscription
-    all_received: list[Message] = []
+        async def on_all(msg: Message) -> None:
+            all_received.append(msg)
 
-    async def on_all(msg: Message) -> None:
-        all_received.append(msg)
+        pubsub.psubscribe("*", "admin", on_all)
+        await pubsub.publish("anything.here", "test")
+        assert len(all_received) == 1
+        print(f"  * matched: {all_received[0].topic}")
 
-    pubsub.psubscribe("*", "admin", on_all)
-    await pubsub.publish("anything.here", "test")
-    assert len(all_received) == 1
-    print(f"  * matched: {all_received[0].topic}")
+        # Nested pattern: user.*.login
+        login_received: list[Message] = []
 
-    # Nested pattern: user.*.login
-    login_received: list[Message] = []
+        async def on_login(msg: Message) -> None:
+            login_received.append(msg)
 
-    async def on_login(msg: Message) -> None:
-        login_received.append(msg)
+        pubsub.psubscribe("user.*.login", "security", on_login)
+        await pubsub.publish("user.alice.login", "login event")
+        await pubsub.publish("user.bob.login", "login event")
+        await pubsub.publish("user.alice.logout", "logout event")  # No match
 
-    pubsub.psubscribe("user.*.login", "security", on_login)
-    await pubsub.publish("user.alice.login", "login event")
-    await pubsub.publish("user.bob.login", "login event")
-    await pubsub.publish("user.alice.logout", "logout event")  # No match
+        assert len(login_received) == 2
+        print(f"  user.*.login matched: {[m.topic for m in login_received]}")
 
-    assert len(login_received) == 2
-    print(f"  user.*.login matched: {[m.topic for m in login_received]}")
-
-    print("  [PASS] Pattern subscriptions work")
+        print("  [PASS] Pattern subscriptions work")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
 
 
 async def demo_unsubscribe():
     """Demonstrate unsubscribing."""
     print("\n--- Section 3: Unsubscribe ---")
+    try:
+        pubsub = PubSub()
+        received: list[Message] = []
 
-    pubsub = PubSub()
-    received: list[Message] = []
+        async def on_message(msg: Message) -> None:
+            received.append(msg)
 
-    async def on_message(msg: Message) -> None:
-        received.append(msg)
+        pubsub.subscribe("topic_a", "user_1", on_message)
+        pubsub.subscribe("topic_b", "user_1", on_message)
+        pubsub.subscribe("topic_a", "user_2", on_message)
 
-    pubsub.subscribe("topic_a", "user_1", on_message)
-    pubsub.subscribe("topic_b", "user_1", on_message)
-    pubsub.subscribe("topic_a", "user_2", on_message)
+        # user_1 is on topic_a and topic_b
+        topics = pubsub.get_subscriber_topics("user_1")
+        print(f"  user_1 topics: {topics}")
+        assert len(topics) == 2
 
-    # user_1 is on topic_a and topic_b
-    topics = pubsub.get_subscriber_topics("user_1")
-    print(f"  user_1 topics: {topics}")
-    assert len(topics) == 2
+        # Unsubscribe user_1 from topic_a only
+        removed = pubsub.unsubscribe("user_1", "topic_a")
+        assert removed == 1
+        print(f"  Removed {removed} subscription for user_1 from topic_a")
 
-    # Unsubscribe user_1 from topic_a only
-    removed = pubsub.unsubscribe("user_1", "topic_a")
-    assert removed == 1
-    print(f"  Removed {removed} subscription for user_1 from topic_a")
+        topics = pubsub.get_subscriber_topics("user_1")
+        assert topics == ["topic_b"]
 
-    topics = pubsub.get_subscriber_topics("user_1")
-    assert topics == ["topic_b"]
+        # Publish to topic_a: only user_2 receives
+        count = await pubsub.publish("topic_a", "test")
+        assert count == 1
+        assert len(received) == 1
+        print(f"  Published to topic_a: {count} subscriber (user_2 only)")
 
-    # Publish to topic_a: only user_2 receives
-    count = await pubsub.publish("topic_a", "test")
-    assert count == 1
-    assert len(received) == 1
-    print(f"  Published to topic_a: {count} subscriber (user_2 only)")
+        # Unsubscribe user_1 from everything
+        removed = pubsub.unsubscribe("user_1")
+        assert removed == 1
+        print(f"  Removed all {removed} remaining subscription(s) for user_1")
 
-    # Unsubscribe user_1 from everything
-    removed = pubsub.unsubscribe("user_1")
-    assert removed == 1
-    print(f"  Removed all {removed} remaining subscription(s) for user_1")
+        topics = pubsub.get_subscriber_topics("user_1")
+        assert topics == []
 
-    topics = pubsub.get_subscriber_topics("user_1")
-    assert topics == []
+        # Pattern unsubscribe
+        pubsub.psubscribe("events.*", "logger", on_message)
+        assert len(pubsub.patterns) == 1
+        removed = pubsub.unsubscribe("logger")
+        assert removed == 1
+        assert len(pubsub.patterns) == 0
+        print(f"  Removed pattern subscription for logger")
 
-    # Pattern unsubscribe
-    pubsub.psubscribe("events.*", "logger", on_message)
-    assert len(pubsub.patterns) == 1
-    removed = pubsub.unsubscribe("logger")
-    assert removed == 1
-    assert len(pubsub.patterns) == 0
-    print(f"  Removed pattern subscription for logger")
-
-    print("  [PASS] Unsubscribe works")
+        print("  [PASS] Unsubscribe works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
 
 
 async def demo_message_serialization():
     """Demonstrate message serialization."""
     print("\n--- Section 4: Message Serialization ---")
+    try:
+        msg = Message(
+            topic="chat.general",
+            payload={"text": "Hello!", "emoji": True},
+            publisher_id="alice",
+            metadata={"timestamp": "2026-01-01T00:00:00Z"},
+        )
 
-    msg = Message(
-        topic="chat.general",
-        payload={"text": "Hello!", "emoji": True},
-        publisher_id="alice",
-        metadata={"timestamp": "2026-01-01T00:00:00Z"},
-    )
+        d = msg.to_dict()
+        print(f"  to_dict: {d}")
+        assert d["topic"] == "chat.general"
+        assert d["payload"]["text"] == "Hello!"
+        assert d["publisher_id"] == "alice"
+        assert d["metadata"]["timestamp"] == "2026-01-01T00:00:00Z"
 
-    d = msg.to_dict()
-    print(f"  to_dict: {d}")
-    assert d["topic"] == "chat.general"
-    assert d["payload"]["text"] == "Hello!"
-    assert d["publisher_id"] == "alice"
-    assert d["metadata"]["timestamp"] == "2026-01-01T00:00:00Z"
+        j = msg.to_json()
+        parsed = json.loads(j)
+        assert parsed == d
+        print(f"  to_json round-trip: OK")
 
-    j = msg.to_json()
-    parsed = json.loads(j)
-    assert parsed == d
-    print(f"  to_json round-trip: OK")
+        # Message without optional fields
+        simple = Message("test", "data")
+        d2 = simple.to_dict()
+        assert "publisher_id" not in d2
+        assert "metadata" not in d2
+        print(f"  Simple message: {d2}")
 
-    # Message without optional fields
-    simple = Message("test", "data")
-    d2 = simple.to_dict()
-    assert "publisher_id" not in d2
-    assert "metadata" not in d2
-    print(f"  Simple message: {d2}")
-
-    print("  [PASS] Message serialization works")
+        print("  [PASS] Message serialization works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
 
 
 async def demo_websocket_integration():
     """Demonstrate WebSocket + PubSub integration."""
     print("\n--- Section 5: WebSocket Integration ---")
+    try:
+        ws_pubsub = WebSocketPubSub()
 
-    ws_pubsub = WebSocketPubSub()
+        # Create mock WebSocket clients
+        ws_alice = MockWebSocket("alice")
+        ws_bob = MockWebSocket("bob")
+        ws_charlie = MockWebSocket("charlie")
 
-    # Create mock WebSocket clients
-    ws_alice = MockWebSocket("alice")
-    ws_bob = MockWebSocket("bob")
-    ws_charlie = MockWebSocket("charlie")
+        ws_pubsub.register(ws_alice)
+        ws_pubsub.register(ws_bob)
+        ws_pubsub.register(ws_charlie)
 
-    ws_pubsub.register(ws_alice)
-    ws_pubsub.register(ws_bob)
-    ws_pubsub.register(ws_charlie)
+        # Alice subscribes to chat.general
+        await ws_pubsub.subscribe(ws_alice, "chat.general")
+        # Bob subscribes to chat.general and chat.dev
+        await ws_pubsub.subscribe(ws_bob, "chat.general")
+        await ws_pubsub.subscribe(ws_bob, "chat.dev")
+        # Charlie subscribes to all chat.* via pattern
+        await ws_pubsub.psubscribe(ws_charlie, "chat.*")
 
-    # Alice subscribes to chat.general
-    await ws_pubsub.subscribe(ws_alice, "chat.general")
-    # Bob subscribes to chat.general and chat.dev
-    await ws_pubsub.subscribe(ws_bob, "chat.general")
-    await ws_pubsub.subscribe(ws_bob, "chat.dev")
-    # Charlie subscribes to all chat.* via pattern
-    await ws_pubsub.psubscribe(ws_charlie, "chat.*")
+        # Publish to chat.general
+        count = await ws_pubsub.publish("chat.general", "Hello!", "system")
+        # Alice (exact), Bob (exact), Charlie (pattern) = 3
+        assert count == 3
+        print(f"  Published to chat.general: {count} recipients")
 
-    # Publish to chat.general
-    count = await ws_pubsub.publish("chat.general", "Hello!", "system")
-    # Alice (exact), Bob (exact), Charlie (pattern) = 3
-    assert count == 3
-    print(f"  Published to chat.general: {count} recipients")
+        # Alice should have 1 message
+        assert len(ws_alice.sent_messages) == 1
+        msg_alice = json.loads(ws_alice.sent_messages[0])
+        assert msg_alice["topic"] == "chat.general"
+        assert msg_alice["payload"] == "Hello!"
 
-    # Alice should have 1 message
-    assert len(ws_alice.sent_messages) == 1
-    msg_alice = json.loads(ws_alice.sent_messages[0])
-    assert msg_alice["topic"] == "chat.general"
-    assert msg_alice["payload"] == "Hello!"
+        # Publish to chat.dev
+        count = await ws_pubsub.publish("chat.dev", "Bug fix deployed")
+        # Bob (exact), Charlie (pattern) = 2
+        assert count == 2
+        print(f"  Published to chat.dev: {count} recipients")
 
-    # Publish to chat.dev
-    count = await ws_pubsub.publish("chat.dev", "Bug fix deployed")
-    # Bob (exact), Charlie (pattern) = 2
-    assert count == 2
-    print(f"  Published to chat.dev: {count} recipients")
+        assert len(ws_alice.sent_messages) == 1  # Alice didn't get this
+        assert len(ws_bob.sent_messages) == 2     # Bob got both
+        assert len(ws_charlie.sent_messages) == 2  # Charlie got both via pattern
 
-    assert len(ws_alice.sent_messages) == 1  # Alice didn't get this
-    assert len(ws_bob.sent_messages) == 2     # Bob got both
-    assert len(ws_charlie.sent_messages) == 2  # Charlie got both via pattern
+        # Unregister Bob
+        ws_pubsub.unregister(ws_bob)
+        count = await ws_pubsub.publish("chat.general", "After Bob left")
+        assert count == 2  # Alice + Charlie
+        print(f"  After Bob unregistered: {count} recipients")
 
-    # Unregister Bob
-    ws_pubsub.unregister(ws_bob)
-    count = await ws_pubsub.publish("chat.general", "After Bob left")
-    assert count == 2  # Alice + Charlie
-    print(f"  After Bob unregistered: {count} recipients")
-
-    print("  [PASS] WebSocket integration works")
+        print("  [PASS] WebSocket integration works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
 
 
 async def demo_complex_scenario():
     """Simulate a realistic pub/sub scenario."""
     print("\n--- Section 6: Complex Scenario ---")
+    try:
+        pubsub = PubSub()
 
-    pubsub = PubSub()
+        # Track all events per subscriber
+        events: dict[str, list[str]] = {
+            "dashboard": [],
+            "alerter": [],
+            "logger": [],
+        }
 
-    # Track all events per subscriber
-    events: dict[str, list[str]] = {
-        "dashboard": [],
-        "alerter": [],
-        "logger": [],
-    }
+        async def make_callback(name: str):
+            async def cb(msg: Message) -> None:
+                events[name].append(f"{msg.topic}: {msg.payload}")
+            return cb
 
-    async def make_callback(name: str):
-        async def cb(msg: Message) -> None:
-            events[name].append(f"{msg.topic}: {msg.payload}")
-        return cb
+        # Dashboard subscribes to specific metrics
+        pubsub.subscribe("metrics.cpu", "dashboard", await make_callback("dashboard"))
+        pubsub.subscribe("metrics.memory", "dashboard", await make_callback("dashboard"))
 
-    # Dashboard subscribes to specific metrics
-    pubsub.subscribe("metrics.cpu", "dashboard", await make_callback("dashboard"))
-    pubsub.subscribe("metrics.memory", "dashboard", await make_callback("dashboard"))
+        # Alerter subscribes to all alerts via pattern
+        pubsub.psubscribe("alert.*", "alerter", await make_callback("alerter"))
 
-    # Alerter subscribes to all alerts via pattern
-    pubsub.psubscribe("alert.*", "alerter", await make_callback("alerter"))
+        # Logger subscribes to everything
+        pubsub.psubscribe("*", "logger", await make_callback("logger"))
 
-    # Logger subscribes to everything
-    pubsub.psubscribe("*", "logger", await make_callback("logger"))
+        # Publish various events
+        await pubsub.publish("metrics.cpu", 85.5)
+        await pubsub.publish("metrics.memory", 72.1)
+        await pubsub.publish("metrics.disk", 45.0)
+        await pubsub.publish("alert.high_cpu", "CPU > 80%")
+        await pubsub.publish("alert.low_disk", "Disk < 50%")
+        await pubsub.publish("system.startup", "App started")
 
-    # Publish various events
-    await pubsub.publish("metrics.cpu", 85.5)
-    await pubsub.publish("metrics.memory", 72.1)
-    await pubsub.publish("metrics.disk", 45.0)
-    await pubsub.publish("alert.high_cpu", "CPU > 80%")
-    await pubsub.publish("alert.low_disk", "Disk < 50%")
-    await pubsub.publish("system.startup", "App started")
+        # Dashboard got cpu and memory only
+        assert len(events["dashboard"]) == 2
+        print(f"  Dashboard events: {events['dashboard']}")
 
-    # Dashboard got cpu and memory only
-    assert len(events["dashboard"]) == 2
-    print(f"  Dashboard events: {events['dashboard']}")
+        # Alerter got both alerts
+        assert len(events["alerter"]) == 2
+        print(f"  Alerter events: {events['alerter']}")
 
-    # Alerter got both alerts
-    assert len(events["alerter"]) == 2
-    print(f"  Alerter events: {events['alerter']}")
+        # Logger got everything
+        assert len(events["logger"]) == 6
+        print(f"  Logger events: {len(events['logger'])} total")
 
-    # Logger got everything
-    assert len(events["logger"]) == 6
-    print(f"  Logger events: {len(events['logger'])} total")
+        # Show topic listing
+        print(f"  Active topics: {pubsub.topics}")
+        print(f"  Active patterns: {pubsub.patterns}")
 
-    # Show topic listing
-    print(f"  Active topics: {pubsub.topics}")
-    print(f"  Active patterns: {pubsub.patterns}")
+        # Subscriber counts
+        assert pubsub.subscriber_count("metrics.cpu") == 1
+        assert pubsub.subscriber_count("metrics.memory") == 1
 
-    # Subscriber counts
-    assert pubsub.subscriber_count("metrics.cpu") == 1
-    assert pubsub.subscriber_count("metrics.memory") == 1
-
-    print("  [PASS] Complex scenario works")
+        print("  [PASS] Complex scenario works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
 
 
 async def async_main():

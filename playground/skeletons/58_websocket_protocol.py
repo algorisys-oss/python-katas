@@ -557,12 +557,35 @@ def demo_multiple_frames():
 # ===========================================================================
 
 def main():
-    demo_upgrade_handshake()
-    demo_frame_structure()
-    demo_masking()
-    demo_frame_encoding()
-    demo_frame_decoding()
-    demo_multiple_frames()
+    try:
+        demo_upgrade_handshake()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_frame_structure()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_masking()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_frame_encoding()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_frame_decoding()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
+
+    try:
+        demo_multiple_frames()
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print("\n--- Summary ---")
     print("WebSocket protocol implementation covers:")
@@ -573,7 +596,7 @@ def main():
     print("  - 7-bit, 16-bit, and 64-bit payload length encodings")
     print("  - Frame encoder and decoder with round-trip verification")
     print("  - Multi-frame buffer parsing and fragmentation")
-    print("\nAll 6 sections passed. WebSocket protocol mastered!")
+    print("\nImplement the TODOs above to make all 6 sections pass!")
     print("Next up: Kata 59 -- ASGI WebSocket!")
 
 

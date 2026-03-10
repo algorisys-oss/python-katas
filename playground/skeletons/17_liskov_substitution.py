@@ -380,153 +380,171 @@ if __name__ == "__main__":
     # --- Section 1: The Rectangle/Square Violation ---
     print("--- Section 1: The Rectangle/Square Violation ---")
 
-    # Rectangle works fine
-    r = Rectangle(2, 3)
-    result = resize_rectangle(r)
-    assert result == 50
-    print(f"  Rectangle(5x10) area: {result} -- correct!")
+    try:
+        # Rectangle works fine
+        r = Rectangle(2, 3)
+        result = resize_rectangle(r)
+        assert result == 50
+        print(f"  Rectangle(5x10) area: {result} -- correct!")
 
-    # Square breaks the contract
-    s = Square(7)
-    result = resize_rectangle(s)
-    print(f"  Square after resize: width={s.width}, height={s.height}, area={result}")
-    assert result != 50, "Square should have broken the contract"
-    assert result == 100, "Square couples width and height"
-    print(f"  Expected area 50 but got {result} -- LSP VIOLATED!")
-    print("  The Square broke client code that assumed independent width/height.")
+        # Square breaks the contract
+        s = Square(7)
+        result = resize_rectangle(s)
+        print(f"  Square after resize: width={s.width}, height={s.height}, area={result}")
+        assert result != 50, "Square should have broken the contract"
+        assert result == 100, "Square couples width and height"
+        print(f"  Expected area 50 but got {result} -- LSP VIOLATED!")
+        print("  The Square broke client code that assumed independent width/height.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 2: The Fix -- Shape Hierarchy ---
     print("--- Section 2: The Fix -- Shape Hierarchy ---")
 
-    rect = RectangleFixed(5, 10)
-    sq = SquareFixed(7)
+    try:
+        rect = RectangleFixed(5, 10)
+        sq = SquareFixed(7)
 
-    print(f"  RectangleFixed: {rect.describe()} area={rect.area()}")
-    print(f"  SquareFixed: {sq.describe()} area={sq.area()}")
+        print(f"  RectangleFixed: {rect.describe()} area={rect.area()}")
+        print(f"  SquareFixed: {sq.describe()} area={sq.area()}")
 
-    assert rect.area() == 50
-    assert sq.area() == 49
+        assert rect.area() == 50
+        assert sq.area() == 49
 
-    # Both satisfy the Shape contract
-    shapes: list[Shape] = [
-        RectangleFixed(3, 4),
-        SquareFixed(5),
-        RectangleFixed(10, 1),
-        SquareFixed(1),
-    ]
-    for shape in shapes:
-        assert verify_lsp_shape(shape)
-    print("  All shapes pass the LSP contract test!")
+        # Both satisfy the Shape contract
+        shapes: list[Shape] = [
+            RectangleFixed(3, 4),
+            SquareFixed(5),
+            RectangleFixed(10, 1),
+            SquareFixed(1),
+        ]
+        for shape in shapes:
+            assert verify_lsp_shape(shape)
+        print("  All shapes pass the LSP contract test!")
 
-    # Verify they are NOT in a parent-child relationship
-    assert not issubclass(SquareFixed, RectangleFixed)
-    assert not issubclass(RectangleFixed, SquareFixed)
-    assert issubclass(SquareFixed, Shape)
-    assert issubclass(RectangleFixed, Shape)
-    print("  Shape hierarchy is LSP-compliant.")
+        # Verify they are NOT in a parent-child relationship
+        assert not issubclass(SquareFixed, RectangleFixed)
+        assert not issubclass(RectangleFixed, SquareFixed)
+        assert issubclass(SquareFixed, Shape)
+        assert issubclass(RectangleFixed, Shape)
+        print("  Shape hierarchy is LSP-compliant.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 3: The Bird/Penguin Violation ---
     print("--- Section 3: The Bird/Penguin Violation ---")
 
-    eagle_bad = Bird("Eagle")
-    penguin_bad = Penguin("Penguin")
-
-    print(f"  {eagle_bad.fly(100)} -- works fine")
-
     try:
-        penguin_bad.fly(100)
-        print("  This should not print!")
-    except NotImplementedError as e:
-        print(f"  Penguin.fly() raised NotImplementedError -- LSP VIOLATED!")
-    print("  Client code can't safely call fly() on all Birds.")
+        eagle_bad = Bird("Eagle")
+        penguin_bad = Penguin("Penguin")
+
+        print(f"  {eagle_bad.fly(100)} -- works fine")
+
+        try:
+            penguin_bad.fly(100)
+            print("  This should not print!")
+        except NotImplementedError as e:
+            print(f"  Penguin.fly() raised NotImplementedError -- LSP VIOLATED!")
+        print("  Client code can't safely call fly() on all Birds.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 4: The Fix -- BirdBase Hierarchy ---
     print("--- Section 4: The Fix -- BirdBase Hierarchy ---")
 
-    birds: list[BirdBase] = [Eagle(), Sparrow(), PenguinFixed(), Ostrich()]
+    try:
+        birds: list[BirdBase] = [Eagle(), Sparrow(), PenguinFixed(), Ostrich()]
 
-    for bird in birds:
-        result = bird.move(100)
-        print(f"  {bird.name}: {result}")
+        for bird in birds:
+            result = bird.move(100)
+            print(f"  {bird.name}: {result}")
 
-    # All pass the contract test
-    for bird in birds:
-        assert verify_lsp_bird(bird)
-    print("  All birds pass the LSP contract test!")
+        # All pass the contract test
+        for bird in birds:
+            assert verify_lsp_bird(bird)
+        print("  All birds pass the LSP contract test!")
 
-    # Verify hierarchy structure
-    assert issubclass(Eagle, FlyingBird)
-    assert issubclass(Sparrow, FlyingBird)
-    assert issubclass(PenguinFixed, FlightlessBird)
-    assert issubclass(Ostrich, FlightlessBird)
-    assert issubclass(FlyingBird, BirdBase)
-    assert issubclass(FlightlessBird, BirdBase)
-    print("  Bird hierarchy is LSP-compliant.")
+        # Verify hierarchy structure
+        assert issubclass(Eagle, FlyingBird)
+        assert issubclass(Sparrow, FlyingBird)
+        assert issubclass(PenguinFixed, FlightlessBird)
+        assert issubclass(Ostrich, FlightlessBird)
+        assert issubclass(FlyingBird, BirdBase)
+        assert issubclass(FlightlessBird, BirdBase)
+        print("  Bird hierarchy is LSP-compliant.")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 5: Preconditions and Postconditions ---
     print("--- Section 5: Preconditions and Postconditions ---")
 
-    base_proc = PaymentProcessor()
-    cc_proc = CreditCardProcessor()
-    strict_proc = StrictProcessor()
-
-    # Base processor works
-    result = base_proc.process(100)
-    print(f"  PaymentProcessor.process(100): {result}")
-    assert result["status"] == "success"
-    assert result["amount"] == 100
-
-    # CreditCardProcessor is LSP-compliant (same preconditions, extra postcondition data)
-    result = cc_proc.process(100)
-    print(f"  CreditCardProcessor.process(100): {result}")
-    assert result["status"] == "success"
-    assert result["amount"] == 103.0
-    assert result["fee"] == 3.0
-    print("  CreditCardProcessor is LSP-compliant -- same preconditions, honors postconditions.")
-
-    # StrictProcessor violates LSP (strengthened precondition)
     try:
-        strict_proc.process(5)  # Parent accepts 5, strict rejects it
-        print("  This should not print!")
-    except AssertionError:
-        print("  StrictProcessor.process(5) raised AssertionError -- LSP VIOLATED!")
-    print("  StrictProcessor strengthened the precondition (rejects amounts < 10).")
+        base_proc = PaymentProcessor()
+        cc_proc = CreditCardProcessor()
+        strict_proc = StrictProcessor()
+
+        # Base processor works
+        result = base_proc.process(100)
+        print(f"  PaymentProcessor.process(100): {result}")
+        assert result["status"] == "success"
+        assert result["amount"] == 100
+
+        # CreditCardProcessor is LSP-compliant (same preconditions, extra postcondition data)
+        result = cc_proc.process(100)
+        print(f"  CreditCardProcessor.process(100): {result}")
+        assert result["status"] == "success"
+        assert result["amount"] == 103.0
+        assert result["fee"] == 3.0
+        print("  CreditCardProcessor is LSP-compliant -- same preconditions, honors postconditions.")
+
+        # StrictProcessor violates LSP (strengthened precondition)
+        try:
+            strict_proc.process(5)  # Parent accepts 5, strict rejects it
+            print("  This should not print!")
+        except AssertionError:
+            print("  StrictProcessor.process(5) raised AssertionError -- LSP VIOLATED!")
+        print("  StrictProcessor strengthened the precondition (rejects amounts < 10).")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 
     # --- Section 6: Contract Enforcement ---
     print("--- Section 6: Contract Enforcement ---")
 
-    # Test all shapes
-    test_shapes: list[Shape] = [
-        RectangleFixed(3, 4),
-        SquareFixed(5),
-        RectangleFixed(10, 1),
-        SquareFixed(1),
-    ]
-    for shape in test_shapes:
-        verify_lsp_shape(shape)
-        print(f"  {shape.describe()}: area={shape.area()}, describe='{shape.describe()}' -- LSP OK")
+    try:
+        # Test all shapes
+        test_shapes: list[Shape] = [
+            RectangleFixed(3, 4),
+            SquareFixed(5),
+            RectangleFixed(10, 1),
+            SquareFixed(1),
+        ]
+        for shape in test_shapes:
+            verify_lsp_shape(shape)
+            print(f"  {shape.describe()}: area={shape.area()}, describe='{shape.describe()}' -- LSP OK")
 
-    # Test all birds
-    test_birds: list[BirdBase] = [Eagle(), Sparrow(), PenguinFixed(), Ostrich()]
-    for bird in test_birds:
-        verify_lsp_bird(bird)
-        print(f"  {bird.name}: move='{bird.move(100)}', sound='{bird.sound()}' -- LSP OK")
+        # Test all birds
+        test_birds: list[BirdBase] = [Eagle(), Sparrow(), PenguinFixed(), Ostrich()]
+        for bird in test_birds:
+            verify_lsp_bird(bird)
+            print(f"  {bird.name}: move='{bird.move(100)}', sound='{bird.sound()}' -- LSP OK")
 
-    # Test compliant processors
-    for proc in [PaymentProcessor(), CreditCardProcessor()]:
-        verify_lsp_processor(proc, 50)
+        # Test compliant processors
+        for proc in [PaymentProcessor(), CreditCardProcessor()]:
+            verify_lsp_processor(proc, 50)
 
-    print("  All contract tests passed!")
+        print("  All contract tests passed!")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  ❌ Not yet implemented: {e}")
 
     print()
 

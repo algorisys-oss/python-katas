@@ -156,225 +156,239 @@ def parse_log_lines(output: io.StringIO) -> list[dict[str, Any]]:
 def demo_json_formatter():
     """Show JSON log output."""
     print("--- Section 1: JSON Log Formatter ---")
+    try:
+        logger, output = setup_logger("demo.formatter")
 
-    logger, output = setup_logger("demo.formatter")
+        logger.info("Server starting", extra={"host": "0.0.0.0", "port": 8000})
+        logger.warning("Deprecated endpoint called", extra={"path": "/v1/users"})
+        logger.error("Database connection failed", extra={
+            "host": "db.example.com",
+            "retry_count": 3,
+        })
 
-    logger.info("Server starting", extra={"host": "0.0.0.0", "port": 8000})
-    logger.warning("Deprecated endpoint called", extra={"path": "/v1/users"})
-    logger.error("Database connection failed", extra={
-        "host": "db.example.com",
-        "retry_count": 3,
-    })
+        logs = parse_log_lines(output)
 
-    logs = parse_log_lines(output)
+        for log in logs:
+            print(f"  {json.dumps(log, indent=None)}")
 
-    for log in logs:
-        print(f"  {json.dumps(log, indent=None)}")
+        assert len(logs) == 3
+        assert logs[0]["level"] == "INFO"
+        assert logs[0]["message"] == "Server starting"
+        assert logs[0]["host"] == "0.0.0.0"
+        assert logs[0]["port"] == 8000
+        assert logs[1]["level"] == "WARNING"
+        assert logs[2]["level"] == "ERROR"
+        assert logs[2]["retry_count"] == 3
 
-    assert len(logs) == 3
-    assert logs[0]["level"] == "INFO"
-    assert logs[0]["message"] == "Server starting"
-    assert logs[0]["host"] == "0.0.0.0"
-    assert logs[0]["port"] == 8000
-    assert logs[1]["level"] == "WARNING"
-    assert logs[2]["level"] == "ERROR"
-    assert logs[2]["retry_count"] == 3
-
-    print("  [PASS] JSON formatter works")
+        print("  [PASS] JSON formatter works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
 
 
 def demo_request_id():
     """Show request ID propagation via contextvars."""
     print("\n--- Section 2: Request ID via contextvars ---")
+    try:
+        logger, output = setup_logger("demo.reqid")
 
-    logger, output = setup_logger("demo.reqid")
+        def handle_request(path: str):
+            rid = generate_request_id()
+            request_id_var.set(rid)
+            logger.info("Processing request", extra={"path": path})
+            fetch_data(logger, path)
+            logger.info("Request complete", extra={"path": path})
 
-    def handle_request(path: str):
-        rid = generate_request_id()
-        request_id_var.set(rid)
-        logger.info("Processing request", extra={"path": path})
-        fetch_data(logger, path)
-        logger.info("Request complete", extra={"path": path})
+        def fetch_data(log: logging.Logger, path: str):
+            log.info("Fetching data from DB", extra={"table": "users"})
 
-    def fetch_data(log: logging.Logger, path: str):
-        log.info("Fetching data from DB", extra={"table": "users"})
+        handle_request("/api/users")
+        handle_request("/api/posts")
 
-    handle_request("/api/users")
-    handle_request("/api/posts")
+        logs = parse_log_lines(output)
 
-    logs = parse_log_lines(output)
+        print(f"  Generated {len(logs)} log entries:")
+        for log in logs:
+            print(f"    [{log['level']}] {log['message']} "
+                  f"request_id={log.get('request_id', 'none')}")
 
-    print(f"  Generated {len(logs)} log entries:")
-    for log in logs:
-        print(f"    [{log['level']}] {log['message']} "
-              f"request_id={log.get('request_id', 'none')}")
+        assert len(logs) == 6
+        first_rid = logs[0]["request_id"]
+        assert logs[1]["request_id"] == first_rid
+        assert logs[2]["request_id"] == first_rid
+        second_rid = logs[3]["request_id"]
+        assert second_rid != first_rid
+        assert logs[4]["request_id"] == second_rid
+        assert logs[5]["request_id"] == second_rid
 
-    assert len(logs) == 6
-    first_rid = logs[0]["request_id"]
-    assert logs[1]["request_id"] == first_rid
-    assert logs[2]["request_id"] == first_rid
-    second_rid = logs[3]["request_id"]
-    assert second_rid != first_rid
-    assert logs[4]["request_id"] == second_rid
-    assert logs[5]["request_id"] == second_rid
-
-    print("  [PASS] Request ID propagation works")
-
-    request_id_var.set(None)
+        print("  [PASS] Request ID propagation works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
+    finally:
+        request_id_var.set(None)
 
 
 def demo_timing_middleware():
     """Show timing middleware logging request duration."""
     print("\n--- Section 3: Timing Middleware ---")
-
-    logger, output = setup_logger("demo.timing")
-    middleware = TimingMiddleware(logger)
-
-    def slow_handler(request: dict) -> dict:
-        time.sleep(0.01)
-        return {"status_code": 200, "body": {"users": ["Alice"]}}
-
-    def error_handler(request: dict) -> dict:
-        raise ValueError("Something went wrong")
-
-    request_id_var.set(generate_request_id())
-
-    timed = middleware.wrap(slow_handler)
-    response = timed({"method": "GET", "path": "/api/users"})
-    assert response["status_code"] == 200
-
-    timed_error = middleware.wrap(error_handler)
     try:
-        timed_error({"method": "POST", "path": "/api/crash"})
-    except ValueError:
-        pass
+        logger, output = setup_logger("demo.timing")
+        middleware = TimingMiddleware(logger)
 
-    logs = parse_log_lines(output)
+        def slow_handler(request: dict) -> dict:
+            time.sleep(0.01)
+            return {"status_code": 200, "body": {"users": ["Alice"]}}
 
-    print(f"  Timing log entries:")
-    for log in logs:
-        duration = log.get("duration_ms", "N/A")
-        print(f"    [{log['level']}] {log['message']} "
-              f"path={log.get('path', '?')} duration={duration}ms")
+        def error_handler(request: dict) -> dict:
+            raise ValueError("Something went wrong")
 
-    assert len(logs) == 4
-    completed = [l for l in logs if l["message"] == "Request completed"]
-    assert len(completed) == 1
-    assert completed[0]["duration_ms"] >= 5
-    assert completed[0]["status_code"] == 200
+        request_id_var.set(generate_request_id())
 
-    failed = [l for l in logs if l["message"] == "Request failed"]
-    assert len(failed) == 1
-    assert "error" in failed[0]
+        timed = middleware.wrap(slow_handler)
+        response = timed({"method": "GET", "path": "/api/users"})
+        assert response["status_code"] == 200
 
-    print("  [PASS] Timing middleware works")
+        timed_error = middleware.wrap(error_handler)
+        try:
+            timed_error({"method": "POST", "path": "/api/crash"})
+        except ValueError:
+            pass
 
-    request_id_var.set(None)
+        logs = parse_log_lines(output)
+
+        print(f"  Timing log entries:")
+        for log in logs:
+            duration = log.get("duration_ms", "N/A")
+            print(f"    [{log['level']}] {log['message']} "
+                  f"path={log.get('path', '?')} duration={duration}ms")
+
+        assert len(logs) == 4
+        completed = [l for l in logs if l["message"] == "Request completed"]
+        assert len(completed) == 1
+        assert completed[0]["duration_ms"] >= 5
+        assert completed[0]["status_code"] == 200
+
+        failed = [l for l in logs if l["message"] == "Request failed"]
+        assert len(failed) == 1
+        assert "error" in failed[0]
+
+        print("  [PASS] Timing middleware works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
+    finally:
+        request_id_var.set(None)
 
 
 def demo_log_levels():
     """Show log level filtering."""
     print("\n--- Section 4: Log Levels & Filtering ---")
+    try:
+        logger, output = setup_logger("demo.levels", level=logging.WARNING)
 
-    logger, output = setup_logger("demo.levels", level=logging.WARNING)
+        logger.debug("This should be filtered out")
+        logger.info("This should also be filtered out")
+        logger.warning("Disk space low", extra={"percent_free": 5})
+        logger.error("Out of memory", extra={"available_mb": 12})
+        logger.critical("System shutting down")
 
-    logger.debug("This should be filtered out")
-    logger.info("This should also be filtered out")
-    logger.warning("Disk space low", extra={"percent_free": 5})
-    logger.error("Out of memory", extra={"available_mb": 12})
-    logger.critical("System shutting down")
+        logs = parse_log_lines(output)
 
-    logs = parse_log_lines(output)
+        print(f"  Logger level: WARNING")
+        print(f"  Messages logged: {len(logs)} (out of 5 attempted)")
+        for log in logs:
+            print(f"    [{log['level']}] {log['message']}")
 
-    print(f"  Logger level: WARNING")
-    print(f"  Messages logged: {len(logs)} (out of 5 attempted)")
-    for log in logs:
-        print(f"    [{log['level']}] {log['message']}")
+        assert len(logs) == 3
+        assert logs[0]["level"] == "WARNING"
+        assert logs[1]["level"] == "ERROR"
+        assert logs[2]["level"] == "CRITICAL"
 
-    assert len(logs) == 3
-    assert logs[0]["level"] == "WARNING"
-    assert logs[1]["level"] == "ERROR"
-    assert logs[2]["level"] == "CRITICAL"
-
-    print("  [PASS] Log level filtering works")
+        print("  [PASS] Log level filtering works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
 
 
 def demo_exception_logging():
     """Show exception info in structured logs."""
     print("\n--- Section 5: Exception Logging ---")
-
-    logger, output = setup_logger("demo.exceptions")
-
     try:
-        data = {"users": []}
-        first_user = data["users"][0]
-    except IndexError:
-        logger.error(
-            "Failed to get first user",
-            extra={"data_keys": list(data.keys())},
-            exc_info=True,
-        )
+        logger, output = setup_logger("demo.exceptions")
 
-    logs = parse_log_lines(output)
-    assert len(logs) == 1
+        try:
+            data = {"users": []}
+            first_user = data["users"][0]
+        except IndexError:
+            logger.error(
+                "Failed to get first user",
+                extra={"data_keys": list(data.keys())},
+                exc_info=True,
+            )
 
-    log = logs[0]
-    print(f"  Log entry with exception:")
-    print(f"    level: {log['level']}")
-    print(f"    message: {log['message']}")
-    print(f"    exception.type: {log['exception']['type']}")
-    print(f"    exception.message: {log['exception']['message']}")
-    print(f"    traceback present: {bool(log['exception']['traceback'])}")
-    print(f"    extra data_keys: {log['data_keys']}")
+        logs = parse_log_lines(output)
+        assert len(logs) == 1
 
-    assert log["exception"]["type"] == "IndexError"
-    assert "traceback" in log["exception"]
-    assert log["data_keys"] == ["users"]
+        log = logs[0]
+        print(f"  Log entry with exception:")
+        print(f"    level: {log['level']}")
+        print(f"    message: {log['message']}")
+        print(f"    exception.type: {log['exception']['type']}")
+        print(f"    exception.message: {log['exception']['message']}")
+        print(f"    traceback present: {bool(log['exception']['traceback'])}")
+        print(f"    extra data_keys: {log['data_keys']}")
 
-    print("  [PASS] Exception logging works")
+        assert log["exception"]["type"] == "IndexError"
+        assert "traceback" in log["exception"]
+        assert log["data_keys"] == ["users"]
+
+        print("  [PASS] Exception logging works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
 
 
 def demo_full_request_flow():
     """Show a complete request flow with structured logging."""
     print("\n--- Section 6: Full Request Flow ---")
+    try:
+        logger, output = setup_logger("ignite")
+        middleware = TimingMiddleware(logger)
 
-    logger, output = setup_logger("ignite")
-    middleware = TimingMiddleware(logger)
+        def get_users_handler(request: dict) -> dict:
+            logger.info("Querying database", extra={"table": "users"})
+            users = [
+                {"id": 1, "name": "Alice"},
+                {"id": 2, "name": "Bob"},
+            ]
+            logger.info("Query complete", extra={"count": len(users)})
+            return {"status_code": 200, "body": {"users": users}}
 
-    def get_users_handler(request: dict) -> dict:
-        logger.info("Querying database", extra={"table": "users"})
-        users = [
-            {"id": 1, "name": "Alice"},
-            {"id": 2, "name": "Bob"},
-        ]
-        logger.info("Query complete", extra={"count": len(users)})
-        return {"status_code": 200, "body": {"users": users}}
+        rid = generate_request_id()
+        request_id_var.set(rid)
 
-    rid = generate_request_id()
-    request_id_var.set(rid)
+        timed = middleware.wrap(get_users_handler)
+        response = timed({"method": "GET", "path": "/api/users"})
 
-    timed = middleware.wrap(get_users_handler)
-    response = timed({"method": "GET", "path": "/api/users"})
+        logs = parse_log_lines(output)
 
-    logs = parse_log_lines(output)
+        print(f"  Request flow ({len(logs)} log entries):")
+        for log in logs:
+            extras = {k: v for k, v in log.items()
+                      if k not in ("timestamp", "level", "message",
+                                   "logger", "request_id")}
+            extras_str = ", ".join(f"{k}={v}" for k, v in extras.items())
+            print(f"    [{log['level']}] {log['message']}"
+                  f"{' | ' + extras_str if extras_str else ''}")
 
-    print(f"  Request flow ({len(logs)} log entries):")
-    for log in logs:
-        extras = {k: v for k, v in log.items()
-                  if k not in ("timestamp", "level", "message",
-                               "logger", "request_id")}
-        extras_str = ", ".join(f"{k}={v}" for k, v in extras.items())
-        print(f"    [{log['level']}] {log['message']}"
-              f"{' | ' + extras_str if extras_str else ''}")
+        for log in logs:
+            assert log["request_id"] == rid
+        print(f"\n  All {len(logs)} entries share request_id={rid}")
+        assert response["status_code"] == 200
 
-    for log in logs:
-        assert log["request_id"] == rid
-    print(f"\n  All {len(logs)} entries share request_id={rid}")
-    assert response["status_code"] == 200
+        request_id_var.set(None)
 
-    request_id_var.set(None)
-
-    print("  [PASS] Full request flow works")
+        print("  [PASS] Full request flow works")
+    except (AssertionError, TypeError, AttributeError, Exception) as e:
+        print(f"  Not yet implemented: {e}")
+    finally:
+        request_id_var.set(None)
 
 
 # ===========================================================================
