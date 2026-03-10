@@ -71,6 +71,20 @@
                         Save
                     </button>
 
+                    <button
+                        class="btn btn-solution"
+                        onclick="showSolution('{{ kata.id }}')"
+                    >
+                        Show Solution
+                    </button>
+
+                    <button
+                        class="btn btn-skeleton"
+                        onclick="loadSkeleton('{{ kata.id }}')"
+                    >
+                        Load Skeleton
+                    </button>
+
                     {% if is_modified %}
                     <span class="modified-badge">modified</span>
                     {% endif %}

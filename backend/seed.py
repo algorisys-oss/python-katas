@@ -7,6 +7,7 @@ from db import init_db, upsert_kata
 
 PROJECT_ROOT = Path(__file__).parent.parent
 PLAYGROUND_DIR = PROJECT_ROOT / "playground"
+SKELETON_DIR = PLAYGROUND_DIR / "skeletons"
 TUTORIAL_DIR = PROJECT_ROOT / "tutorial"
 
 # Map kata number ranges to module names
@@ -64,7 +65,11 @@ def seed():
         code = py_file.read_text()
         tutorial_path = find_tutorial(number)
 
-        upsert_kata(kata_id, number, title, module, code, tutorial_path or "")
+        # Look for a corresponding skeleton file
+        skeleton_file = SKELETON_DIR / py_file.name
+        skeleton_code = skeleton_file.read_text() if skeleton_file.exists() else code
+
+        upsert_kata(kata_id, number, title, module, code, tutorial_path or "", skeleton_code=skeleton_code)
         count += 1
         print(f"  Seeded: {kata_id} ({module})")
 

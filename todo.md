@@ -18,8 +18,8 @@
 
 ### Module 1: Pythonic Foundations
 
-- [ ] 00 — Project Setup (venv, pyproject.toml, project structure, .gitignore)
-- [ ] 01 — Python Data Model (`__repr__`, `__str__`, `__eq__`, `__hash__`, `__len__`, `__getitem__`)
+- [x] 00 — Project Setup (venv, pyproject.toml, project structure, .gitignore)
+- [x] 01 — Python Data Model (`__repr__`, `__str__`, `__eq__`, `__hash__`, `__len__`, `__getitem__`)
 - [ ] 02 — Iterators & Generators (`__iter__`, `__next__`, `yield`, generator expressions, `itertools`)
 - [ ] 03 — Decorators Deep Dive (function decorators, `@wraps`, decorator factories, stacking, class decorators)
 - [ ] 04 — Context Managers (`__enter__`/`__exit__`, `@contextmanager`, async context managers)

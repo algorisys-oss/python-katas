@@ -59,6 +59,26 @@ function resetCode(kataId) {
     });
 }
 
+function showSolution(kataId) {
+    fetch(`/kata/${kataId}/solution`, { method: 'POST' })
+    .then(r => r.text())
+    .then(code => {
+        const cm = getEditor();
+        if (cm) cm.setValue(code);
+    });
+}
+
+function loadSkeleton(kataId) {
+    fetch(`/kata/${kataId}/skeleton`, { method: 'POST' })
+    .then(r => r.text())
+    .then(code => {
+        const cm = getEditor();
+        if (cm) cm.setValue(code);
+        const output = document.getElementById('code-output');
+        output.innerHTML = '<pre class="output-placeholder">Skeleton loaded. Click "Run" to execute...</pre>';
+    });
+}
+
 // Keyboard shortcuts (global)
 document.addEventListener('keydown', function(e) {
     // Ctrl/Cmd + Enter to run (when not in CodeMirror, which handles its own)

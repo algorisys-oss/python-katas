@@ -159,12 +159,37 @@ Each playground script is self-contained with assertions and printed output.
 | POST | `/kata/{id}/run` | Execute code, return output (HTMX partial) |
 | POST | `/kata/{id}/reset` | Reset code to original (HTMX partial) |
 | POST | `/kata/{id}/save` | Save user-modified code |
+| POST | `/kata/{id}/solution` | Return full solution code (plain text) |
+| POST | `/kata/{id}/skeleton` | Return skeleton/TODO code (plain text) |
 | GET | `/api/katas` | JSON API: list all katas |
 | GET | `/api/kata/{id}` | JSON API: kata detail |
+
+### Skeleton + Solution Flow
+
+The editor uses a **hybrid** approach:
+- **First visit:** Editor loads the **skeleton** (TODO stubs) from `playground/skeletons/`
+- **Returning visit:** Editor loads the user's saved code
+- **Show Solution** button: Loads the full solution from `playground/`
+- **Load Skeleton** button: Reloads the TODO skeleton to start fresh
+- **Reset** button: Resets to the skeleton (clears user modifications)
+
+### Skeleton File Convention
+
+Each kata has two files:
+- `playground/NN_topic_name.py` — Full working solution (also runnable standalone)
+- `playground/skeletons/NN_topic_name.py` — Skeleton with TODOs (same filename, under `skeletons/`)
+
+Skeleton conventions:
+- Keep all imports, class/function signatures, and docstrings
+- Replace implementation bodies with `# TODO: <instruction>` and `pass`
+- Add `# HINT:` comments where helpful (without giving away the answer)
+- Keep the `if __name__ == "__main__":` test section intact so running shows what's broken
+- If no skeleton exists, the seed script falls back to the full solution
 
 ## Development Rules
 
 - **Playground first:** Every kata MUST have a runnable playground script in `playground/`
+- **Skeleton second:** Every kata SHOULD have a skeleton in `playground/skeletons/`
 - **Tutorial nav links:** Every tutorial must have prev/next navigation links at top and bottom
 - **Self-contained examples:** Each code example should be copy-paste runnable
 - **Progressive complexity:** Each kata builds on previous ones; no forward references

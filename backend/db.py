@@ -23,6 +23,7 @@ def init_db():
             title TEXT NOT NULL,
             module TEXT NOT NULL,
             original_code TEXT NOT NULL,
+            skeleton_code TEXT,
             user_code TEXT,
             tutorial_path TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -43,6 +44,13 @@ def init_db():
         CREATE INDEX IF NOT EXISTS idx_run_history_kata
             ON run_history(kata_id, created_at DESC);
     """)
+    # Graceful migration: add skeleton_code column if it doesn't exist yet
+    try:
+        conn.execute("ALTER TABLE katas ADD COLUMN skeleton_code TEXT")
+        conn.commit()
+    except sqlite3.OperationalError:
+        # Column already exists
+        pass
     conn.commit()
     conn.close()
 
@@ -98,18 +106,41 @@ def save_run(kata_id: str, code: str, stdout: str, stderr: str, exit_code: int, 
     conn.close()
 
 
-def upsert_kata(kata_id: str, number: int, title: str, module: str, original_code: str, tutorial_path: str):
+def upsert_kata(kata_id: str, number: int, title: str, module: str, original_code: str, tutorial_path: str, skeleton_code: str | None = None):
     conn = get_db()
     conn.execute(
-        """INSERT INTO katas (id, number, title, module, original_code, tutorial_path)
-           VALUES (?, ?, ?, ?, ?, ?)
+        """INSERT INTO katas (id, number, title, module, original_code, skeleton_code, tutorial_path)
+           VALUES (?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET
              title = excluded.title,
              module = excluded.module,
              original_code = excluded.original_code,
+             skeleton_code = excluded.skeleton_code,
              tutorial_path = excluded.tutorial_path,
              updated_at = CURRENT_TIMESTAMP""",
-        (kata_id, number, title, module, original_code, tutorial_path),
+        (kata_id, number, title, module, original_code, skeleton_code, tutorial_path),
     )
     conn.commit()
     conn.close()
+
+
+def get_skeleton(kata_id: str) -> str:
+    """Return skeleton_code for a kata, falling back to original_code."""
+    conn = get_db()
+    row = conn.execute(
+        "SELECT skeleton_code, original_code FROM katas WHERE id = ?", (kata_id,)
+    ).fetchone()
+    conn.close()
+    if not row:
+        return ""
+    return row["skeleton_code"] or row["original_code"]
+
+
+def get_solution(kata_id: str) -> str:
+    """Return the full solution (original_code) for a kata."""
+    conn = get_db()
+    row = conn.execute(
+        "SELECT original_code FROM katas WHERE id = ?", (kata_id,)
+    ).fetchone()
+    conn.close()
+    return row["original_code"] if row else ""

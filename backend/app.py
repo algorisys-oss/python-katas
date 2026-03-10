@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pygments.formatters import HtmlFormatter
 
-from db import get_all_katas, get_kata, init_db, reset_user_code, save_run, save_user_code
+from db import get_all_katas, get_kata, get_skeleton, get_solution, init_db, reset_user_code, save_run, save_user_code
 from runner import run_code
 
 PROJECT_ROOT = Path(__file__).parent.parent
@@ -64,7 +64,7 @@ async def kata_detail(request: Request, kata_id: str):
     if not kata:
         return HTMLResponse("<h1>Kata not found</h1>", status_code=404)
 
-    code = kata["user_code"] or kata["original_code"]
+    code = kata["user_code"] or kata["skeleton_code"] or kata["original_code"]
     is_modified = kata["user_code"] is not None
     tutorial_html = render_tutorial(kata["tutorial_path"]) if kata["tutorial_path"] else ""
 
@@ -115,6 +115,22 @@ async def reset_kata(kata_id: str):
 async def save_kata(kata_id: str, code: str = Form(...)):
     save_user_code(kata_id, code)
     return HTMLResponse('<span class="saved-indicator">Saved</span>')
+
+
+@app.post("/kata/{kata_id}/solution")
+async def show_solution(kata_id: str):
+    code = get_solution(kata_id)
+    if not code:
+        return HTMLResponse("Kata not found", status_code=404)
+    return HTMLResponse(code, media_type="text/plain")
+
+
+@app.post("/kata/{kata_id}/skeleton")
+async def show_skeleton(kata_id: str):
+    code = get_skeleton(kata_id)
+    if not code:
+        return HTMLResponse("Kata not found", status_code=404)
+    return HTMLResponse(code, media_type="text/plain")
 
 
 # --- JSON API ---

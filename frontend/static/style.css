@@ -260,6 +260,12 @@ footer {
 .btn-save { color: var(--accent); border-color: var(--accent); }
 .btn-save:hover { background: var(--accent); color: #000; }
 
+.btn-solution { color: #b387fa; border-color: #b387fa; }
+.btn-solution:hover { background: #b387fa; color: #000; }
+
+.btn-skeleton { color: #f0883e; border-color: #f0883e; }
+.btn-skeleton:hover { background: #f0883e; color: #000; }
+
 .modified-badge {
     font-size: 0.75rem;
     color: var(--yellow);
