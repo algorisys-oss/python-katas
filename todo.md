@@ -94,66 +94,66 @@
 
 ### Module 6: Decorator-Driven API Design
 
-- [ ] 49 — `@app.get()` / `@app.post()` Decorators (route decorators, method registration, OpenAPI metadata)
-- [ ] 50 — Automatic Parameter Injection (inspect function signatures, inject path/query/body/depends params)
-- [ ] 51 — Type-Driven Validation (use annotations + descriptors for automatic request validation)
-- [ ] 52 — OpenAPI Schema Generation (auto-generate `/docs` JSON schema from route metadata)
-- [ ] 53 — Swagger UI Integration (serve interactive API docs at `/docs`, ReDoc at `/redoc`)
+- [x] 49 — `@app.get()` / `@app.post()` Decorators (route decorators, method registration, OpenAPI metadata)
+- [x] 50 — Automatic Parameter Injection (inspect function signatures, inject path/query/body/depends params)
+- [x] 51 — Type-Driven Validation (use annotations + descriptors for automatic request validation)
+- [x] 52 — OpenAPI Schema Generation (auto-generate `/docs` JSON schema from route metadata)
+- [x] 53 — Swagger UI Integration (serve interactive API docs at `/docs`, ReDoc at `/redoc`)
 
 **Milestone:** FastAPI-style decorator API with automatic docs generation.
 
 ### Module 7: Data Layer
 
-- [ ] 54 — SQLite Integration (`sqlite3` stdlib, connection management, parameterized queries)
-- [ ] 55 — Repository Pattern (data access abstraction, CRUD operations, async support)
-- [ ] 56 — Migrations (schema versioning, up/down migrations, migration runner CLI)
-- [ ] 57 — Query Builder (chainable `.where()`, `.order_by()`, `.limit()` → parameterized SQL)
+- [x] 54 — SQLite Integration (`sqlite3` stdlib, connection management, parameterized queries)
+- [x] 55 — Repository Pattern (data access abstraction, CRUD operations, async support)
+- [x] 56 — Migrations (schema versioning, up/down migrations, migration runner CLI)
+- [x] 57 — Query Builder (chainable `.where()`, `.order_by()`, `.limit()` → parameterized SQL)
 
 **Milestone:** Clean data layer with migrations and query builder.
 
 ### Module 8: WebSocket Support
 
-- [ ] 58 — WebSocket Protocol (upgrade handshake, frame parsing, masking, opcodes)
-- [ ] 59 — ASGI WebSocket (WebSocket scope, accept/receive/send/close lifecycle)
-- [ ] 60 — WebSocket Routes & Handlers (`@app.websocket()`, connection manager, broadcast)
-- [ ] 61 — PubSub System (topic-based in-memory pub/sub, subscribe/publish/unsubscribe)
+- [x] 58 — WebSocket Protocol (upgrade handshake, frame parsing, masking, opcodes)
+- [x] 59 — ASGI WebSocket (WebSocket scope, accept/receive/send/close lifecycle)
+- [x] 60 — WebSocket Routes & Handlers (`@app.websocket()`, connection manager, broadcast)
+- [x] 61 — PubSub System (topic-based in-memory pub/sub, subscribe/publish/unsubscribe)
 
 **Milestone:** Real-time WebSocket support with pub/sub broadcasting.
 
 ### Module 9: Security & Sessions
 
-- [ ] 62 — Cookie Handling (set/get/delete cookies, secure flags, SameSite)
-- [ ] 63 — Session Middleware (signed cookie sessions, `hmac`, session storage backends)
-- [ ] 64 — CORS Middleware (preflight handling, configurable origins/methods/headers)
-- [ ] 65 — CSRF Protection (token generation, form validation, double-submit pattern)
-- [ ] 66 — Authentication (JWT basics, `PyJWT`, protected routes, current user injection via Depends)
+- [x] 62 — Cookie Handling (set/get/delete cookies, secure flags, SameSite)
+- [x] 63 — Session Middleware (signed cookie sessions, `hmac`, session storage backends)
+- [x] 64 — CORS Middleware (preflight handling, configurable origins/methods/headers)
+- [x] 65 — CSRF Protection (token generation, form validation, double-submit pattern)
+- [x] 66 — Authentication (JWT basics, `PyJWT`, protected routes, current user injection via Depends)
 
 **Milestone:** Production security -- sessions, CORS, CSRF, auth.
 
 ### Module 10: Developer Experience
 
-- [ ] 67 — Hot Reload (file watcher, server restart on change, `watchfiles` integration)
-- [ ] 68 — Debug Error Page (rich traceback, local variables, request context)
-- [ ] 69 — Structured Logging (JSON logger, request ID via `contextvars`, timing middleware)
-- [ ] 70 — CLI Tool (`click` or `argparse` -- `ignite run`, `ignite routes`, `ignite migrate`)
-- [ ] 71 — Static Files (serve `static/` directory, MIME type detection, cache headers)
-- [ ] 72 — Template Rendering (Jinja2-style template engine, template inheritance, filters)
+- [x] 67 — Hot Reload (file watcher, server restart on change, `watchfiles` integration)
+- [x] 68 — Debug Error Page (rich traceback, local variables, request context)
+- [x] 69 — Structured Logging (JSON logger, request ID via `contextvars`, timing middleware)
+- [x] 70 — CLI Tool (`click` or `argparse` -- `ignite run`, `ignite routes`, `ignite migrate`)
+- [x] 71 — Static Files (serve `static/` directory, MIME type detection, cache headers)
+- [x] 72 — Template Rendering (Jinja2-style template engine, template inheritance, filters)
 
 **Milestone:** Professional DX -- hot reload, error pages, CLI, templates.
 
 ### Module 11: Production
 
-- [ ] 73 — Health Check (`/health` endpoint, readiness/liveness probes)
-- [ ] 74 — Rate Limiting (sliding window per IP, `X-RateLimit-*` headers, 429)
-- [ ] 75 — Background Tasks (after-response tasks, `asyncio.create_task`, task queues)
-- [ ] 76 — Testing Utilities (test client, dependency overrides, fixture patterns)
+- [x] 73 — Health Check (`/health` endpoint, readiness/liveness probes)
+- [x] 74 — Rate Limiting (sliding window per IP, `X-RateLimit-*` headers, 429)
+- [x] 75 — Background Tasks (after-response tasks, `asyncio.create_task`, task queues)
+- [x] 76 — Testing Utilities (test client, dependency overrides, fixture patterns)
 
 **Milestone:** Production-ready framework with testing, rate limiting, background tasks.
 
 ### Module 12: Capstone
 
-- [ ] 77 — Todo API (full CRUD REST API using Ignite, demonstrating all framework features)
-- [ ] 78 — Real-Time Chat (WebSocket chat app with rooms, presence, message history)
+- [x] 77 — Todo API (full CRUD REST API using Ignite, demonstrating all framework features)
+- [x] 78 — Real-Time Chat (WebSocket chat app with rooms, presence, message history)
 
 **Milestone:** Complete framework demonstrated with real applications.
 
