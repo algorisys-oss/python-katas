@@ -109,8 +109,45 @@ function togglePanel(panelClass) {
     }
 }
 
+// Fullscreen maximize toggle
+function maximizePanel(panelClass) {
+    const panel = document.querySelector('.' + panelClass);
+    if (!panel) return;
+
+    const panels = document.querySelector('.panels');
+    const btn = panel.querySelector('.panel-maximize');
+
+    panel.classList.toggle('fullscreen');
+
+    if (panel.classList.contains('fullscreen')) {
+        panels.classList.add('has-fullscreen');
+        btn.innerHTML = '&#x2716;'; // ✖
+        btn.title = 'Exit Fullscreen';
+        document.body.style.overflow = 'hidden';
+    } else {
+        panels.classList.remove('has-fullscreen');
+        btn.innerHTML = '&#x2922;'; // ⤢
+        btn.title = 'Fullscreen';
+        document.body.style.overflow = '';
+    }
+
+    // Refresh CodeMirror after layout change
+    setTimeout(function() {
+        var cm = getEditor();
+        if (cm) cm.refresh();
+    }, 100);
+}
+
 // Keyboard shortcuts (global)
 document.addEventListener('keydown', function(e) {
+    // Escape to exit fullscreen
+    if (e.key === 'Escape') {
+        var fs = document.querySelector('.panel.fullscreen');
+        if (fs) {
+            var cls = fs.classList.contains('tutorial-panel') ? 'tutorial-panel' : 'editor-panel';
+            maximizePanel(cls);
+        }
+    }
     // Ctrl/Cmd + Enter to run (when not in CodeMirror, which handles its own)
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         const runBtn = document.querySelector('.btn-run');

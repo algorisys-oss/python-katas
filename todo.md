@@ -76,19 +76,19 @@
 
 ### Module 5: HTTP Foundations (Build Ignite Framework)
 
-- [ ] 36 — TCP Socket Server (`socket` module, raw TCP, parse HTTP request bytes, send HTTP response)
-- [ ] 37 — ASGI Primer (ASGI spec, scope/receive/send, lifespan events, why not WSGI)
-- [ ] 38 — ASGI App Skeleton (bare-bones ASGI app callable, uvicorn integration, "Hello, Ignite!")
-- [ ] 39 — Request Object (`Request` class wrapping ASGI scope/receive, headers, query params, body parsing)
-- [ ] 40 — Response Object (`Response`, `JSONResponse`, `HTMLResponse`, `RedirectResponse`, streaming)
-- [ ] 41 — Router (path registration, method dispatch, 404/405 handling)
-- [ ] 42 — Path Parameters (`/users/{user_id}` extraction, type coercion, regex patterns)
-- [ ] 43 — Middleware Pipeline (ASGI middleware pattern, composable wrappers, request/response hooks)
-- [ ] 44 — Dependency Injection System (FastAPI-style `Depends()`, resolution graph, caching, overrides)
-- [ ] 45 — Request Body & Validation (JSON body parsing, Pydantic-style validation, type coercion from annotations)
-- [ ] 46 — Query Parameter Parsing (type-annotated query params, defaults, lists, optional values)
-- [ ] 47 — Response Models (output serialization, field filtering, nested models)
-- [ ] 48 — Error Handling & Exception Handlers (HTTPException, custom handlers, validation error formatting)
+- [x] 36 — TCP Socket Server (`socket` module, raw TCP, parse HTTP request bytes, send HTTP response)
+- [x] 37 — ASGI Primer (ASGI spec, scope/receive/send, lifespan events, why not WSGI)
+- [x] 38 — ASGI App Skeleton (bare-bones ASGI app callable, uvicorn integration, "Hello, Ignite!")
+- [x] 39 — Request Object (`Request` class wrapping ASGI scope/receive, headers, query params, body parsing)
+- [x] 40 — Response Object (`Response`, `JSONResponse`, `HTMLResponse`, `RedirectResponse`, streaming)
+- [x] 41 — Router (path registration, method dispatch, 404/405 handling)
+- [x] 42 — Path Parameters (`/users/{user_id}` extraction, type coercion, regex patterns)
+- [x] 43 — Middleware Pipeline (ASGI middleware pattern, composable wrappers, request/response hooks)
+- [x] 44 — Dependency Injection System (FastAPI-style `Depends()`, resolution graph, caching, overrides)
+- [x] 45 — Request Body & Validation (JSON body parsing, Pydantic-style validation, type coercion from annotations)
+- [x] 46 — Query Parameter Parsing (type-annotated query params, defaults, lists, optional values)
+- [x] 47 — Response Models (output serialization, field filtering, nested models)
+- [x] 48 — Error Handling & Exception Handlers (HTTPException, custom handlers, validation error formatting)
 
 **Milestone:** Complete HTTP framework with routing, middleware, DI, validation -- all on ASGI.
 

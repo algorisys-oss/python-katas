@@ -37,7 +37,10 @@
         <div class="panel tutorial-panel">
             <div class="panel-header">
                 <h2>Tutorial</h2>
-                <button class="panel-toggle" onclick="togglePanel('tutorial-panel')" title="Minimize">&#x2212;</button>
+                <div class="panel-controls">
+                    <button class="panel-toggle" onclick="togglePanel('tutorial-panel')" title="Minimize">&#x2212;</button>
+                    <button class="panel-maximize" onclick="maximizePanel('tutorial-panel')" title="Fullscreen">&#x2922;</button>
+                </div>
             </div>
             <div class="tutorial-content">
                 {% if tutorial_html %}
@@ -52,7 +55,10 @@
         <div class="panel editor-panel">
             <div class="editor-header">
                 <h2>Playground</h2>
-                <button class="panel-toggle" onclick="togglePanel('editor-panel')" title="Minimize">&#x2212;</button>
+                <div class="panel-controls">
+                    <button class="panel-toggle" onclick="togglePanel('editor-panel')" title="Minimize">&#x2212;</button>
+                    <button class="panel-maximize" onclick="maximizePanel('editor-panel')" title="Fullscreen">&#x2922;</button>
+                </div>
                 <div class="editor-actions">
                     <button
                         class="btn btn-run"

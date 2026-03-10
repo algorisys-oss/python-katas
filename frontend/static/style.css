@@ -177,8 +177,10 @@ footer {
 
 .panel-header h2 { margin-bottom: 0; }
 
-/* Panel toggle button */
-.panel-toggle {
+.panel-controls { display: flex; gap: 0.35rem; }
+
+/* Panel toggle & maximize buttons */
+.panel-toggle, .panel-maximize {
     background: none;
     border: 1px solid var(--border);
     border-radius: 4px;
@@ -195,7 +197,7 @@ footer {
     line-height: 1;
 }
 
-.panel-toggle:hover {
+.panel-toggle:hover, .panel-maximize:hover {
     color: var(--text);
     border-color: var(--text-muted);
 }
@@ -388,6 +390,38 @@ footer {
 .timeout-badge { color: var(--red); font-weight: 600; }
 
 .placeholder { color: var(--text-muted); font-style: italic; }
+
+/* === Fullscreen Panel === */
+.panel.fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    border-radius: 0;
+    border: none;
+    padding: 1.5rem 2rem;
+    overflow-y: auto;
+    max-height: 100vh;
+}
+
+.panel.fullscreen .tutorial-content {
+    max-height: calc(100vh - 5rem);
+}
+
+.panel.fullscreen .CodeMirror {
+    height: calc(100vh - 16rem) !important;
+}
+
+.panel.fullscreen .output-area {
+    max-height: none;
+}
+
+/* Hide the other panel and chrome when one is fullscreen */
+.panels.has-fullscreen > .panel:not(.fullscreen) {
+    display: none;
+}
 
 /* === Scrollbar === */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
