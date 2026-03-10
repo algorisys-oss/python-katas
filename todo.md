@@ -34,16 +34,16 @@
 
 ### Module 2: OOP & SOLID Principles
 
-- [ ] 11 — Classes & Inheritance (MRO, `super()`, mixins, `__init_subclass__`)
-- [ ] 12 — Properties & Descriptors (`@property`, `__get__`/`__set__`/`__set_name__`, computed attributes)
-- [ ] 13 — Metaclasses & `__init_subclass__` (class creation hooks, registry pattern, when to avoid metaclasses)
-- [ ] 14 — Abstract Base Classes (`abc.ABC`, `@abstractmethod`, virtual subclasses, `__subclasshook__`)
-- [ ] 15 — Single Responsibility Principle (SRP with real examples, refactoring a god class)
-- [ ] 16 — Open/Closed Principle (extending behavior without modification, strategy pattern)
-- [ ] 17 — Liskov Substitution Principle (behavioral subtyping, contract enforcement)
-- [ ] 18 — Interface Segregation Principle (Protocols over fat ABCs, role interfaces)
-- [ ] 19 — Dependency Inversion Principle (dependency injection, inversion of control)
-- [ ] 20 — Design Patterns in Python (factory, strategy, observer, singleton -- Pythonic implementations)
+- [x] 11 — Classes & Inheritance (MRO, `super()`, mixins, `__init_subclass__`)
+- [x] 12 — Properties & Descriptors (`@property`, `__get__`/`__set__`/`__set_name__`, computed attributes)
+- [x] 13 — Metaclasses & `__init_subclass__` (class creation hooks, registry pattern, when to avoid metaclasses)
+- [x] 14 — Abstract Base Classes (`abc.ABC`, `@abstractmethod`, virtual subclasses, `__subclasshook__`)
+- [x] 15 — Single Responsibility Principle (SRP with real examples, refactoring a god class)
+- [x] 16 — Open/Closed Principle (extending behavior without modification, strategy pattern)
+- [x] 17 — Liskov Substitution Principle (behavioral subtyping, contract enforcement)
+- [x] 18 — Interface Segregation Principle (Protocols over fat ABCs, role interfaces)
+- [x] 19 — Dependency Inversion Principle (dependency injection, inversion of control)
+- [x] 20 — Design Patterns in Python (factory, strategy, observer, singleton -- Pythonic implementations)
 
 **Milestone:** SOLID principles applied in Python, using protocols and descriptors instead of Java-style patterns.
 
