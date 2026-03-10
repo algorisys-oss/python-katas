@@ -157,6 +157,13 @@
 
 **Milestone:** Complete framework demonstrated with real applications.
 
+### Module 13: Advanced HTTP
+
+- [x] 79 — Multipart Form Parsing (boundary protocol, Content-Disposition, from-scratch parser, text vs file fields)
+- [x] 80 — File Upload Handling (UploadFile class, SpooledTemporaryFile, validation, streaming, safe save)
+
+**Milestone:** Multipart parsing and file upload — essential for real-world APIs.
+
 ---
 
 ## Summary
@@ -175,7 +182,8 @@
 | 10. DX | 67–72 | Hot reload, error pages, CLI, templates |
 | 11. Production | 73–76 | Health, rate limiting, background tasks, testing |
 | 12. Capstone | 77–78 | Todo API + real-time chat |
-| **Total** | **00–78** | **79 katas** |
+| 13. Advanced HTTP | 79–80 | Multipart parsing, file uploads |
+| **Total** | **00–80** | **81 katas** |
 
 ---
 

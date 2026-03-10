@@ -24,6 +24,7 @@ MODULES = [
     (67, 72, "Developer Experience"),
     (73, 76, "Production"),
     (77, 78, "Capstone"),
+    (79, 80, "Advanced HTTP"),
 ]
 
 
