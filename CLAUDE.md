@@ -11,7 +11,7 @@ A step-by-step tutorial series: master core Python, then build a FastAPI-like we
 
 - **Runtime:** Python 3.12+ (leverage modern features: type hints, match, dataclasses, etc.)
 - **Framework name:** Ignite (Python edition)
-- **Port:** 8000 (default for ASGI)
+- **Port:** 9999 (webapp); Ignite framework defaults to 8000 (ASGI)
 - **Zero external deps** for Module 1–4 (pure stdlib, core Python mastery)
 - **Each kata** = 1 markdown tutorial in `tutorial/` with live runnable code
 - **Tutorial filenames:** `NN-topic-name.md` (e.g., `00-project-setup.md`)
@@ -66,7 +66,7 @@ The tutorials are served by a **FastAPI + HTMX** webapp that provides:
 **Running the webapp:**
 ```bash
 cd backend && pip install -r requirements.txt && python app.py
-# → http://localhost:8000
+# → http://localhost:9999
 ```
 
 ### Standalone Playgrounds
@@ -99,7 +99,7 @@ Each playground script is self-contained with assertions and printed output.
 | 2. OOP & SOLID | 11–20 | Classes, descriptors, metaclasses, SOLID |
 | 3. Concurrency | 21–30 | Threading, GIL, multiprocessing, async, no-GIL |
 | 4. Advanced Features | 31–35 | Memory, imports, testing, packaging |
-| 5–12. Build Ignite | 36–78 | FastAPI-like framework from scratch |
+| 5–12. Build Ignite | 36–80 | FastAPI-like framework from scratch |
 
 ## Key Python APIs Used (Core Katas)
 
@@ -136,7 +136,7 @@ Each playground script is self-contained with assertions and printed output.
 
 ### Backend (FastAPI)
 
-- **Port:** 8000
+- **Port:** 9999
 - **Templates:** Jinja2 (`frontend/templates/`)
 - **Static files:** mounted from `frontend/static/`
 - **Database:** SQLite3 at project root (`katas.db`, gitignored)
